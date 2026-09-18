@@ -196,7 +196,7 @@ namespace GM31 {namespace GE {namespace {}
 			float radius,		// カプセルの半径
 			float height);		// カプセルの高さ
 
-		// バウンディングスフィアを作成する add date 2025/06/28 by suzuki)
+		// バウンディングスフィアを作成する add date
 		BoundingSphere calcBSphere(
 			const std::vector<Vector3>& vertices,
 			SRT transform);
