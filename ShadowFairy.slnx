@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="ShadowFairy.vcxproj" Id="38479141-f8f4-463d-aedf-09d31aa811a2" />
+</Solution>
