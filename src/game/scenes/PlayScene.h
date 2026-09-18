@@ -2,6 +2,8 @@
 #include "system/IScene.h"
 #include "system/SceneClassFactory.h"
 #include "gameobject/gameobject.h"
+#include "system/camera.h"
+#include "system/BoxDrawer.h"
 
 class PlayScene : public SceneBase
 {
@@ -17,6 +19,10 @@ public:
 	void update(uint64_t deltatime) override;
 	void draw(uint64_t deltatime) override;
 	void dispose() override;
+
+private:
+	// 動作確認用。3D描画出来てるか確かめる用。完成してきたら変えるかも
+	std::unique_ptr<FreeCamera> camera;
 };
 
 REGISTER_CLASS(PlayScene)

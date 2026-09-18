@@ -21,3 +21,6 @@ XH_GP11_*.zip
 
 # 3Dモデルの .obj はコンパイル中間ファイルではないので除外しない
 !assets/**/*.obj
+
+# DebugUI(ImGui) が実行のたびに書き換える一時ファイル
+imgui.ini
