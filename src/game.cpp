@@ -1,4 +1,4 @@
-#include	<iostream>
+ï»¿#include	<iostream>
 #include	<cstdint>
 #include	"application.h"
 #include	"system/renderer.h"
@@ -10,23 +10,23 @@
 
 void gameinit() 
 {
-	// ƒŒƒ“ƒ_ƒ‰‚Ì‰Šú‰»    
+	// ãƒ¬ãƒ³ãƒ€ãƒ©ã®åˆæœŸåŒ–    
 	Renderer::Init();
 
-	// DirectInput‚Ì‰Šú‰»
+	// DirectInputã®åˆæœŸåŒ–
 	CDirectInput::GetInstance().Init(Application::GetHInstance(), 
 		Application::GetWindow(),
 		Application::GetWidth(),
 		Application::GetHeight());
 
-	// ƒfƒoƒbƒOUI‚Ì‰Šú‰»
+	// ãƒ‡ãƒãƒƒã‚°UIã®åˆæœŸåŒ–
 	DebugUI::Init(Renderer::GetDevice(), Renderer::GetDeviceContext());
 
-	// ƒV[ƒ“ƒ}ƒl[ƒWƒƒ‚Ì‰Šú‰»
+	// ã‚·ãƒ¼ãƒ³ãƒãƒãƒ¼ã‚¸ãƒ£ã®åˆæœŸåŒ–
 	SceneManager::Init();
 
-	//@ƒV[ƒ“‘I‘ğ
-	SceneManager::SetCurrentScene("Game3DScene");
+	//ã€€ã‚·ãƒ¼ãƒ³é¸æŠ
+	SceneManager::SetCurrentScene("PlayScene");
 
 }
 
@@ -35,54 +35,54 @@ void gameupdate(uint64_t deltatime)
 
 	CInputManager::GetInstance().Update();
 
-		// ƒV[ƒ“ƒ}ƒl[ƒWƒƒ‚ÌXV
+		// ã‚·ãƒ¼ãƒ³ãƒãƒãƒ¼ã‚¸ãƒ£ã®æ›´æ–°
 	SceneManager::Update(deltatime);
 }
 
 void gamedraw(uint64_t deltatime) 
 {
-	// ƒŒƒ“ƒ_ƒŠƒ“ƒO‘Oˆ—
+	// ãƒ¬ãƒ³ãƒ€ãƒªãƒ³ã‚°å‰å‡¦ç†
 	Renderer::Begin();
 
-	// ƒV[ƒ“ƒ}ƒl[ƒWƒƒ‚Ì•`‰æ
+	// ã‚·ãƒ¼ãƒ³ãƒãƒãƒ¼ã‚¸ãƒ£ã®æç”»
 	SceneManager::Draw(deltatime);
 
-	// ƒfƒoƒbƒOUI‚Ì•`‰æ
+	// ãƒ‡ãƒãƒƒã‚°UIã®æç”»
 	DebugUI::Render();
 
-	// ƒŒƒ“ƒ_ƒŠƒ“ƒOŒãˆ—
+	// ãƒ¬ãƒ³ãƒ€ãƒªãƒ³ã‚°å¾Œå‡¦ç†
 	Renderer::End();
 }
 
 void gamedispose() 
 {
-	// ƒfƒoƒbƒOUI‚ÌI—¹ˆ—
+	// ãƒ‡ãƒãƒƒã‚°UIã®çµ‚äº†å‡¦ç†
 	DebugUI::DisposeUI();
 
-	// ƒV[ƒ“ƒ}ƒl[ƒWƒƒ‚ÌI—¹ˆ—
+	// ã‚·ãƒ¼ãƒ³ãƒãƒãƒ¼ã‚¸ãƒ£ã®çµ‚äº†å‡¦ç†
 	SceneManager::Dispose();
 
-	// ƒŒƒ“ƒ_ƒ‰‚ÌI—¹ˆ—
+	// ãƒ¬ãƒ³ãƒ€ãƒ©ã®çµ‚äº†å‡¦ç†
 	Renderer::Dispose();
 
 }
 
 void gameloop()
 {
-	// 60FPS‚Å“®‚©‚·
+	// 60FPSã§å‹•ã‹ã™
 	static FPS fpsrate(65);
 
-	// ‘OƒtƒŒ[ƒ€‚©‚ç‚ÌŒo‰ßŠÔ‚ğæ“¾
+	// å‰ãƒ•ãƒ¬ãƒ¼ãƒ ã‹ã‚‰ã®çµŒéæ™‚é–“ã‚’å–å¾—
 	uint64_t delta_time = fpsrate.BeginFrame();
 
 //	std::cout << delta_time << std::endl;
 
-	// XVˆ—
+	// æ›´æ–°å‡¦ç†
 	gameupdate(delta_time);
 
-	// •`‰æˆ—
+	// æç”»å‡¦ç†
 	gamedraw(delta_time);
 
-	// 60FPS‚É‚È‚é‚æ‚¤‚É‘Ò‹@
+	// 60FPSã«ãªã‚‹ã‚ˆã†ã«å¾…æ©Ÿ
 	fpsrate.EndFrame();
 }

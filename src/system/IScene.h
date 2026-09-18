@@ -16,9 +16,9 @@ class IScene // ƒV[ƒ“‚ğ–¼æ‚é‚È‚ç init update draw dispose ‚Ì4‚Â‚Íâ‘Î‚É—pˆÓ‚µ‚
 public:
 	IScene() = default;
 	virtual ~IScene() = default;
+	virtual void init() = 0;
 	virtual void update(uint64_t delta) = 0;  // ‚±‚ÌŠÖ”‚Í’†g‚ğ‘‚©‚È‚¢BŒp³‚µ‚½q‚ª•K‚¸‘‚¯B‘‚©‚È‚©‚Á‚½‚çƒRƒ“ƒpƒCƒ‹ƒGƒ‰[‚É‚·‚é‚¼I
 	virtual void draw(uint64_t delta) = 0;
-	virtual void init() = 0;
 	virtual void dispose() = 0;
 };
 
