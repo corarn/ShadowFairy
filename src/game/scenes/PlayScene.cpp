@@ -20,13 +20,15 @@ void PlayScene::init()
 
 void PlayScene::update(uint64_t deltatime)
 {
-
+	UpdateGameObjects(deltatime);
 }
 
 void PlayScene::draw(uint64_t deltatime)
 {
 	// ビュー行列と射影行列をGPUへ送る。これより前に描くと位置が確定しない
 	camera->Draw();
+
+	DrawGameObjects(deltatime);
 
 	BoxDrawerDraw
 	(
@@ -38,4 +40,58 @@ void PlayScene::draw(uint64_t deltatime)
 
 void PlayScene::dispose()
 {
+}
+
+void PlayScene::UpdateGameObjects(uint64_t deltatime)
+{
+	// レイヤーごとに、生きているオブジェクトだけを更新する
+	for (auto& objectList : m_gameobjects)  // objectList = ObjectList (vector 1本)
+	{
+		for (auto& object : objectList)     // object = unique_ptr<gameobject>
+		{
+			if (object && !object->isDestroyed())
+			{
+				object->update(deltatime);
+			}
+		}
+	}
+	
+	// 破棄：レイヤーごとに、破棄フラグがたったものと抜け殻を取り除く
+	for (auto& objectList : m_gameobjects)
+	{
+		std::erase_if(objectList,
+			[](const std::unique_ptr<gameobject>& object)
+			{
+				return object == nullptr || object->isDestroyed();
+			});
+	}
+	
+	// 待合室のオブジェクトを本棚へ移す。レイヤー番号を保つため添字で回す
+	for (uint32_t layer = 0; layer < LAYERMAX; layer++)
+	{
+		for (auto& object : m_pendingAddObjects[layer])
+		{
+			m_gameobjects[layer].push_back(std::move(object));
+		}
+
+		// move で中身を抜かれた抜け殻が残るので、まとめて捨てる
+		m_pendingAddObjects[layer];
+	}
+}
+
+void PlayScene::DrawGameObjects(uint64_t deltatime)
+{
+	// レイヤー０から順に書く。奥のものを先に書き、手前で上書きする
+	for (auto& objectList : m_gameobjects)
+	{
+		for (auto& object : objectList)
+		{
+			if (!object || object->isDestroyed())
+			{
+				continue;
+			}
+
+			object->draw(deltatime);
+		}
+	}
 }

@@ -23,6 +23,10 @@ public:
 private:
 	// 動作確認用。3D描画出来てるか確かめる用。完成してきたら変えるかも
 	std::unique_ptr<FreeCamera> camera;
+
+	void UpdateGameObjects(uint64_t deltatime);
+
+	void DrawGameObjects(uint64_t deltatime);
 };
 
 REGISTER_CLASS(PlayScene)
