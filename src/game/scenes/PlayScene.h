@@ -3,7 +3,6 @@
 #include "system/SceneClassFactory.h"
 #include "gameobject/gameobject.h"
 #include "system/camera.h"
-#include "system/BoxDrawer.h"
 
 class PlayScene : public SceneBase
 {
@@ -23,6 +22,9 @@ public:
 private:
 	// 動作確認用。3D描画出来てるか確かめる用。完成してきたら変えるかも
 	std::unique_ptr<FreeCamera> camera;
+
+	// モデルとシェーダーをGPUに用意。 init から1回だけ呼ぶ
+	void LoadResources();
 
 	void UpdateGameObjects(uint64_t deltatime);
 
