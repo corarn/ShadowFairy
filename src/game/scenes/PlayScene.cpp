@@ -75,7 +75,7 @@ void PlayScene::UpdateGameObjects(uint64_t deltatime)
 		}
 
 		// move で中身を抜かれた抜け殻が残るので、まとめて捨てる
-		m_pendingAddObjects[layer];
+		m_pendingAddObjects[layer].clear();
 	}
 }
 
