@@ -3,8 +3,9 @@
 #include "system/CStaticMesh.h"
 #include "system/CStaticMeshRenderer.h"
 #include "system/CShader.h"
-#include "game/actor/Player.h"
 #include "system/Inputmanager.h"   // DIK_W などのキー定数を使うため
+#include "game/actor/Player.h"
+#include "game/actor/RingWeapon.h"
 
 namespace
 {
@@ -19,6 +20,12 @@ namespace
 
 	// 2体の初期位置。原点をはさんで左右に置く
 	constexpr float FAIRY_START_OFFSET_X = 20.0f;
+
+	constexpr const char* RING_MODEL_PATH = "assets/model/obj/cylinder.obj";
+
+	// リングは妖精と同じ層。レイヤーは更新順と描画順を決めるので、
+	// 妖精より後に生成して、同じフレームの位置を読めるようにする
+	constexpr int RING_LAYER = 2;
 }
 
 
@@ -40,13 +47,31 @@ void PlayScene::init()
 
 	// 左手用の妖精。キーを渡すのは init の後（addGameObject の中で init は済んでいる）
 	Player* leftFairy = addGameObject<Player>(PLAYER_LAYER);
-	leftFairy->SetMoveKeys(DIK_W, DIK_S, DIK_A, DIK_D);
+	leftFairy->SetMoveKeys
+	(
+		DIK_W,
+		DIK_S,
+		DIK_A,
+		DIK_D
+	);
 	leftFairy->setPosition(Vector3(-FAIRY_START_OFFSET_X, 0.0f, 0.0f));
 
 	// 右手用の妖精。同じクラスから作り、違うキーを渡すだけで別々に動く
 	Player* rightFairy = addGameObject<Player>(PLAYER_LAYER);
-	rightFairy->SetMoveKeys(DIK_UP, DIK_DOWN, DIK_LEFT, DIK_RIGHT);
+	rightFairy->SetMoveKeys
+	(
+		DIK_UP,
+		DIK_DOWN,
+		DIK_LEFT,
+		DIK_RIGHT
+	);
 	rightFairy->setPosition(Vector3(FAIRY_START_OFFSET_X, 0.0f, 0.0f));
+
+	// 2体を結ぶリング。妖精の後に作る理由は２つ
+	// ① SetPlayers に渡す leftFairy, rightFairy がまだ存在しない
+	// ② 更新順が妖精の後になり、同じフレームの位置を読める
+	RingWeapon* ring = addGameObject<RingWeapon>(RING_LAYER);
+	ring->SetPlayers(leftFairy, rightFairy);
 }
 
 void PlayScene::LoadResources()
@@ -56,17 +81,23 @@ void PlayScene::LoadResources()
 	shader->Create("shader/vertexLightingVS.hlsl", "shader/vertexLightingPS.hlsl");
 	ShaderManager::RegisterShader<CShader>(SHADER_3D_KEY, std::move(shader));
 
+	RegisterModel(Player::MESH_KEY,     PLAYER_MODEL_PATH);
+	RegisterModel(RingWeapon::MESH_KEY, RING_MODEL_PATH);
+}
+
+// モデル1つを読み込んで、名前で引けるように預ける
+void PlayScene::RegisterModel(const char* meshKey, const char* modelPath)
+{
 	// モデルのデータ本体
 	auto mesh = std::make_unique<CStaticMesh>();
-	mesh->Load(PLAYER_MODEL_PATH, MODEL_TEXTURE_DIR);
+	mesh->Load(modelPath, MODEL_TEXTURE_DIR);
 
 	// そのデータをGPUに描かせるための道具
 	auto meshRenderer = std::make_unique<CStaticMeshRenderer>();
 	meshRenderer->Init(*mesh);
 
-	// 名前で引けるように預ける。2体が同じモデルを共有するので、読み込みは１回きりで済む
-	MeshManager::RegisterMesh<CStaticMesh>(Player::MESH_KEY, std::move(mesh));
-	MeshManager::RegisterMeshRenderer<CStaticMeshRenderer>(Player::MESH_KEY, std::move(meshRenderer));
+	MeshManager::RegisterMesh<CStaticMesh>(meshKey, std::move(mesh));
+	MeshManager::RegisterMeshRenderer<CStaticMeshRenderer>(meshKey, std::move(meshRenderer));
 }
 
 void PlayScene::update(uint64_t deltatime)

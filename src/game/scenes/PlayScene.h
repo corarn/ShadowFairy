@@ -29,6 +29,9 @@ private:
 	void UpdateGameObjects(uint64_t deltatime);
 
 	void DrawGameObjects(uint64_t deltatime);
+
+	// モデル1つ分の読み込みと登録。モデルが増えるたびに同じ6行を書かないため
+	void RegisterModel(const char* meshKey, const char* modelPath);
 };
 
 REGISTER_CLASS(PlayScene)
