@@ -1,4 +1,4 @@
-# ShadowFairy 開発ログ
+# ShadowFairy 開発ログ　https://github.com/corarn/ShadowFairy/blob/master/docs/devlog.md
 
 3D アクションゲーム（就職作品）の開発記録。
 
@@ -276,7 +276,7 @@ m_pendingAddObjects[layer];        // ← .clear() が無い
 
 ### 詰まったこと・解決
 
-**① 生成コードを `Player.cpp` に貼ってしまった（C3861 `addGameObject` が見つからない）**
+**① 生成コードを `Player.cpp` に書いてしまった（C3861 `addGameObject` が見つからない）**
 
 `addGameObject` は **`SceneBase` のメンバ**。`Player` は `gameobject` なので持っていない。
 → **オブジェクトを作るのはシーンの仕事**。Player が Player を作り始めたら無限に増える。
