@@ -3,7 +3,6 @@
 
 class CStaticMeshRenderer;
 
-// playerが操作する妖精
 // 上下左右のキーで移動。使うキーは生成後PlaySceneから渡されるので
 // 同じクラスから2体作って別々に動かせる。
 // 見た目のモデルはMeshManagerから借りる（実体はそれが持ってる）
