@@ -6,6 +6,7 @@
 #include "system/Inputmanager.h"   // DIK_W などのキー定数を使うため
 #include "game/actor/Player.h"
 #include "game/actor/RingWeapon.h"
+#include "game/field/Field.h"
 
 namespace
 {
@@ -26,8 +27,10 @@ namespace
 	// リングは妖精と同じ層。レイヤーは更新順と描画順を決めるので、
 	// 妖精より後に生成して、同じフレームの位置を読めるようにする
 	constexpr int RING_LAYER = 2;
-}
 
+	// 地面は一番奥。先に描いて、上から妖精やリングで塗り重ねる
+	constexpr int FIELD_LAYER = 0;
+}
 
 PlayScene::PlayScene()
 {
@@ -44,6 +47,9 @@ void PlayScene::init()
 		);
 
 	LoadResources();
+
+	// 地面。返り値を使わないのは、生成後に渡す設定が何もないから。
+	addGameObject<Field>(FIELD_LAYER);
 
 	// 左手用の妖精。キーを渡すのは init の後（addGameObject の中で init は済んでいる）
 	Player* leftFairy = addGameObject<Player>(PLAYER_LAYER);

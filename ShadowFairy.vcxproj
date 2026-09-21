@@ -145,6 +145,7 @@
     <ClInclude Include="src\gameobject\gameobject.h" />
     <ClInclude Include="src\game\actor\Player.h" />
     <ClInclude Include="src\game\actor\RingWeapon.h" />
+    <ClInclude Include="src\game\field\Field.h" />
     <ClInclude Include="src\game\scenes\PlayScene.h" />
     <ClInclude Include="src\main.h" />
     <ClInclude Include="src\system\AimOrientation.h" />
@@ -217,6 +218,7 @@
     <ClCompile Include="src\game.cpp" />
     <ClCompile Include="src\game\actor\Player.cpp" />
     <ClCompile Include="src\game\actor\RingWeapon.cpp" />
+    <ClCompile Include="src\game\field\Field.cpp" />
     <ClCompile Include="src\game\scenes\PlayScene.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\system\AssimpPerse.cpp" />
