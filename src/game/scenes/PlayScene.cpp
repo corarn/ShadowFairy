@@ -30,12 +30,6 @@ namespace
 
 	// 地面は一番奥。先に描いて、上から妖精やリングで塗り重ねる
 	constexpr int FIELD_LAYER = 0;
-
-	// カメラの角度。elevation はY時空から測るので、見下ろし角 = 90 - この値
-	constexpr float CAMEERA_ELEVATION_DEG = 35.0f;
-
-	// 妖精の後ろ（-Z側）から見る。０だと -X側に回り込んで、Wが画面左になる
-	constexpr float CAMERA_AZIMUTH_DEG = 90.0f;
 }
 
 PlayScene::PlayScene()
@@ -44,17 +38,6 @@ PlayScene::PlayScene()
 
 void PlayScene::init()
 {
-	// 原点を斜め上から見下ろす位置に置く
-	camera = std::make_unique<FreeCamera>
-		(
-			Vector3(0, 30, -100),  // カメラの位置
-			Vector3(0, 0, 0),      // 注視点（どこを見るか）
-			Vector3(0, 1, 0)       // 上方向（Y軸プラスが上）
-		);
-
-	camera->SetElevation(-(PI / 180.0f) * CAMEERA_ELEVATION_DEG);
-	camera->SetAzimuth(   (PI / 180.0f) * CAMERA_AZIMUTH_DEG);
-
 	LoadResources();
 
 	// 地面。返り値を使わないのは、生成後に渡す設定が何もないから。
@@ -81,6 +64,9 @@ void PlayScene::init()
 		DIK_RIGHT
 	);
 	rightFairy->setPosition(Vector3(FAIRY_START_OFFSET_X, 0.0f, 0.0f));
+
+	// ２体が揃ってからカメラを作る。コンストラクタで両方を渡すため
+	camera = std::make_unique<FollowCamera>(leftFairy, rightFairy);
 
 	// 2体を結ぶリング。妖精の後に作る理由は２つ
 	// ① SetPlayers に渡す leftFairy, rightFairy がまだ存在しない
