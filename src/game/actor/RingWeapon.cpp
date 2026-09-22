@@ -26,7 +26,7 @@ void RingWeapon::update(uint64_t deltatime)
 	setPosition(ComputePosition());
 }
 
-void RingWeapon::draw(uint64_t deltataim)
+void RingWeapon::draw(uint64_t deltatime)
 {
 	// 借りそこねていたら描かない。落ちるより、出ないほうが原因を追いやすい
 	if (meshRenderer == nullptr)
