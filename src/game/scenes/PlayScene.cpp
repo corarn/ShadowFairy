@@ -30,6 +30,12 @@ namespace
 
 	// 地面は一番奥。先に描いて、上から妖精やリングで塗り重ねる
 	constexpr int FIELD_LAYER = 0;
+
+	// カメラの角度。elevation はY時空から測るので、見下ろし角 = 90 - この値
+	constexpr float CAMEERA_ELEVATION_DEG = 35.0f;
+
+	// 妖精の後ろ（-Z側）から見る。０だと -X側に回り込んで、Wが画面左になる
+	constexpr float CAMERA_AZIMUTH_DEG = 90.0f;
 }
 
 PlayScene::PlayScene()
@@ -45,6 +51,9 @@ void PlayScene::init()
 			Vector3(0, 0, 0),      // 注視点（どこを見るか）
 			Vector3(0, 1, 0)       // 上方向（Y軸プラスが上）
 		);
+
+	camera->SetElevation(-(PI / 180.0f) * CAMEERA_ELEVATION_DEG);
+	camera->SetAzimuth(   (PI / 180.0f) * CAMERA_AZIMUTH_DEG);
 
 	LoadResources();
 
@@ -80,35 +89,13 @@ void PlayScene::init()
 	ring->SetPlayers(leftFairy, rightFairy);
 }
 
-void PlayScene::LoadResources()
-{
-	// 頂点ライティング用のシェーダー。３Dモデルはこれで描く。
-	auto shader = std::make_unique<CShader>();
-	shader->Create("shader/vertexLightingVS.hlsl", "shader/vertexLightingPS.hlsl");
-	ShaderManager::RegisterShader<CShader>(SHADER_3D_KEY, std::move(shader));
-
-	RegisterModel(Player::MESH_KEY,     PLAYER_MODEL_PATH);
-	RegisterModel(RingWeapon::MESH_KEY, RING_MODEL_PATH);
-}
-
-// モデル1つを読み込んで、名前で引けるように預ける
-void PlayScene::RegisterModel(const char* meshKey, const char* modelPath)
-{
-	// モデルのデータ本体
-	auto mesh = std::make_unique<CStaticMesh>();
-	mesh->Load(modelPath, MODEL_TEXTURE_DIR);
-
-	// そのデータをGPUに描かせるための道具
-	auto meshRenderer = std::make_unique<CStaticMeshRenderer>();
-	meshRenderer->Init(*mesh);
-
-	MeshManager::RegisterMesh<CStaticMesh>(meshKey, std::move(mesh));
-	MeshManager::RegisterMeshRenderer<CStaticMeshRenderer>(meshKey, std::move(meshRenderer));
-}
-
 void PlayScene::update(uint64_t deltatime)
 {
 	UpdateGameObjects(deltatime);
+
+	// 妖精の動きが終わってからカメラを動かす
+	// 逆にすると、1フレーム前の位置を追いかけることになる
+	camera->Update();
 }
 
 void PlayScene::draw(uint64_t deltatime)
@@ -124,6 +111,18 @@ void PlayScene::draw(uint64_t deltatime)
 
 void PlayScene::dispose()
 {
+}
+
+
+void PlayScene::LoadResources()
+{
+	// 頂点ライティング用のシェーダー。３Dモデルはこれで描く。
+	auto shader = std::make_unique<CShader>();
+	shader->Create("shader/vertexLightingVS.hlsl", "shader/vertexLightingPS.hlsl");
+	ShaderManager::RegisterShader<CShader>(SHADER_3D_KEY, std::move(shader));
+
+	RegisterModel(Player::MESH_KEY,     PLAYER_MODEL_PATH);
+	RegisterModel(RingWeapon::MESH_KEY, RING_MODEL_PATH);
 }
 
 void PlayScene::UpdateGameObjects(uint64_t deltatime)
@@ -178,4 +177,19 @@ void PlayScene::DrawGameObjects(uint64_t deltatime)
 			object->draw(deltatime);
 		}
 	}
+}
+
+// モデル1つを読み込んで、名前で引けるように預ける
+void PlayScene::RegisterModel(const char* meshKey, const char* modelPath)
+{
+	// モデルのデータ本体
+	auto mesh = std::make_unique<CStaticMesh>();
+	mesh->Load(modelPath, MODEL_TEXTURE_DIR);
+
+	// そのデータをGPUに描かせるための道具
+	auto meshRenderer = std::make_unique<CStaticMeshRenderer>();
+	meshRenderer->Init(*mesh);
+
+	MeshManager::RegisterMesh<CStaticMesh>(meshKey, std::move(mesh));
+	MeshManager::RegisterMeshRenderer<CStaticMeshRenderer>(meshKey, std::move(meshRenderer));
 }
