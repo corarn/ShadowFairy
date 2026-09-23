@@ -64,17 +64,16 @@ void Player::Move(uint64_t deltatime)
 	if (input.IsKeyPressed(leftKey))  moveX -= 1.0f;
 	if (input.IsKeyPressed(rightKey)) moveX += 1.0f;
 
-	// 止まっている時は長さが０で割れないし、向きの替えたくない
+	// 止まっている時は長さが０で割れないし、向きも変えたくない
 	// どちらの都合も同じ条件なので、一つの if でまとめて弾く
 	if (moveX != 0.0f || moveZ != 0.0f)
 	{
-
-		// 斜めでも早くならないよに、方向の長さを1にそろえる
+		// 斜めでも速くならないように、方向の長さを1にそろえる
 		const float length = sqrtf(moveX * moveX + moveZ * moveZ);
 		moveX /= length;
 		moveZ /= length;
 
-		// 進方向へ体を向ける
+		// 進む方向へ体を向ける
 		m_srt.rot.y = atan2f(moveX, moveZ) + (PI / 180.0f) * MODEL_FACING_OFFSET_DEG;
 	}
 

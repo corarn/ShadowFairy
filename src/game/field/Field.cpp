@@ -27,7 +27,7 @@ void Field::init()
 	planeMesh.Init
 	(
 		DIVIDE_X, DIVIDE_Z,
-		FIELD_SIZE_X, FIELD_SIZE_Z,
+		FIELD_SIZE_X_M, FIELD_SIZE_Z_M,
 		Color(1, 1, 1, 1),
 		Vector3(0, 1, 0),
 		true
@@ -38,7 +38,7 @@ void Field::init()
 
 void Field::update(uint64_t deltatime)
 {
-	// 地面は動かない。凸凹にするのも init で1回やれば済む
+	// 地面は動かない
 }
 
 void Field::draw(uint64_t deltatime)

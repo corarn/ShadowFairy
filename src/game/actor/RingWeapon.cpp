@@ -16,7 +16,7 @@ void RingWeapon::init()
 	// PlayScene が MeshManager に預けたモデルを借りる
 	meshRenderer = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
 
-	// ここで位置は決められない。leftFaily / rightFaily はまだ渡されていない
+	// ここで位置は決められない。leftFairy / rightFairy はまだ渡されていない
 	// (addGameObject が init を呼んだあと、シーンが SetPlayers を呼ぶ)
 	
 	m_srt.scale = Vector3(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);

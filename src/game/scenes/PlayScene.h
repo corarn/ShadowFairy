@@ -20,7 +20,7 @@ public:
 	void dispose() override;
 
 private:
-	// 動作確認用。3D描画出来てるか確かめる用。完成してきたら変えるかも
+	// カメラは gameobject にせずシーンが持つ。描画の前提を決める側だから
 	std::unique_ptr<FollowCamera> camera;
 
 	// モデルとシェーダーをGPUに用意。 init から1回だけ呼ぶ

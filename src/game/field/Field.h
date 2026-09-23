@@ -19,8 +19,7 @@ public:
 
 private:
 	// メッシュを MeshManager から借りずに自分で持つ
-	// 地面はシーンに1枚しかなく、後で自分の頂点を書き換えるため。
-	// 借り物だと書き換えが他と共有になってしまう
+	// 地面は Field しか使わないので、共有の置き場に預ける必要がない
 	CPlaneMesh planeMesh;
 	CMeshRenderer planeRenderer;
 
@@ -29,10 +28,10 @@ private:
 	CTexture texture;
 
 	// 地面の広さ
-	static constexpr float FIELD_SIZE_X = 100.0f;
-	static constexpr float FIELD_SIZE_Z = 100.0f;
+	static constexpr float FIELD_SIZE_X_M = 100.0f;
+	static constexpr float FIELD_SIZE_Z_M = 100.0f;
 
-	// 格子の分割数。凸凹にしたときの滑らかさを決める。平らな今は見た目に出ない
+	// 格子の分割数。平らな地面では見た目に出ない
 	static constexpr int DIVIDE_X = 10;
 	static constexpr int DIVIDE_Z = 10;
 

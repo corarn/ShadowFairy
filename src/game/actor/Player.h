@@ -35,26 +35,26 @@ private:
 	//  描画に使うモデル。持ち主は MeshManager なので、ここは借りているだけ
 	CStaticMeshRenderer* meshRenderer = nullptr;
 
+	// 始まってからの経過秒。sin に渡す角度のもとなので毎フレーム覚えておく
+	float elapsedSeconds = 0.0f;
+
 	// キー入力を読んで位置を動かす。update から呼ぶ
 	void Move(uint64_t deltatime);
 
-	// モデルの正面が奥行（-Z）に作られているから反転させている。
-	static constexpr float MODEL_FACING_OFFSET_DEG = 180.0f;
+	// 時間で上下に揺らして、浮いているように見せる。update から呼ぶ
+	void Hover(uint64_t deltatime);
 
 	// 1秒あたりに進む距離。実際の見え方は動かしてから調整する。PER_SECは単位
 	static constexpr float MOVE_SPEED_PER_SEC = 6.0f;
+
+	// モデルの正面が奥行（-Z）に作られているから反転させている。
+	static constexpr float MODEL_FACING_OFFSET_DEG = 180.0f;
 
 	// モデルの全長は0.203単位。１単位＝１mの世界で身長1.2mにするための倍率
 	static constexpr float MODEL_SCALE = 5.9f;
 
 	// モデルはZ軸が上向きで作られている。engineはY軸が上なので倒して立たせる
 	static constexpr float MODEL_PITCH_DEG = 90.0f;
-
-	// 時間で上下に揺らして、浮いているように見せる。update から呼ぶ
-	void Hover(uint64_t deltatime);
-
-	// 始まってからの経過秒。sin に渡す角度のもとなので毎フレーム覚えておく
-	float elapsedSeconds = 0.0f;
 
 	// 揺れの中心の高さ。地面からこれだけ浮く
 	static constexpr float HOVER_CENTER_M = 0.4f;

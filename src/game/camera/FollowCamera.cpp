@@ -1,10 +1,46 @@
-#include "FollowCamera.h"
+﻿#include "FollowCamera.h"
 #include "game/actor/Player.h"
 
 namespace
 {
 	// delta はマイクロ秒で渡ってくるので、秒に直すために割る
 	constexpr float MICROSECONDS_PER_SEC = 1000000.0f;
+}
+
+void FollowCamera::Update(uint64_t deltatime)
+{
+	const Vector3 center = ComputeCenter();
+
+	const float deltaSeconds = deltatime / MICROSECONDS_PER_SEC;
+
+	// 目標の角度との差を出す。角度は1周でつながっているので
+	// -180~180度の範囲に畳んで「近いほうの回り方」を選ぶ
+	float diff = ComputeAzimuth() - azimuthRad;
+	while (diff > PI) { diff -= 2.0f * PI; }
+	while (diff < -PI) { diff += 2.0f * PI; }
+
+	// 行き過ぎずに最速で到達する減衰（臨界減衰）
+	const float dampening = 2.0f * sqrtf(AZIMUTH_SPRING_CONSTANT);
+
+	// 離れているほど強く引かれ、早く動いているほど強く止められる
+	const float acceleration = AZIMUTH_SPRING_CONSTANT * diff - dampening * azimuthVelocity;
+
+	azimuthVelocity += acceleration * deltaSeconds;
+	azimuthRad += azimuthVelocity * deltaSeconds;
+
+	// 定数は度で持っているので、三角関数に渡す前にラジアンへ直す
+	const float elevationRad = -(PI / 180.0f) * ELEVATION_DEG;
+
+	// ToCartesian は原点基準の相対位置を返すので、中間点まで平行移動する
+	const CPolor3D polar(DISTANCE_FROM_CENTER_M, elevationRad, azimuthRad);
+	m_position = center + polar.ToCartesian();
+
+	// 見下ろしを深くしたいとき、上方向が視点と平行になってビュー行列が作れなくなるのを防ぐ
+	const CPolor3D polarUp(DISTANCE_FROM_CENTER_M, elevationRad + (PI / 180.0f) * 90.0f, azimuthRad);
+	m_up = polarUp.ToCartesian();
+
+	// 中間点を見る。これを書かないと、ずっと原点を見たままになる
+	m_lookat = center;
 }
 
 Vector3 FollowCamera::ComputeCenter() const
@@ -42,43 +78,7 @@ float FollowCamera::ComputeAzimuth() const
 		return azimuthRad;
 	}
 	
-	// CPplor3D の方向角は ＋X から ＋Z へ測るので atan2(z, x)
+	// 方位角は ＋X から ＋Z へ測るので atan2(z, x)
 	// そこから直角にずらした位置に回り込む
 	return atan2f(deltaZ, deltaX) + (PI / 180.0f) * AZIMUTH_OFFSET_DEG;
-}
-
-void FollowCamera::Update(uint64_t deltatime)
-{
-	const Vector3 center = ComputeCenter();
-
-	const float deltaSeconds = deltatime / MICROSECONDS_PER_SEC;
-
-	// 目標の角度との差を出す。角度は1周でつながっているので
-	// -180~180度の範囲に畳んで「近いほうの回り方」を選ぶ
-	float diff = ComputeAzimuth() - azimuthRad;
-	while (diff >  PI) { diff -= 2.0f * PI; }
-	while (diff < -PI) { diff += 2.0f * PI; }
-
-	// 行き過ぎずに最速で到達する減衰（臨界減衰）
-	const float dampening = 2.0f * sqrtf(AZIMUTH_SPRING_CONSTANT);
-
-	// 離れているほど強く引かれ、早く動いているほど強く止められる
-	const float acceleration = AZIMUTH_SPRING_CONSTANT * diff - dampening * azimuthVelocity;
-
-	azimuthVelocity += acceleration * deltaSeconds;
-	azimuthRad      += azimuthVelocity * deltaSeconds;
-
-	// 定数は度で持っているので、三角関数に渡す前にラジアンへ直す
-	const float elevationRad = -(PI / 180.0f) * ELEVATION_DEG;
-
-	// ToCartesian は原点基準の相対位置を返すので、中間点まで平行移動する
-	const CPolor3D polar(DISTANCE_FROM_CENTER, elevationRad, azimuthRad);
-	m_position = center + polar.ToCartesian();
-
-	// 見下ろしを深くしたいとき、上方向が視点と平行になってビュー行列が作れなくなるのを防ぐ
-	const CPolor3D polarUp(DISTANCE_FROM_CENTER, elevationRad + (PI / 180.0f) * 90.0f, azimuthRad);
-	m_up = polarUp.ToCartesian();
-
-	// 中間点を見る。これを書かないと、ずっと原点を見たままになる
-	m_lookat = center;
 }
