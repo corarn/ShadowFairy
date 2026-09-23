@@ -13,16 +13,21 @@ namespace
 	// シェーダーとモデルの登録キー
 	constexpr const char* SHADER_3D_KEY = "Shader3D";
 
-	constexpr const char* PLAYER_MODEL_PATH = "assets/model/obj/player.obj";
-	constexpr const char* MODEL_TEXTURE_DIR = "assets/model/obj/";
+	constexpr const char* PLAYER_MODEL_PATH = "assets/model/ShadowFairy/ShadowFairy_LOD0.fbx";
+
+	// 妖精のテクスチャは FBX に埋め込まれているので、外部のフォルダは参照されない
+	constexpr const char* PLAYER_TEXTURE_DIR = "";
 
 	// 描画順のレイヤー。0=背景 1=敵 2=プレイヤー 3=UI を想定している
 	constexpr int PLAYER_LAYER = 2;
 
 	// 2体の初期位置。原点をはさんで左右に置く
-	constexpr float FAIRY_START_OFFSET_X = 20.0f;
+	constexpr float FAIRY_START_OFFSET_X = 2.0f;
 
 	constexpr const char* RING_MODEL_PATH = "assets/model/obj/cylinder.obj";
+
+	// リングが .mtl が外部の画像を指すので、その置き場所がいる
+	constexpr const char* RING_TEXTURE_DIR = "assets/model/obj";
 
 	// リングは妖精と同じ層。レイヤーは更新順と描画順を決めるので、
 	// 妖精より後に生成して、同じフレームの位置を読めるようにする
@@ -107,8 +112,8 @@ void PlayScene::LoadResources()
 	shader->Create("shader/vertexLightingVS.hlsl", "shader/vertexLightingPS.hlsl");
 	ShaderManager::RegisterShader<CShader>(SHADER_3D_KEY, std::move(shader));
 
-	RegisterModel(Player::MESH_KEY,     PLAYER_MODEL_PATH);
-	RegisterModel(RingWeapon::MESH_KEY, RING_MODEL_PATH);
+	RegisterModel(Player::MESH_KEY,     PLAYER_MODEL_PATH, PLAYER_TEXTURE_DIR);
+	RegisterModel(RingWeapon::MESH_KEY, RING_MODEL_PATH,   RING_TEXTURE_DIR);
 }
 
 void PlayScene::UpdateGameObjects(uint64_t deltatime)
@@ -166,11 +171,12 @@ void PlayScene::DrawGameObjects(uint64_t deltatime)
 }
 
 // モデル1つを読み込んで、名前で引けるように預ける
-void PlayScene::RegisterModel(const char* meshKey, const char* modelPath)
+// テクスチャの置き場所はモデルごとに違うので、呼ぶ側から受け取る
+void PlayScene::RegisterModel(const char* meshKey, const char* modelPath, const char* textureDir)
 {
 	// モデルのデータ本体
 	auto mesh = std::make_unique<CStaticMesh>();
-	mesh->Load(modelPath, MODEL_TEXTURE_DIR);
+	mesh->Load(modelPath, textureDir);
 
 	// そのデータをGPUに描かせるための道具
 	auto meshRenderer = std::make_unique<CStaticMeshRenderer>();

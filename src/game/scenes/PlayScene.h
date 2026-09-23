@@ -31,7 +31,8 @@ private:
 	void DrawGameObjects(uint64_t deltatime);
 
 	// モデル1つ分の読み込みと登録。モデルが増えるたびに同じ6行を書かないため
-	void RegisterModel(const char* meshKey, const char* modelPath);
+	// テクスチャの置き場所はモデルごとに違うので、呼ぶ側から受け取る
+	void RegisterModel(const char* meshKey, const char* modelPath, const char* textureDir);
 };
 
 REGISTER_CLASS(PlayScene)

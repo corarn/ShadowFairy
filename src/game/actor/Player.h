@@ -39,5 +39,11 @@ private:
 	void Move(uint64_t deltatime);
 
 	// 1秒あたりに進む距離。実際の見え方は動かしてから調整する。PER_SECは単位
-	static constexpr float MOVE_SPEED_PER_SEC = 30.0f;
+	static constexpr float MOVE_SPEED_PER_SEC = 6.0f;
+
+	// モデルの全長は0.203単位。１単位＝１mの世界で身長1.2mにするための倍率
+	static constexpr float MODEL_SCALE = 5.9f;
+
+	// モデルはZ軸が上向きで作られている。engineはY軸が上なので倒して立たせる
+	static constexpr float MODEL_PITCH_DEG = 90.0f;
 };

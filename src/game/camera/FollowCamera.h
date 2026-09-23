@@ -29,5 +29,5 @@ private:
 	// elevation は Y軸から測るので、見下ろし角 = 90 - この値
 	static constexpr float ELEVATION_DEG        = 35.0f;
 	static constexpr float AZIMUTH_DEG          = 90.0f;
-	static constexpr float DISTANCE_FROM_CENTER = 60.0f;
+	static constexpr float DISTANCE_FROM_CENTER = 10.0f;
 };

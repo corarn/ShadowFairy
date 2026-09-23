@@ -14,6 +14,9 @@ void Player::init()
 {
 	// PlayScene が MeshManager に預けたモデルを借りる
 	meshRenderer = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
+
+	m_srt.scale = Vector3(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
+	m_srt.rot.x = (PI / 180.0f) * MODEL_PITCH_DEG;
 }
 
 void Player::update(uint64_t deltatime)

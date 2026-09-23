@@ -18,6 +18,8 @@ void RingWeapon::init()
 
 	// ここで位置は決められない。leftFaily / rightFaily はまだ渡されていない
 	// (addGameObject が init を呼んだあと、シーンが SetPlayers を呼ぶ)
+	
+	m_srt.scale = Vector3(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
 }
 
 void RingWeapon::update(uint64_t deltatime)

@@ -48,6 +48,9 @@ private:
 	// 今の距離から、2体を結ぶ線の上の座標を計算する
 	Vector3 ComputePosition() const;
 
-	// 1秒あたりに進む距離。妖精の3倍の速さにしてる。PER_SECは単位
-	static constexpr float SPEED_PER_SEC = 90.0f;
+	// 1秒あたりに進む距離。PER_SECは単位
+	static constexpr float SPEED_PER_SEC = 10.0f;
+
+	// cylinder.obj は直径２ｍ・高さ１ｍ。妖精（1.2ｍ）が扱う輪として0.4ｍにする
+	static constexpr float MODEL_SCALE = 0.2f;
 };
