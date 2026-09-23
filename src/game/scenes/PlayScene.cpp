@@ -86,7 +86,7 @@ void PlayScene::update(uint64_t deltatime)
 
 	// 妖精の動きが終わってからカメラを動かす
 	// 逆にすると、1フレーム前の位置を追いかけることになる
-	camera->Update();
+	camera->Update(deltatime);
 }
 
 void PlayScene::draw(uint64_t deltatime)

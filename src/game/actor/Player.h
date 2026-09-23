@@ -38,7 +38,7 @@ private:
 	// キー入力を読んで位置を動かす。update から呼ぶ
 	void Move(uint64_t deltatime);
 
-	// 
+	// モデルの正面が奥行（-Z）に作られているから反転させている。
 	static constexpr float MODEL_FACING_OFFSET_DEG = 180.0f;
 
 	// 1秒あたりに進む距離。実際の見え方は動かしてから調整する。PER_SECは単位

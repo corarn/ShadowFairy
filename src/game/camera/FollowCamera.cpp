@@ -1,6 +1,12 @@
 #include "FollowCamera.h"
 #include "game/actor/Player.h"
 
+namespace
+{
+	// delta はマイクロ秒で渡ってくるので、秒に直すために割る
+	constexpr float MICROSECONDS_PER_SEC = 1000000.0f;
+}
+
 Vector3 FollowCamera::ComputeCenter() const
 {
 	// ２体がそろっていないうちは、今見ている場所から動かさない
@@ -16,13 +22,54 @@ Vector3 FollowCamera::ComputeCenter() const
 	return (leftPos + rightPos) * 0.5f;
 }
 
-void FollowCamera::Update()
+float FollowCamera::ComputeAzimuth() const
+{
+	// 2体が揃っていないうちは、今の角度のまま
+	if (leftFairy == nullptr || rightFairy == nullptr)
+	{
+		return azimuthRad;
+	}
+
+	const Vector3 leftPos = leftFairy->getSRT().pos;
+	const Vector3 rightPos = rightFairy->getSRT().pos;
+
+	const float deltaX = rightPos.x - leftPos.x;
+	const float deltaZ = rightPos.z - leftPos.z;
+
+	// 重なっていると線の向きが決まらない。角度が突然飛ぶので、今の角度を保つ
+	if (deltaX * deltaX + deltaZ * deltaZ < MIN_SEPARATION_M * MIN_SEPARATION_M)
+	{
+		return azimuthRad;
+	}
+	
+	// CPplor3D の方向角は ＋X から ＋Z へ測るので atan2(z, x)
+	// そこから直角にずらした位置に回り込む
+	return atan2f(deltaZ, deltaX) + (PI / 180.0f) * AZIMUTH_OFFSET_DEG;
+}
+
+void FollowCamera::Update(uint64_t deltatime)
 {
 	const Vector3 center = ComputeCenter();
 
+	const float deltaSeconds = deltatime / MICROSECONDS_PER_SEC;
+
+	// 目標の角度との差を出す。角度は1周でつながっているので
+	// -180~180度の範囲に畳んで「近いほうの回り方」を選ぶ
+	float diff = ComputeAzimuth() - azimuthRad;
+	while (diff >  PI) { diff -= 2.0f * PI; }
+	while (diff < -PI) { diff += 2.0f * PI; }
+
+	// 行き過ぎずに最速で到達する減衰（臨界減衰）
+	const float dampening = 2.0f * sqrtf(AZIMUTH_SPRING_CONSTANT);
+
+	// 離れているほど強く引かれ、早く動いているほど強く止められる
+	const float acceleration = AZIMUTH_SPRING_CONSTANT * diff - dampening * azimuthVelocity;
+
+	azimuthVelocity += acceleration * deltaSeconds;
+	azimuthRad      += azimuthVelocity * deltaSeconds;
+
 	// 定数は度で持っているので、三角関数に渡す前にラジアンへ直す
 	const float elevationRad = -(PI / 180.0f) * ELEVATION_DEG;
-	const float azimuthRad   =  (PI / 180.0f) * AZIMUTH_DEG;
 
 	// ToCartesian は原点基準の相対位置を返すので、中間点まで平行移動する
 	const CPolor3D polar(DISTANCE_FROM_CENTER, elevationRad, azimuthRad);
