@@ -43,6 +43,28 @@ void FollowCamera::Update(uint64_t deltatime)
 	m_lookat = center;
 }
 
+Vector3 FollowCamera::ComputeScreenForward() const
+{
+	// カメラから見ている点へ向かう矢印が、画面の奥
+	Vector3 forward = m_lookat - m_position;
+
+	// 高さは捨てる。残すと猫が地面に潜っていく
+	forward.y = 0.0f;
+
+	// カメラとの距離で猫の速さが変わらないよう、長さを1にそろえる
+	// Normalize は長さ0でも NaN にせず0を返す
+	forward.Normalize();
+	return forward;
+}
+
+Vector3 FollowCamera::ComputeScreenRight() const
+{
+	const Vector3 forward = ComputeScreenForward();
+
+	// 左手系で (x, z) の向きを向いたとき、右手は (z, -x) を指す
+	return Vector3(forward.z, 0.0f, -forward.x);
+}
+
 Vector3 FollowCamera::ComputeCenter() const
 {
 	// ２体がそろっていないうちは、今見ている場所から動かさない

@@ -17,6 +17,11 @@ public:
 	// 中間点から位置と注視点を決めなおす。PlayScene の update から毎フレーム呼ぶ
 	void Update(uint64_t deltatime);
 
+	// 画面の奥と右を、地面の上の向き（長さ1）で返す。
+	// 猫の入力をカメラ基準にするため、PlayScene が毎フレーム猫に配る
+	Vector3 ComputeScreenForward() const;
+	Vector3 ComputeScreenRight() const;
+
 private:
 	// ---追いかける２体。持ち主はシーンなので、ここは借りているだけ---
 	Player* leftFairy  = nullptr;

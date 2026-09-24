@@ -22,6 +22,9 @@ public:
 	// 生成後に PlayScene が呼ぶ。2体で違うキーを渡すことで、同じクラスが別々に動く
 	void SetMoveKeys(int up, int down, int left, int right);
 
+	// 毎フレーム PlayScene が呼ぶ。カメラが回っても「画面の奥へ進む」ようにするため
+	void SetCameraDirections(const Vector3& forward, const Vector3& right);
+
 	// 使うモデルの登録名。PlayScene がこの名前で MeshManager に登録する
 	static constexpr const char* MESH_KEY = "player";
 
@@ -37,6 +40,11 @@ private:
 
 	// 始まってからの経過秒。sin に渡す角度のもとなので毎フレーム覚えておく
 	float elapsedSeconds = 0.0f;
+
+	// 画面の奥と右が、ワールドのどっち向きか。PlayScene から毎フレーム配られる
+	// 初期値は開始時のカメラ（-Z 側から +Z を見る）に合わせる。配られる前の1フレーム目で使う
+	Vector3 screenForward = Vector3(0.0f, 0.0f, 1.0f);
+	Vector3 screenRight   = Vector3(1.0f, 0.0f, 0.0f);
 
 	// キー入力を読んで位置を動かす。update から呼ぶ
 	void Move(uint64_t deltatime);

@@ -4,6 +4,8 @@
 #include "gameobject/gameobject.h"
 #include "game/camera/FollowCamera.h"
 
+class Player;
+
 class PlayScene : public SceneBase
 {
 public:
@@ -22,6 +24,11 @@ public:
 private:
 	// カメラは gameobject にせずシーンが持つ。描画の前提を決める側だから
 	std::unique_ptr<FollowCamera> camera;
+
+	// ---操作する２体。持ち主は m_gameobjects なので、ここは借りているだけ---
+	// init で作ったあとも、update でカメラの向きを配るために覚えておく
+	Player* leftFairy  = nullptr;
+	Player* rightFairy = nullptr;
 
 	// モデルとシェーダーをGPUに用意。 init から1回だけ呼ぶ
 	void LoadResources();

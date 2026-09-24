@@ -49,7 +49,7 @@ void PlayScene::init()
 	addGameObject<Field>(FIELD_LAYER);
 
 	// 左手用の妖精。キーを渡すのは init の後（addGameObject の中で init は済んでいる）
-	Player* leftFairy = addGameObject<Player>(PLAYER_LAYER);
+	leftFairy = addGameObject<Player>(PLAYER_LAYER);
 	leftFairy->SetMoveKeys
 	(
 		DIK_W,
@@ -60,7 +60,7 @@ void PlayScene::init()
 	leftFairy->setPosition(Vector3(-FAIRY_START_OFFSET_X, 0.0f, 0.0f));
 
 	// 右手用の妖精。同じクラスから作り、違うキーを渡すだけで別々に動く
-	Player* rightFairy = addGameObject<Player>(PLAYER_LAYER);
+	rightFairy = addGameObject<Player>(PLAYER_LAYER);
 	rightFairy->SetMoveKeys
 	(
 		DIK_UP,
@@ -87,6 +87,13 @@ void PlayScene::update(uint64_t deltatime)
 	// 妖精の動きが終わってからカメラを動かす
 	// 逆にすると、1フレーム前の位置を追いかけることになる
 	camera->Update(deltatime);
+
+	// カメラの位置が決まってから配る。前に置くと、1フレーム目は位置も注視点も (0,0,0) で奥が作れない
+	// 猫が使うのは次のフレーム。つまり、プレイヤーが今見ている画面の奥と右になる
+	const Vector3 screenForward = camera->ComputeScreenForward();
+	const Vector3 screenRight   = camera->ComputeScreenRight();
+	leftFairy ->SetCameraDirections(screenForward, screenRight);
+	rightFairy->SetCameraDirections(screenForward, screenRight);
 }
 
 void PlayScene::draw(uint64_t deltatime)
