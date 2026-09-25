@@ -7,6 +7,7 @@
 #include "gameobject/gameobject.h"
 #include "system/CSprite.h"
 #include "game/effect/FloatingLights.h"
+#include "game/common/AverageTimer.h"
 
 // ゲームを開いて最初の画面。
 // Press Any Key の絵 → 猫のアップ → ボタンの画面 と、上の絵を薄くしながら切り替える。
@@ -49,6 +50,9 @@ private:
 	// 一番最初の絵（Press Any Key）の上の光の粒。絵の猫の場所がちがうので、ボタンの画面とは別に持つ
 	FloatingLights splashLights;
 	FloatingLights splashWingSparkles;
+
+	// 光の粒4つぶんの描画にかかる時間を測る。インスタンシングの前と後で比べるため。120フレーム（約2秒）ごとに平均を出す
+	AverageTimer lightsDrawTimer{ "FloatingLights draw (410 lights)", 120 };
 
 	// 選ばれているボタンにだけ重ねる。1枚を動かして使い回す
 	std::unique_ptr<CSprite> choiceFrame;

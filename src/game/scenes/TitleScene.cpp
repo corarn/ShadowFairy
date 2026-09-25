@@ -370,8 +370,10 @@ void TitleScene::draw(uint64_t /*deltatime*/)
 	DrawEyesBlink();
 
 	// 光の粒は猫より手前、ボタンより奥。ボタンの文字が光で読みにくくならないように
+	lightsDrawTimer.Start();
 	ambientLights.Draw();
 	wingSparkles.Draw();
+	lightsDrawTimer.Stop();
 
 	// 光る枠は文字より先に描く。後に描くと、枠の中の紫で文字が隠れる
 	DrawChoiceFrame();
@@ -386,6 +388,8 @@ void TitleScene::draw(uint64_t /*deltatime*/)
 	DrawIntro();
 	DrawIntroText();
 	DrawSplash();
+
+	lightsDrawTimer.EndFrame();
 }
 
 void TitleScene::dispose()
@@ -575,8 +579,10 @@ void TitleScene::DrawSplash()
 	splash->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f, 0.0f));
 
 	// 光の粒は絵の上、Press Any Key の下。最初の絵の濃さを掛けて、絵と一緒に消えるようにする
+	lightsDrawTimer.Start();
 	splashLights.Draw(alpha);
 	splashWingSparkles.Draw(alpha);
+	lightsDrawTimer.Stop();
 
 	pressAnyKey->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, PRESS_ANY_KEY_CENTER_Y_PX, 0.0f));
 }

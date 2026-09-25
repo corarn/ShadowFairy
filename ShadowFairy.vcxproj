@@ -156,6 +156,7 @@
     <ClInclude Include="src\game\scenes\TitleScene.h" />
     <ClInclude Include="src\game\effect\FloatingLights.h" />
     <ClInclude Include="src\game\common\Units.h" />
+    <ClInclude Include="src\game\common\AverageTimer.h" />
     <ClInclude Include="src\main.h" />
     <ClInclude Include="src\system\AimOrientation.h" />
     <ClInclude Include="src\system\AssimpPerse.h" />
