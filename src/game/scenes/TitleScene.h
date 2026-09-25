@@ -37,11 +37,17 @@ private:
 	// 今選んでいるボタン。0が一番上
 	int selectedButton = 0;
 
+	// 始まってからの経過秒。sin に渡す角度のもとなので毎フレーム覚えておく
+	float elapsedSeconds = 0.0f;
+
 	// ↑↓で selectedButton を動かす。update から呼ぶ
 	void MoveSelection();
 
 	// Enterで選んでいるボタンを実行する。update から呼ぶ
 	void Decide();
+
+	// 選んでいるボタンに光る枠を重ねる。時間で濃さと大きさを変えて、息をしているように見せる。draw から呼ぶ
+	void DrawChoiceFrame();
 };
 
 REGISTER_CLASS(TitleScene)

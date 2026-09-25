@@ -3,6 +3,8 @@
 #include "system/renderer.h"
 #include "system/scenemanager.h"
 #include "system/Inputmanager.h"    // DIK_UP などのキー定数を使うため
+#include "game/common/Units.h"
+#include <cmath>                    // sinf を使うため
 
 namespace
 {
@@ -36,6 +38,18 @@ namespace
 	constexpr int LABEL_WIDTH_PX  = 234;
 	constexpr int LABEL_HEIGHT_PX = 78;
 
+	// 光る枠が1回ふくらんで戻るまでの時間。猫の浮遊と同じ速さ
+	constexpr float GLOW_CYCLE_SEC = 2.0f;
+
+	// 濃さは 0.6〜1.0 を行き来する（中心 ± 振れ幅）
+	constexpr float GLOW_ALPHA_CENTER    = 0.8f;
+	constexpr float GLOW_ALPHA_AMPLITUDE = 0.2f;
+
+	// 大きさは 1.00〜1.04 を行き来する。
+	// 1.0 より小さいと下の暗い枠がはみ出し、1.04 より大きいと隣の枠にかぶる
+	constexpr float GLOW_SCALE_CENTER    = 1.02f;
+	constexpr float GLOW_SCALE_AMPLITUDE = 0.02f;
+
 	// 番号から縦の位置を出す。枠と文字の両方で使うので1か所にまとめた
 	float ButtonCenterY(int button)
 	{
@@ -58,8 +72,10 @@ void TitleScene::init()
 	}
 }
 
-void TitleScene::update(uint64_t /*deltatime*/)
+void TitleScene::update(uint64_t deltatime)
 {
+	elapsedSeconds += deltatime / MICROSECONDS_PER_SEC;
+
 	MoveSelection();
 	Decide();
 }
@@ -75,7 +91,7 @@ void TitleScene::draw(uint64_t /*deltatime*/)
 	background->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f, 0.0f));
 
 	// 光る枠は文字より先に描く。後に描くと、枠の中の紫で文字が隠れる
-	choiceFrame->Draw(scale, rotation, Vector3(BUTTON_CENTER_X_PX, ButtonCenterY(selectedButton), 0.0f));
+	DrawChoiceFrame();
 
 	for (int button = 0; button < BUTTON_COUNT; ++button)
 	{
@@ -134,4 +150,24 @@ void TitleScene::Decide()
 		// 設定・操作説明は行き先がまだ無いので、押しても何もしない
 		break;
 	}
+}
+
+void TitleScene::DrawChoiceFrame()
+{
+	// 2秒で sin が1周(2π)するように角度を作る。猫の Hover と同じ式
+	// 濃さと大きさに同じ値を使うので、ふくらむときに一緒に濃くなり、1つの呼吸に見える
+	const float wave = sinf((2.0f * PI / GLOW_CYCLE_SEC) * elapsedSeconds);
+
+	const float glowAlpha = GLOW_ALPHA_CENTER + GLOW_ALPHA_AMPLITUDE * wave;
+	const float glowScale = GLOW_SCALE_CENTER + GLOW_SCALE_AMPLITUDE * wave;
+
+	// 濃さは色の4番目（アルファ）。シェーダーが画像の色にこの色を掛けるので、RGB は 1 のままにして色を変えない
+	MATERIAL material{};
+	material.Diffuse       = Color(1.0f, 1.0f, 1.0f, glowAlpha);
+	material.TextureEnable = TRUE;
+	choiceFrame->ModifyMtrl(material);
+
+	const Vector3 scale(glowScale, glowScale, 1.0f);
+	const Vector3 rotation(0.0f, 0.0f, 0.0f);
+	choiceFrame->Draw(scale, rotation, Vector3(BUTTON_CENTER_X_PX, ButtonCenterY(selectedButton), 0.0f));
 }
