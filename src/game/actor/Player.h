@@ -28,8 +28,8 @@ public:
 	// 使うモデルの登録名。PlayScene がこの名前で MeshManager に登録する
 	static constexpr const char* MESH_KEY = "player";
 
-	// 体の当たりの大きさ。2体を離すときに使うので public。見た目に合わせて後で調整する
-	static constexpr float BODY_RADIUS_M = 0.4f;
+	// 体の当たりの大きさ。0.33がちょうどよかった。もしまたキャラの大きさとか変わったら変更する
+	static constexpr float BODY_RADIUS_M = 0.33f;
 
 private:
 	// ---操作に使うキー。生成後にPlaySceneから設定される---
