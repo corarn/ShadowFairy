@@ -29,11 +29,17 @@ public:
 	static constexpr int BUTTON_COUNT = 4;
 
 private:
+	// 羽のない猫の背景。羽は別の画像にして上に重ね、はばたかせる
 	std::unique_ptr<CSprite> background;
 
-	// 背景の猫の上に重ねる絵。背景と同じ構図の絵から、羽のまわり・目のまわりだけを切り抜いてある
-	// 羽は光った絵を濃くしたり薄くしたりして光らせ、目は閉じた絵を一瞬だけ出してまばたきさせる
-	std::unique_ptr<CSprite> wingsGlow;
+	// 左右の羽と、その光った版。背景と同じ構図の絵から、羽の形に切り抜いてある
+	// 光った版を濃くしたり薄くしたりして、羽を光らせる
+	std::unique_ptr<CSprite> wingLeft;
+	std::unique_ptr<CSprite> wingRight;
+	std::unique_ptr<CSprite> wingLeftGlow;
+	std::unique_ptr<CSprite> wingRightGlow;
+
+	// 目を閉じた絵。目のまわりだけ切り抜いてあり、一瞬だけ重ねてまばたきさせる
 	std::unique_ptr<CSprite> eyesClosed;
 
 	// 背景の上を漂う光の粒。画面全体にゆっくり漂う粒と、羽のまわりで細かくまたたく粒の2種類
@@ -78,8 +84,8 @@ private:
 	// Enterで選んでいるボタンを実行する。update から呼ぶ
 	void Decide();
 
-	// 背景の猫の羽を、光った絵と行き来させてキラキラさせる。draw から呼ぶ
-	void DrawWingsGlow();
+	// 左右の羽を、付け根を軸に横に縮めたり戻したりしてはばたかせる。光った羽も同じ動きで重ねる。draw から呼ぶ
+	void DrawWings();
 
 	// 背景の猫を、ときどき一瞬だけ目を閉じさせる。draw から呼ぶ
 	void DrawEyesBlink();

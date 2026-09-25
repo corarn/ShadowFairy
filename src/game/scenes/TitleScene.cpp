@@ -9,12 +9,18 @@
 
 namespace
 {
-	constexpr const char* BACKGROUND_PATH = "assets/texture/Title/menu.png";
+	// 羽のない版（アストラに menu.png と同じ構図で作ってもらった menu4.png）。羽は別の画像にして上に重ねる
+	constexpr const char* BACKGROUND_PATH = "assets/texture/Title/menu4.png";
 	constexpr const char* CHOICE_PATH     = "assets/texture/Title/choice.png";
 
-	// 背景と同じ構図でアストラに作ってもらった絵（menu3.png＝羽が光った版、menu2.png＝目を閉じた版）から、
-	// 元の背景と違うところだけを切り抜いて、ふちをぼかした透明な画像
-	constexpr const char* WINGS_GLOW_PATH  = "assets/texture/Title/menu_wings_glow.png";
+	// 羽。menu.png と menu4.png（羽のない版）の違いから羽の形を出して、左右に分けて切り抜いた。
+	// 光った羽は、menu3.png（羽が光った版）から同じ形で切り抜いた
+	constexpr const char* WING_LEFT_PATH       = "assets/texture/Title/wing_left.png";
+	constexpr const char* WING_RIGHT_PATH      = "assets/texture/Title/wing_right.png";
+	constexpr const char* WING_LEFT_GLOW_PATH  = "assets/texture/Title/wing_left_glow.png";
+	constexpr const char* WING_RIGHT_GLOW_PATH = "assets/texture/Title/wing_right_glow.png";
+
+	// menu2.png（目を閉じた版）から、目のまわりで menu4.png と違うところだけを切り抜いて、ふちをぼかした透明な画像
 	constexpr const char* EYES_CLOSED_PATH = "assets/texture/Title/menu_eyes_closed.png";
 
 	// 見本の動画の 0.9 秒のコマを切り出した仮の画像。あとでアストラで作った絵に同じ名前で差し替える。
@@ -47,17 +53,31 @@ namespace
 	constexpr float MENU_IMAGE_HEIGHT_PX = 941.0f;
 
 	// 切り抜いた範囲（背景画像の中の 左上x・左上y・幅・高さ）。画面いっぱいの画像にしないのは、
-	// 透明な部分までメモリを使うのがもったいないから（画面いっぱいだと1枚約6.3MB、羽は約1.6MB、目は約0.13MB）
-	constexpr int WINGS_GLOW_LEFT_PX    = 792;
-	constexpr int WINGS_GLOW_TOP_PX     = 210;
-	constexpr int WINGS_GLOW_WIDTH_PX   = 748;
-	constexpr int WINGS_GLOW_HEIGHT_PX  = 550;
-	constexpr int EYES_CLOSED_LEFT_PX   = 934;
-	constexpr int EYES_CLOSED_TOP_PX    = 304;
-	constexpr int EYES_CLOSED_WIDTH_PX  = 204;
-	constexpr int EYES_CLOSED_HEIGHT_PX = 158;
+	// 透明な部分までメモリを使うのがもったいないから（画面いっぱいだと1枚約6.3MB、左の羽は約0.35MB、右の羽は約0.73MB、目は約0.08MB）
+	//
+	// 羽は、付け根（左は x=1000、右は x=1145）が画像のちょうど真ん中に来るように、反対側に透明な余白を足してある。
+	// CSprite は画像の真ん中を軸に縮めるので、こうしておけば付け根が動かない
+	constexpr int WING_LEFT_LEFT_PX     = 855;
+	constexpr int WING_LEFT_TOP_PX      = 253;
+	constexpr int WING_LEFT_WIDTH_PX    = 290;
+	constexpr int WING_LEFT_HEIGHT_PX   = 300;
+	constexpr int WING_RIGHT_LEFT_PX    = 820;
+	constexpr int WING_RIGHT_TOP_PX     = 318;
+	constexpr int WING_RIGHT_WIDTH_PX   = 650;
+	constexpr int WING_RIGHT_HEIGHT_PX  = 282;
+	constexpr int EYES_CLOSED_LEFT_PX   = 986;
+	constexpr int EYES_CLOSED_TOP_PX    = 318;
+	constexpr int EYES_CLOSED_WIDTH_PX  = 162;
+	constexpr int EYES_CLOSED_HEIGHT_PX = 128;
 
-	// 羽の光。光った絵の濃さを 0〜1 で行き来させる（中心 ± 振れ幅）。光る枠よりゆっくりにして、落ち着いた光にした
+	// はばたき。羽の横幅を 0.75〜1.0 倍で行き来させる（中心 ± 振れ幅）。
+	// 正面から見た羽は、前後にはばたくと横幅が狭くなったり広くなったりして見える。
+	// 回転させないのは、羽が猫の頭や体の上に重なってしまうから。0.75 より縮めると、羽が猫のほっぺにかかる
+	constexpr float WING_FLAP_CYCLE_SEC       = 1.0f;
+	constexpr float WING_FLAP_SCALE_CENTER    = 0.875f;
+	constexpr float WING_FLAP_SCALE_AMPLITUDE = 0.125f;
+
+	// 羽の光。光った羽の濃さを 0〜1 で行き来させる（中心 ± 振れ幅）。はばたきよりゆっくりにして、落ち着いた光にした
 	constexpr float WINGS_GLOW_CYCLE_SEC       = 3.0f;
 	constexpr float WINGS_GLOW_ALPHA_CENTER    = 0.5f;
 	constexpr float WINGS_GLOW_ALPHA_AMPLITUDE = 0.5f;
@@ -207,13 +227,14 @@ namespace
 	}
 
 	// 背景画像から切り抜いた絵を、背景と同じ縮め方で、元の場所にぴったり重ねる。
-	// 画像は切り抜いたときのピクセルの大きさで作ってあるので、縮めるのは拡大率で行う
-	void DrawMenuPatch(CSprite& patch, int leftPx, int topPx, int widthPx, int heightPx)
+	// 画像は切り抜いたときのピクセルの大きさで作ってあるので、縮めるのは拡大率で行う。
+	// widthRatio は、画像の真ん中を軸にした横幅の倍率（羽のはばたきに使う）
+	void DrawMenuPatch(CSprite& patch, int leftPx, int topPx, int widthPx, int heightPx, float widthRatio = 1.0f)
 	{
 		const float scaleX = SCREEN_WIDTH  / MENU_IMAGE_WIDTH_PX;
 		const float scaleY = SCREEN_HEIGHT / MENU_IMAGE_HEIGHT_PX;
 
-		const Vector3 scale(scaleX, scaleY, 1.0f);
+		const Vector3 scale(scaleX * widthRatio, scaleY, 1.0f);
 		const Vector3 rotation(0.0f, 0.0f, 0.0f);
 		const Vector3 center((leftPx + widthPx / 2.0f) * scaleX, (topPx + heightPx / 2.0f) * scaleY, 0.0f);
 		patch.Draw(scale, rotation, center);
@@ -251,7 +272,10 @@ TitleScene::TitleScene()
 void TitleScene::init()
 {
 	background  = std::make_unique<CSprite>(SCREEN_WIDTH, SCREEN_HEIGHT, BACKGROUND_PATH);
-	wingsGlow   = std::make_unique<CSprite>(WINGS_GLOW_WIDTH_PX, WINGS_GLOW_HEIGHT_PX, WINGS_GLOW_PATH);
+	wingLeft      = std::make_unique<CSprite>(WING_LEFT_WIDTH_PX, WING_LEFT_HEIGHT_PX, WING_LEFT_PATH);
+	wingRight     = std::make_unique<CSprite>(WING_RIGHT_WIDTH_PX, WING_RIGHT_HEIGHT_PX, WING_RIGHT_PATH);
+	wingLeftGlow  = std::make_unique<CSprite>(WING_LEFT_WIDTH_PX, WING_LEFT_HEIGHT_PX, WING_LEFT_GLOW_PATH);
+	wingRightGlow = std::make_unique<CSprite>(WING_RIGHT_WIDTH_PX, WING_RIGHT_HEIGHT_PX, WING_RIGHT_GLOW_PATH);
 	eyesClosed  = std::make_unique<CSprite>(EYES_CLOSED_WIDTH_PX, EYES_CLOSED_HEIGHT_PX, EYES_CLOSED_PATH);
 	choiceFrame = std::make_unique<CSprite>(CHOICE_WIDTH_PX, CHOICE_HEIGHT_PX, CHOICE_PATH);
 
@@ -308,7 +332,7 @@ void TitleScene::draw(uint64_t /*deltatime*/)
 	background->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f, 0.0f));
 
 	// 羽の切り抜きは目のまわりにもかかっているので、目は羽の後に描く
-	DrawWingsGlow();
+	DrawWings();
 	DrawEyesBlink();
 
 	// 光の粒は猫より手前、ボタンより奥。ボタンの文字が光で読みにくくならないように
@@ -334,7 +358,10 @@ void TitleScene::dispose()
 {
 	// unique_ptr が消すのは CSprite そのものだけ。中の GPU の画像は Dispose で明示的に手放す
 	background->Dispose();
-	wingsGlow->Dispose();
+	wingLeft->Dispose();
+	wingRight->Dispose();
+	wingLeftGlow->Dispose();
+	wingRightGlow->Dispose();
 	eyesClosed->Dispose();
 	choiceFrame->Dispose();
 	ambientLights.Dispose();
@@ -401,13 +428,20 @@ void TitleScene::Decide()
 	}
 }
 
-void TitleScene::DrawWingsGlow()
+void TitleScene::DrawWings()
 {
-	// 光る枠と同じ「中心 + 振れ幅 × sin」。0 のときは元の背景のまま、1 のときは光った羽になる
+	// どちらも光る枠と同じ「中心 + 振れ幅 × sin」
+	const float flapRatio = WING_FLAP_SCALE_CENTER + WING_FLAP_SCALE_AMPLITUDE * sinf((2.0f * PI / WING_FLAP_CYCLE_SEC) * elapsedSeconds);
 	const float glowAlpha = WINGS_GLOW_ALPHA_CENTER + WINGS_GLOW_ALPHA_AMPLITUDE * sinf((2.0f * PI / WINGS_GLOW_CYCLE_SEC) * elapsedSeconds);
 
-	SetSpriteAlpha(*wingsGlow, glowAlpha);
-	DrawMenuPatch(*wingsGlow, WINGS_GLOW_LEFT_PX, WINGS_GLOW_TOP_PX, WINGS_GLOW_WIDTH_PX, WINGS_GLOW_HEIGHT_PX);
+	DrawMenuPatch(*wingLeft,  WING_LEFT_LEFT_PX,  WING_LEFT_TOP_PX,  WING_LEFT_WIDTH_PX,  WING_LEFT_HEIGHT_PX,  flapRatio);
+	DrawMenuPatch(*wingRight, WING_RIGHT_LEFT_PX, WING_RIGHT_TOP_PX, WING_RIGHT_WIDTH_PX, WING_RIGHT_HEIGHT_PX, flapRatio);
+
+	// 光った羽は、ふつうの羽と同じ大きさ・同じ縮め方で上に重ねる。濃さ 0 ならふつうの羽のまま、1 なら光った羽
+	SetSpriteAlpha(*wingLeftGlow,  glowAlpha);
+	SetSpriteAlpha(*wingRightGlow, glowAlpha);
+	DrawMenuPatch(*wingLeftGlow,  WING_LEFT_LEFT_PX,  WING_LEFT_TOP_PX,  WING_LEFT_WIDTH_PX,  WING_LEFT_HEIGHT_PX,  flapRatio);
+	DrawMenuPatch(*wingRightGlow, WING_RIGHT_LEFT_PX, WING_RIGHT_TOP_PX, WING_RIGHT_WIDTH_PX, WING_RIGHT_HEIGHT_PX, flapRatio);
 }
 
 void TitleScene::DrawEyesBlink()
