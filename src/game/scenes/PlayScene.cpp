@@ -7,6 +7,7 @@
 #include "game/actor/Player.h"
 #include "game/actor/RingWeapon.h"
 #include "game/field/Field.h"
+#include "game/collision/Collision.h"
 
 namespace
 {
@@ -83,6 +84,9 @@ void PlayScene::init()
 void PlayScene::update(uint64_t deltatime)
 {
 	UpdateGameObjects(deltatime);
+
+	// 動いた結果めり込んでいたら離す。カメラには離した後の位置を追わせる
+	SeparatePlayers(leftFairy, rightFairy);
 
 	// 妖精の動きが終わってからカメラを動かす
 	// 逆にすると、1フレーム前の位置を追いかけることになる
