@@ -1,12 +1,17 @@
 ﻿#pragma once
-#include <memory>
 #include <vector>
-#include "system/CSprite.h"
+#include <d3d11.h>
+#include <wrl/client.h>
+#include "system/CommonTypes.h"
+#include "system/CTexture.h"
 
 // 画面に小さな光の粒を漂わせる。ふわっと現れて、漂って、消える。
 // 消えたら別の場所で生まれ直すので、粒の数は増えも減りもしない。
 // どこに・どんな粒を・何個出すかは Settings で外から渡すので、
-// 「背景全体にゆっくり漂う粒」と「羽のまわりで細かくまたたく粒」を同じクラスで作れる
+// 「背景全体にゆっくり漂う粒」と「羽のまわりで細かくまたたく粒」を同じクラスで作れる。
+//
+// 描くときは、全部の粒を「インスタンシング」で1回の命令にまとめる。
+// 粒ごとの位置・大きさ・色を1つのバッファに書き込み、GPU に「同じ四角形をこの数だけ描いて」と頼む
 class FloatingLights
 {
 public:
@@ -63,13 +68,35 @@ private:
 		Color color;
 	};
 
+	// GPU に渡す、粒1つぶんの描く情報。シェーダー（floatingLightsVS.hlsl）の LightInstance と同じ並び・同じ大きさにする
+	struct InstanceData
+	{
+		float centerX;
+		float centerY;
+		float sizePx;
+		float padding;      // 16バイトにそろえるための空き
+		Color color;        // 色と濃さ
+	};
+
 	Settings settings;
 
 	// 光の点の画像は1枚だけ読み込み、全部の粒で使い回す
-	std::unique_ptr<CSprite> sprite;
+	CTexture texture;
 
 	// 粒の数は Settings で決まるので、数を後から決められる vector にした
 	std::vector<Light> lights;
+
+	// 毎フレーム、ここに描く情報を並べてから GPU へまとめて送る。毎フレーム作り直さないように持っておく
+	std::vector<InstanceData> instances;
+
+	// ---インスタンシング用。借り物の CShader は頂点バッファがある前提なので、自分で持つ---
+	Microsoft::WRL::ComPtr<ID3D11VertexShader>       vertexShader;
+	Microsoft::WRL::ComPtr<ID3D11PixelShader>        pixelShader;
+	Microsoft::WRL::ComPtr<ID3D11Buffer>             instanceBuffer;
+	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> instanceView;
+
+	// シェーダーと、粒の情報を入れるバッファを作る。Init から呼ぶ
+	void CreateGpuResources();
 
 	// 動き方を乱数で決め直して、生まれたばかりの状態にする
 	void Respawn(Light& light);
