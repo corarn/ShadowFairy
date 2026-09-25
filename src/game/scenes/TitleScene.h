@@ -6,6 +6,7 @@
 // gameobject は使わないが、SceneBase が消えるときに中身の定義が要る
 #include "gameobject/gameobject.h"
 #include "system/CSprite.h"
+#include "game/effect/FloatingLights.h"
 
 // ゲームを開いて最初の画面。
 // Press Any Key の絵 → 猫のアップ → ボタンの画面 と、上の絵を薄くしながら切り替える。
@@ -34,6 +35,9 @@ private:
 	// 羽は光った絵を濃くしたり薄くしたりして光らせ、目は閉じた絵を一瞬だけ出してまばたきさせる
 	std::unique_ptr<CSprite> wingsGlow;
 	std::unique_ptr<CSprite> eyesClosed;
+
+	// 背景の上を漂う光の粒
+	FloatingLights floatingLights;
 
 	// 選ばれているボタンにだけ重ねる。1枚を動かして使い回す
 	std::unique_ptr<CSprite> choiceFrame;

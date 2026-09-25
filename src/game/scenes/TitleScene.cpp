@@ -210,6 +210,8 @@ void TitleScene::init()
 	eyesClosed  = std::make_unique<CSprite>(EYES_CLOSED_WIDTH_PX, EYES_CLOSED_HEIGHT_PX, EYES_CLOSED_PATH);
 	choiceFrame = std::make_unique<CSprite>(CHOICE_WIDTH_PX, CHOICE_HEIGHT_PX, CHOICE_PATH);
 
+	floatingLights.Init();
+
 	for (int button = 0; button < BUTTON_COUNT; ++button)
 	{
 		labels[button] = std::make_unique<CSprite>(LABEL_WIDTH_PX, LABEL_HEIGHT_PX, LABEL_PATHS[button]);
@@ -227,6 +229,9 @@ void TitleScene::update(uint64_t deltatime)
 	const float deltaSeconds = deltatime / MICROSECONDS_PER_SEC;
 
 	elapsedSeconds += deltaSeconds;
+
+	// 光の粒は、ボタンの画面が見える前から動かしておく。見えた瞬間にもう漂っているように
+	floatingLights.Update(deltaSeconds);
 
 	if (!hasPressedAnyKey)
 	{
@@ -259,6 +264,9 @@ void TitleScene::draw(uint64_t /*deltatime*/)
 	DrawWingsGlow();
 	DrawEyesBlink();
 
+	// 光の粒は猫より手前、ボタンより奥。ボタンの文字が光で読みにくくならないように
+	floatingLights.Draw();
+
 	// 光る枠は文字より先に描く。後に描くと、枠の中の紫で文字が隠れる
 	DrawChoiceFrame();
 
@@ -281,6 +289,7 @@ void TitleScene::dispose()
 	wingsGlow->Dispose();
 	eyesClosed->Dispose();
 	choiceFrame->Dispose();
+	floatingLights.Dispose();
 
 	for (auto& label : labels)
 	{
