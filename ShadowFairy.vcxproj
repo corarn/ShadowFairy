@@ -153,6 +153,7 @@
     <ClInclude Include="src\game\collision\Collision.h" />
     <ClInclude Include="src\game\field\Field.h" />
     <ClInclude Include="src\game\scenes\PlayScene.h" />
+    <ClInclude Include="src\game\scenes\TitleScene.h" />
     <ClInclude Include="src\main.h" />
     <ClInclude Include="src\system\AimOrientation.h" />
     <ClInclude Include="src\system\AssimpPerse.h" />
@@ -228,6 +229,7 @@
     <ClCompile Include="src\game\collision\Collision.cpp" />
     <ClCompile Include="src\game\field\Field.cpp" />
     <ClCompile Include="src\game\scenes\PlayScene.cpp" />
+    <ClCompile Include="src\game\scenes\TitleScene.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\system\AssimpPerse.cpp" />
     <ClCompile Include="src\system\BoneCombMatrix.cpp" />

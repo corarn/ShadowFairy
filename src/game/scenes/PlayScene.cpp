@@ -74,6 +74,10 @@ void PlayScene::init()
 	// ２体が揃ってからカメラを作る。コンストラクタで両方を渡すため
 	camera = std::make_unique<FollowCamera>(leftFairy, rightFairy);
 
+	// 作った直後に1回だけ位置を決める。タイトルから切り替わると
+	// update より先に draw が呼ばれ、位置と注視点が同じ (0,0,0) のままだと落ちるため
+	camera->Update(0);
+
 	// 2体を結ぶリング。妖精の後に作る理由は２つ
 	// ① SetPlayers に渡す leftFairy, rightFairy がまだ存在しない
 	// ② 更新順が妖精の後になり、同じフレームの位置を読める
