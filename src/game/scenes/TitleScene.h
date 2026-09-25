@@ -30,6 +30,11 @@ public:
 private:
 	std::unique_ptr<CSprite> background;
 
+	// 背景の猫の上に重ねる絵。背景と同じ構図の絵から、羽のまわり・目のまわりだけを切り抜いてある
+	// 羽は光った絵を濃くしたり薄くしたりして光らせ、目は閉じた絵を一瞬だけ出してまばたきさせる
+	std::unique_ptr<CSprite> wingsGlow;
+	std::unique_ptr<CSprite> eyesClosed;
+
 	// 選ばれているボタンにだけ重ねる。1枚を動かして使い回す
 	std::unique_ptr<CSprite> choiceFrame;
 
@@ -67,6 +72,12 @@ private:
 
 	// Enterで選んでいるボタンを実行する。update から呼ぶ
 	void Decide();
+
+	// 背景の猫の羽を、光った絵と行き来させてキラキラさせる。draw から呼ぶ
+	void DrawWingsGlow();
+
+	// 背景の猫を、ときどき一瞬だけ目を閉じさせる。draw から呼ぶ
+	void DrawEyesBlink();
 
 	// 選んでいるボタンに光る枠を重ねる。時間で濃さと大きさを変えて、息をしているように見せる。draw から呼ぶ
 	void DrawChoiceFrame();

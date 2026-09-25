@@ -12,6 +12,11 @@ namespace
 	constexpr const char* BACKGROUND_PATH = "assets/texture/Title/menu.png";
 	constexpr const char* CHOICE_PATH     = "assets/texture/Title/choice.png";
 
+	// 背景と同じ構図でアストラに作ってもらった絵（menu3.png＝羽が光った版、menu2.png＝目を閉じた版）から、
+	// 元の背景と違うところだけを切り抜いて、ふちをぼかした透明な画像
+	constexpr const char* WINGS_GLOW_PATH  = "assets/texture/Title/menu_wings_glow.png";
+	constexpr const char* EYES_CLOSED_PATH = "assets/texture/Title/menu_eyes_closed.png";
+
 	// 見本の動画の 0.9 秒のコマを切り出した仮の画像。あとでアストラで作った絵に同じ名前で差し替える。
 	// 3.1 秒のコマは、消えかけの文字がうっすら残っていたので使わない
 	constexpr const char* INTRO_PATH      = "assets/texture/Title/intro.png";
@@ -36,6 +41,30 @@ namespace
 		"assets/texture/Title/CONTROLS.png",
 		"assets/texture/Title/EXIT.png",
 	};
+
+	// 背景画像(menu.png)の大きさ。切り抜いた絵の場所は、この画像の中のピクセルで書いておき、描くときに画面の大きさへ縮める
+	constexpr float MENU_IMAGE_WIDTH_PX  = 1672.0f;
+	constexpr float MENU_IMAGE_HEIGHT_PX = 941.0f;
+
+	// 切り抜いた範囲（背景画像の中の 左上x・左上y・幅・高さ）。画面いっぱいの画像にしないのは、
+	// 透明な部分までメモリを使うのがもったいないから（画面いっぱいだと1枚約6.3MB、羽は約1.6MB、目は約0.13MB）
+	constexpr int WINGS_GLOW_LEFT_PX    = 792;
+	constexpr int WINGS_GLOW_TOP_PX     = 210;
+	constexpr int WINGS_GLOW_WIDTH_PX   = 748;
+	constexpr int WINGS_GLOW_HEIGHT_PX  = 550;
+	constexpr int EYES_CLOSED_LEFT_PX   = 934;
+	constexpr int EYES_CLOSED_TOP_PX    = 304;
+	constexpr int EYES_CLOSED_WIDTH_PX  = 204;
+	constexpr int EYES_CLOSED_HEIGHT_PX = 158;
+
+	// 羽の光。光った絵の濃さを 0〜1 で行き来させる（中心 ± 振れ幅）。光る枠よりゆっくりにして、落ち着いた光にした
+	constexpr float WINGS_GLOW_CYCLE_SEC       = 3.0f;
+	constexpr float WINGS_GLOW_ALPHA_CENTER    = 0.5f;
+	constexpr float WINGS_GLOW_ALPHA_AMPLITUDE = 0.5f;
+
+	// まばたき。この間隔ごとに、最後の一瞬だけ目を閉じる。人のまばたきは約0.1〜0.15秒
+	constexpr float EYES_BLINK_INTERVAL_SEC = 4.0f;
+	constexpr float EYES_CLOSED_SEC         = 0.15f;
 
 	// 背景画像(1672x941)に描かれた枠を測って、画面(1280x720)の大きさに縮めた値
 	constexpr float BUTTON_CENTER_X_PX       = 352.0f;
@@ -132,6 +161,19 @@ namespace
 		return Progress(seconds, startSec, durationSec);
 	}
 
+	// 背景画像から切り抜いた絵を、背景と同じ縮め方で、元の場所にぴったり重ねる。
+	// 画像は切り抜いたときのピクセルの大きさで作ってあるので、縮めるのは拡大率で行う
+	void DrawMenuPatch(CSprite& patch, int leftPx, int topPx, int widthPx, int heightPx)
+	{
+		const float scaleX = SCREEN_WIDTH  / MENU_IMAGE_WIDTH_PX;
+		const float scaleY = SCREEN_HEIGHT / MENU_IMAGE_HEIGHT_PX;
+
+		const Vector3 scale(scaleX, scaleY, 1.0f);
+		const Vector3 rotation(0.0f, 0.0f, 0.0f);
+		const Vector3 center((leftPx + widthPx / 2.0f) * scaleX, (topPx + heightPx / 2.0f) * scaleY, 0.0f);
+		patch.Draw(scale, rotation, center);
+	}
+
 	// 画像の濃さを変える。シェーダーが画像の色にこの色を掛けるので、RGB は 1 のままにして色を変えない
 	void SetSpriteAlpha(CSprite& sprite, float alpha)
 	{
@@ -164,6 +206,8 @@ TitleScene::TitleScene()
 void TitleScene::init()
 {
 	background  = std::make_unique<CSprite>(SCREEN_WIDTH, SCREEN_HEIGHT, BACKGROUND_PATH);
+	wingsGlow   = std::make_unique<CSprite>(WINGS_GLOW_WIDTH_PX, WINGS_GLOW_HEIGHT_PX, WINGS_GLOW_PATH);
+	eyesClosed  = std::make_unique<CSprite>(EYES_CLOSED_WIDTH_PX, EYES_CLOSED_HEIGHT_PX, EYES_CLOSED_PATH);
 	choiceFrame = std::make_unique<CSprite>(CHOICE_WIDTH_PX, CHOICE_HEIGHT_PX, CHOICE_PATH);
 
 	for (int button = 0; button < BUTTON_COUNT; ++button)
@@ -211,6 +255,10 @@ void TitleScene::draw(uint64_t /*deltatime*/)
 
 	background->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f, 0.0f));
 
+	// 羽の切り抜きは目のまわりにもかかっているので、目は羽の後に描く
+	DrawWingsGlow();
+	DrawEyesBlink();
+
 	// 光る枠は文字より先に描く。後に描くと、枠の中の紫で文字が隠れる
 	DrawChoiceFrame();
 
@@ -230,6 +278,8 @@ void TitleScene::dispose()
 {
 	// unique_ptr が消すのは CSprite そのものだけ。中の GPU の画像は Dispose で明示的に手放す
 	background->Dispose();
+	wingsGlow->Dispose();
+	eyesClosed->Dispose();
 	choiceFrame->Dispose();
 
 	for (auto& label : labels)
@@ -291,6 +341,27 @@ void TitleScene::Decide()
 		// 設定・操作説明は行き先がまだ無いので、押しても何もしない
 		break;
 	}
+}
+
+void TitleScene::DrawWingsGlow()
+{
+	// 光る枠と同じ「中心 + 振れ幅 × sin」。0 のときは元の背景のまま、1 のときは光った羽になる
+	const float glowAlpha = WINGS_GLOW_ALPHA_CENTER + WINGS_GLOW_ALPHA_AMPLITUDE * sinf((2.0f * PI / WINGS_GLOW_CYCLE_SEC) * elapsedSeconds);
+
+	SetSpriteAlpha(*wingsGlow, glowAlpha);
+	DrawMenuPatch(*wingsGlow, WINGS_GLOW_LEFT_PX, WINGS_GLOW_TOP_PX, WINGS_GLOW_WIDTH_PX, WINGS_GLOW_HEIGHT_PX);
+}
+
+void TitleScene::DrawEyesBlink()
+{
+	// 4秒ごとに区切ったとき、その区切りの中の何秒目か。最後の 0.15秒だけ目を閉じる
+	const float secondsInInterval = fmodf(elapsedSeconds, EYES_BLINK_INTERVAL_SEC);
+	if (secondsInInterval < EYES_BLINK_INTERVAL_SEC - EYES_CLOSED_SEC)
+	{
+		return;
+	}
+
+	DrawMenuPatch(*eyesClosed, EYES_CLOSED_LEFT_PX, EYES_CLOSED_TOP_PX, EYES_CLOSED_WIDTH_PX, EYES_CLOSED_HEIGHT_PX);
 }
 
 void TitleScene::DrawChoiceFrame()
