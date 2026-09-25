@@ -15,6 +15,9 @@ namespace
 	// 見本の動画の 3.1 秒のコマを切り出した仮の画像。あとでアストラで作った絵に同じ名前で差し替える
 	constexpr const char* INTRO_PATH      = "assets/texture/Title/intro.png";
 
+	constexpr const char* SPLASH_PATH        = "assets/texture/Title/Title_cat.png";
+	constexpr const char* PRESS_ANY_KEY_PATH = "assets/texture/Title/Press_Any_Key.png";
+
 	// ボタンの番号。LABEL_PATHS の並びと必ず一致させる
 	constexpr int START_BUTTON    = 0;
 	constexpr int SETTINGS_BUTTON = 1;
@@ -42,6 +45,12 @@ namespace
 	constexpr int LABEL_WIDTH_PX  = 234;
 	constexpr int LABEL_HEIGHT_PX = 78;
 
+	// Press Any Key の文字。画像(1200x240)と同じ 5:1 のまま縮めた。
+	// 置く高さは、ロゴの下の湖の上。元の 3:2 の絵で置かれていた場所に合わせた
+	constexpr int   PRESS_ANY_KEY_WIDTH_PX    = 480;
+	constexpr int   PRESS_ANY_KEY_HEIGHT_PX   = 96;
+	constexpr float PRESS_ANY_KEY_CENTER_Y_PX = 630.0f;
+
 	// 光る枠が1回ふくらんで戻るまでの時間。猫の浮遊と同じ速さ
 	constexpr float GLOW_CYCLE_SEC = 2.0f;
 
@@ -55,16 +64,54 @@ namespace
 	constexpr float GLOW_SCALE_CENTER    = 1.02f;
 	constexpr float GLOW_SCALE_AMPLITUDE = 0.02f;
 
-	// 猫のアップだけを見せる時間。このあとタイトル画面に切り替わり始める
+	// ---キーが押されてからの流れ。① 最初の絵が消える → ② 猫のアップだけ → ③ 猫のアップが消える---
+
+	// ① 最初の絵が薄くなって、下の猫のアップが見えてくるまでの時間。場面が大きく変わるので③より長め
+	constexpr float SPLASH_FADE_SEC = 0.6f;
+
+	// ② 猫のアップだけを見せる時間
 	constexpr float INTRO_HOLD_SEC = 1.5f;
 
-	// 猫のアップが薄くなって消えきるまでの時間。見本の動画は約0.2秒だが、それだと目で追えないので長めにした
+	// ③ 猫のアップが薄くなって消えきるまでの時間。見本の動画は約0.2秒だが、それだと目で追えないので長めにした
 	constexpr float CROSSFADE_SEC = 0.4f;
 
 	// 番号から縦の位置を出す。枠と文字の両方で使うので1か所にまとめた
 	float ButtonCenterY(int button)
 	{
 		return FIRST_BUTTON_CENTER_Y_PX + button * BUTTON_SPACING_Y_PX;
+	}
+
+	// startSec から durationSec かけて、濃さを 1(くっきり) → 0(見えない) にする。
+	// 始まる前は 1、終わった後は 0 で止まる。最初の絵と猫のアップの2か所で使う
+	float FadeOutAlpha(float seconds, float startSec, float durationSec)
+	{
+		// 始まった瞬間が 0、終わった瞬間が 1 になる「進み具合」
+		const float progress = std::clamp((seconds - startSec) / durationSec, 0.0f, 1.0f);
+		return 1.0f - progress;
+	}
+
+	// 画像の濃さを変える。シェーダーが画像の色にこの色を掛けるので、RGB は 1 のままにして色を変えない
+	void SetSpriteAlpha(CSprite& sprite, float alpha)
+	{
+		MATERIAL material{};
+		material.Diffuse       = Color(1.0f, 1.0f, 1.0f, alpha);
+		material.TextureEnable = TRUE;
+		sprite.ModifyMtrl(material);
+	}
+
+	// 「Press Any Key」なので、キーボードのどのキーでもいい。256個を全部見る
+	bool IsAnyKeyTriggered()
+	{
+		CInputManager& input = CInputManager::GetInstance();
+
+		for (int key = 0; key < 256; ++key)
+		{
+			if (input.IsKeyTriggered(key))
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 }
 
@@ -82,12 +129,24 @@ void TitleScene::init()
 		labels[button] = std::make_unique<CSprite>(LABEL_WIDTH_PX, LABEL_HEIGHT_PX, LABEL_PATHS[button]);
 	}
 
-	intro = std::make_unique<CSprite>(SCREEN_WIDTH, SCREEN_HEIGHT, INTRO_PATH);
+	intro       = std::make_unique<CSprite>(SCREEN_WIDTH, SCREEN_HEIGHT, INTRO_PATH);
+	splash      = std::make_unique<CSprite>(SCREEN_WIDTH, SCREEN_HEIGHT, SPLASH_PATH);
+	pressAnyKey = std::make_unique<CSprite>(PRESS_ANY_KEY_WIDTH_PX, PRESS_ANY_KEY_HEIGHT_PX, PRESS_ANY_KEY_PATH);
 }
 
 void TitleScene::update(uint64_t deltatime)
 {
-	elapsedSeconds += deltatime / MICROSECONDS_PER_SEC;
+	const float deltaSeconds = deltatime / MICROSECONDS_PER_SEC;
+
+	elapsedSeconds += deltaSeconds;
+
+	if (!hasPressedAnyKey)
+	{
+		WaitForAnyKey();
+		return;
+	}
+
+	introSeconds += deltaSeconds;
 
 	if (!IsIntroFinished())
 	{
@@ -116,8 +175,10 @@ void TitleScene::draw(uint64_t /*deltatime*/)
 		labels[button]->Draw(scale, rotation, Vector3(BUTTON_CENTER_X_PX, ButtonCenterY(button), 0.0f));
 	}
 
-	// 猫のアップは一番最後＝一番上に描く。薄くなるにつれて、下のタイトル画面が見えてくる
+	// 後に描いたものほど上に重なる。上の絵が薄くなるにつれて、下の絵が見えてくる
+	// 下から ボタンの画面 → 猫のアップ → 最初の絵
 	DrawIntro();
+	DrawSplash();
 }
 
 void TitleScene::dispose()
@@ -132,6 +193,16 @@ void TitleScene::dispose()
 	}
 
 	intro->Dispose();
+	splash->Dispose();
+	pressAnyKey->Dispose();
+}
+
+void TitleScene::WaitForAnyKey()
+{
+	if (IsAnyKeyTriggered())
+	{
+		hasPressedAnyKey = true;
+	}
 }
 
 void TitleScene::MoveSelection()
@@ -184,11 +255,7 @@ void TitleScene::DrawChoiceFrame()
 	const float glowAlpha = GLOW_ALPHA_CENTER + GLOW_ALPHA_AMPLITUDE * wave;
 	const float glowScale = GLOW_SCALE_CENTER + GLOW_SCALE_AMPLITUDE * wave;
 
-	// 濃さは色の4番目（アルファ）。シェーダーが画像の色にこの色を掛けるので、RGB は 1 のままにして色を変えない
-	MATERIAL material{};
-	material.Diffuse       = Color(1.0f, 1.0f, 1.0f, glowAlpha);
-	material.TextureEnable = TRUE;
-	choiceFrame->ModifyMtrl(material);
+	SetSpriteAlpha(*choiceFrame, glowAlpha);
 
 	const Vector3 scale(glowScale, glowScale, 1.0f);
 	const Vector3 rotation(0.0f, 0.0f, 0.0f);
@@ -203,22 +270,35 @@ void TitleScene::DrawIntro()
 		return;
 	}
 
-	// 切り替えが始まってからの秒を、0〜1 の進み具合に直す。
-	// 始まる前はマイナスになるので 0 で、終わった後は 1 を超えるので 1 で止める
-	const float progress = std::clamp((elapsedSeconds - INTRO_HOLD_SEC) / CROSSFADE_SEC, 0.0f, 1.0f);
-
-	// 進み具合 0 でくっきり(1)、1 で見えない(0)。光る枠と同じく、色の4番目で濃さを変える
-	MATERIAL material{};
-	material.Diffuse       = Color(1.0f, 1.0f, 1.0f, 1.0f - progress);
-	material.TextureEnable = TRUE;
-	intro->ModifyMtrl(material);
+	// 最初の絵が消えて(①)、猫のアップだけの時間(②)が終わったら、消え始める(③)
+	SetSpriteAlpha(*intro, FadeOutAlpha(introSeconds, SPLASH_FADE_SEC + INTRO_HOLD_SEC, CROSSFADE_SEC));
 
 	const Vector3 scale(1.0f, 1.0f, 1.0f);
 	const Vector3 rotation(0.0f, 0.0f, 0.0f);
 	intro->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f, 0.0f));
 }
 
+void TitleScene::DrawSplash()
+{
+	// キーが押されるまでは introSeconds が 0 のままなので、くっきり(1)のまま。押されたら消え始める(①)
+	const float alpha = FadeOutAlpha(introSeconds, 0.0f, SPLASH_FADE_SEC);
+
+	// 消えきった後は描いても見えないので、描かない
+	if (alpha <= 0.0f)
+	{
+		return;
+	}
+
+	SetSpriteAlpha(*splash, alpha);
+	SetSpriteAlpha(*pressAnyKey, alpha);
+
+	const Vector3 scale(1.0f, 1.0f, 1.0f);
+	const Vector3 rotation(0.0f, 0.0f, 0.0f);
+	splash->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f, 0.0f));
+	pressAnyKey->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, PRESS_ANY_KEY_CENTER_Y_PX, 0.0f));
+}
+
 bool TitleScene::IsIntroFinished() const
 {
-	return elapsedSeconds >= INTRO_HOLD_SEC + CROSSFADE_SEC;
+	return hasPressedAnyKey && introSeconds >= SPLASH_FADE_SEC + INTRO_HOLD_SEC + CROSSFADE_SEC;
 }

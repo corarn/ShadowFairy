@@ -7,7 +7,9 @@
 #include "gameobject/gameobject.h"
 #include "system/CSprite.h"
 
-// ゲームを開いて最初の画面。↑↓でボタンを選び、Enterで決める
+// ゲームを開いて最初の画面。
+// Press Any Key の絵 → 猫のアップ → ボタンの画面 と、上の絵を薄くしながら切り替える。
+// ボタンの画面では↑↓でボタンを選び、Enterで決める
 class TitleScene : public SceneBase
 {
 public:
@@ -37,11 +39,24 @@ private:
 	// 今選んでいるボタン。0が一番上
 	int selectedButton = 0;
 
-	// 最初に見せる猫のアップ。タイトル画面の上に重ねておき、薄くして消す
+	// 猫のアップ。ボタンの画面の上に重ねておき、薄くして消す
 	std::unique_ptr<CSprite> intro;
 
-	// 始まってからの経過秒。光る枠の sin と、猫のアップを消すタイミングのもと
+	// 一番最初に見せる絵と、その上の「Press Any Key」の文字。猫のアップの上に重ねておき、キーを押したら薄くして消す
+	std::unique_ptr<CSprite> splash;
+	std::unique_ptr<CSprite> pressAnyKey;
+
+	// 始まってからの経過秒。光る枠の sin に使う
 	float elapsedSeconds = 0.0f;
+
+	// Press Any Key でキーが押されたか。押されるまでは切り替えを始めない
+	bool hasPressedAnyKey = false;
+
+	// キーが押されてからの経過秒。切り替えのタイミングは全部これで決める
+	float introSeconds = 0.0f;
+
+	// どれかのキーが押されるのを待つ。update から呼ぶ
+	void WaitForAnyKey();
 
 	// ↑↓で selectedButton を動かす。update から呼ぶ
 	void MoveSelection();
@@ -52,10 +67,13 @@ private:
 	// 選んでいるボタンに光る枠を重ねる。時間で濃さと大きさを変えて、息をしているように見せる。draw から呼ぶ
 	void DrawChoiceFrame();
 
-	// 猫のアップをタイトル画面の上に重ね、時間で薄くして消す。draw から呼ぶ
+	// 猫のアップをボタンの画面の上に重ね、時間で薄くして消す。draw から呼ぶ
 	void DrawIntro();
 
-	// 猫のアップが消えきったか。消えるまではボタンが見えないので、選ばせない
+	// 最初の絵と Press Any Key を一番上に重ね、キーが押されたら薄くして消す。draw から呼ぶ
+	void DrawSplash();
+
+	// 猫のアップまで消えきったか。消えるまではボタンが見えないので、選ばせない
 	bool IsIntroFinished() const;
 };
 
