@@ -37,7 +37,10 @@ private:
 	// 今選んでいるボタン。0が一番上
 	int selectedButton = 0;
 
-	// 始まってからの経過秒。sin に渡す角度のもとなので毎フレーム覚えておく
+	// 最初に見せる猫のアップ。タイトル画面の上に重ねておき、薄くして消す
+	std::unique_ptr<CSprite> intro;
+
+	// 始まってからの経過秒。光る枠の sin と、猫のアップを消すタイミングのもと
 	float elapsedSeconds = 0.0f;
 
 	// ↑↓で selectedButton を動かす。update から呼ぶ
@@ -48,6 +51,12 @@ private:
 
 	// 選んでいるボタンに光る枠を重ねる。時間で濃さと大きさを変えて、息をしているように見せる。draw から呼ぶ
 	void DrawChoiceFrame();
+
+	// 猫のアップをタイトル画面の上に重ね、時間で薄くして消す。draw から呼ぶ
+	void DrawIntro();
+
+	// 猫のアップが消えきったか。消えるまではボタンが見えないので、選ばせない
+	bool IsIntroFinished() const;
 };
 
 REGISTER_CLASS(TitleScene)
