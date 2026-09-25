@@ -36,8 +36,9 @@ private:
 	std::unique_ptr<CSprite> wingsGlow;
 	std::unique_ptr<CSprite> eyesClosed;
 
-	// 背景の上を漂う光の粒
-	FloatingLights floatingLights;
+	// 背景の上を漂う光の粒。画面全体にゆっくり漂う粒と、羽のまわりで細かくまたたく粒の2種類
+	FloatingLights ambientLights;
+	FloatingLights wingSparkles;
 
 	// 選ばれているボタンにだけ重ねる。1枚を動かして使い回す
 	std::unique_ptr<CSprite> choiceFrame;

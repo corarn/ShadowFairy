@@ -66,6 +66,51 @@ namespace
 	constexpr float EYES_BLINK_INTERVAL_SEC = 4.0f;
 	constexpr float EYES_CLOSED_SEC         = 0.15f;
 
+	// 画面全体にゆっくり漂う光の粒。森と水辺のあたりで生まれて、昇りながら揺れる
+	constexpr FloatingLights::Settings AMBIENT_LIGHTS =
+	{
+		.count                = 90,
+		.spawnCenterX         = 640.0f,
+		.spawnCenterY         = 470.0f,
+		.spawnRadiusX         = 760.0f,
+		.spawnRadiusY         = 280.0f,
+		.minRiseSpeedPxPerSec = 12.0f,
+		.maxRiseSpeedPxPerSec = 35.0f,
+		.minSwayAmplitudePx   = 8.0f,
+		.maxSwayAmplitudePx   = 30.0f,
+		.minSwayCycleSec      = 3.0f,
+		.maxSwayCycleSec      = 6.0f,
+		.minSizePx            = 6.0f,
+		.maxSizePx            = 20.0f,
+		.minPeakAlpha         = 0.35f,
+		.maxPeakAlpha         = 0.9f,
+		.minLifeSec           = 5.0f,
+		.maxLifeSec           = 10.0f,
+	};
+
+	// 羽のまわりで細かくまたたく光。見本の動画に合わせて、小さく・多く・すぐ消える。
+	// 生まれる楕円は、羽の光の切り抜き範囲(背景画像の 792〜1540, 210〜760)を画面の大きさに直して決めた
+	constexpr FloatingLights::Settings WING_SPARKLES =
+	{
+		.count                = 160,
+		.spawnCenterX         = 888.0f,
+		.spawnCenterY         = 321.0f,
+		.spawnRadiusX         = 291.0f,
+		.spawnRadiusY         = 153.0f,
+		.minRiseSpeedPxPerSec = 3.0f,
+		.maxRiseSpeedPxPerSec = 12.0f,
+		.minSwayAmplitudePx   = 2.0f,
+		.maxSwayAmplitudePx   = 6.0f,
+		.minSwayCycleSec      = 1.5f,
+		.maxSwayCycleSec      = 3.0f,
+		.minSizePx            = 2.0f,
+		.maxSizePx            = 6.0f,
+		.minPeakAlpha         = 0.6f,
+		.maxPeakAlpha         = 1.0f,
+		.minLifeSec           = 0.6f,
+		.maxLifeSec           = 1.8f,
+	};
+
 	// 背景画像(1672x941)に描かれた枠を測って、画面(1280x720)の大きさに縮めた値
 	constexpr float BUTTON_CENTER_X_PX       = 352.0f;
 	constexpr float FIRST_BUTTON_CENTER_Y_PX = 413.0f;
@@ -210,7 +255,8 @@ void TitleScene::init()
 	eyesClosed  = std::make_unique<CSprite>(EYES_CLOSED_WIDTH_PX, EYES_CLOSED_HEIGHT_PX, EYES_CLOSED_PATH);
 	choiceFrame = std::make_unique<CSprite>(CHOICE_WIDTH_PX, CHOICE_HEIGHT_PX, CHOICE_PATH);
 
-	floatingLights.Init();
+	ambientLights.Init(AMBIENT_LIGHTS);
+	wingSparkles.Init(WING_SPARKLES);
 
 	for (int button = 0; button < BUTTON_COUNT; ++button)
 	{
@@ -231,7 +277,8 @@ void TitleScene::update(uint64_t deltatime)
 	elapsedSeconds += deltaSeconds;
 
 	// 光の粒は、ボタンの画面が見える前から動かしておく。見えた瞬間にもう漂っているように
-	floatingLights.Update(deltaSeconds);
+	ambientLights.Update(deltaSeconds);
+	wingSparkles.Update(deltaSeconds);
 
 	if (!hasPressedAnyKey)
 	{
@@ -265,7 +312,8 @@ void TitleScene::draw(uint64_t /*deltatime*/)
 	DrawEyesBlink();
 
 	// 光の粒は猫より手前、ボタンより奥。ボタンの文字が光で読みにくくならないように
-	floatingLights.Draw();
+	ambientLights.Draw();
+	wingSparkles.Draw();
 
 	// 光る枠は文字より先に描く。後に描くと、枠の中の紫で文字が隠れる
 	DrawChoiceFrame();
@@ -289,7 +337,8 @@ void TitleScene::dispose()
 	wingsGlow->Dispose();
 	eyesClosed->Dispose();
 	choiceFrame->Dispose();
-	floatingLights.Dispose();
+	ambientLights.Dispose();
+	wingSparkles.Dispose();
 
 	for (auto& label : labels)
 	{

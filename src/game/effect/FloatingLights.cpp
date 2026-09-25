@@ -1,8 +1,7 @@
 ﻿#include "FloatingLights.h"
-#include "main.h"                   // SCREEN_WIDTH / SCREEN_HEIGHT
 #include "system/renderer.h"
 #include "system/RandomEngine.h"
-#include <cmath>                    // sinf を使うため
+#include <cmath>                    // sinf / cosf / sqrtf を使うため
 
 namespace
 {
@@ -10,23 +9,6 @@ namespace
 
 	// 光の点の画像の大きさ。粒の大きさは、これを拡大率で縮めて決める
 	constexpr int LIGHT_DOT_SIZE_PX = 64;
-
-	// 粒ごとの動き方の範囲。生まれるたびに、この中から乱数で選ぶ
-	constexpr float MIN_RISE_SPEED_PX_PER_SEC = 12.0f;
-	constexpr float MAX_RISE_SPEED_PX_PER_SEC = 35.0f;
-	constexpr float MIN_SWAY_AMPLITUDE_PX     = 8.0f;
-	constexpr float MAX_SWAY_AMPLITUDE_PX     = 30.0f;
-	constexpr float MIN_SWAY_CYCLE_SEC        = 3.0f;
-	constexpr float MAX_SWAY_CYCLE_SEC        = 6.0f;
-	constexpr float MIN_SIZE_PX               = 6.0f;
-	constexpr float MAX_SIZE_PX               = 20.0f;
-	constexpr float MIN_PEAK_ALPHA            = 0.35f;
-	constexpr float MAX_PEAK_ALPHA            = 0.9f;
-	constexpr float MIN_LIFE_SEC              = 5.0f;
-	constexpr float MAX_LIFE_SEC              = 10.0f;
-
-	// 生まれる高さ。空の上のほうでは光らせず、森と水辺のあたり（画面の上から2割より下）で生まれる
-	constexpr float SPAWN_TOP_RATIO = 0.2f;
 
 	// 粒の色。背景に合わせて、薄紫・桃色・白の3色から選ぶ
 	const Color LIGHT_COLORS[] =
@@ -44,18 +26,19 @@ namespace
 	}
 }
 
-void FloatingLights::Init()
+void FloatingLights::Init(const Settings& lightSettings)
 {
-	sprite = std::make_unique<CSprite>(LIGHT_DOT_SIZE_PX, LIGHT_DOT_SIZE_PX, LIGHT_DOT_PATH);
+	settings = lightSettings;
+	sprite   = std::make_unique<CSprite>(LIGHT_DOT_SIZE_PX, LIGHT_DOT_SIZE_PX, LIGHT_DOT_PATH);
+	lights.resize(settings.count);
 
 	for (Light& light : lights)
 	{
 		Respawn(light);
 
 		// 全部の粒が同じ瞬間に生まれると、そろって現れてそろって消えてしまう。
-		// 最初だけ、年齢と高さをばらばらにしておく
+		// 最初だけ、年齢をばらばらにしておく
 		light.ageSec = RandomRange(0.0f, light.lifeSec);
-		light.y      = RandomRange(SCREEN_HEIGHT * SPAWN_TOP_RATIO, static_cast<float>(SCREEN_HEIGHT));
 	}
 }
 
@@ -112,14 +95,19 @@ void FloatingLights::Dispose()
 
 void FloatingLights::Respawn(Light& light)
 {
-	light.centerX           = RandomRange(0.0f, static_cast<float>(SCREEN_WIDTH));
-	light.y                 = RandomRange(SCREEN_HEIGHT * SPAWN_TOP_RATIO, static_cast<float>(SCREEN_HEIGHT));
-	light.riseSpeedPxPerSec = RandomRange(MIN_RISE_SPEED_PX_PER_SEC, MAX_RISE_SPEED_PX_PER_SEC);
-	light.swayAmplitudePx   = RandomRange(MIN_SWAY_AMPLITUDE_PX, MAX_SWAY_AMPLITUDE_PX);
-	light.swayCycleSec      = RandomRange(MIN_SWAY_CYCLE_SEC, MAX_SWAY_CYCLE_SEC);
-	light.sizePx            = RandomRange(MIN_SIZE_PX, MAX_SIZE_PX);
-	light.peakAlpha         = RandomRange(MIN_PEAK_ALPHA, MAX_PEAK_ALPHA);
-	light.lifeSec           = RandomRange(MIN_LIFE_SEC, MAX_LIFE_SEC);
+	// 楕円の中に、むらなく散らばるように場所を選ぶ。
+	// 半径をそのまま乱数にすると中心に集まりすぎるので、平方根をとって外側を増やす
+	const float angleRad    = RandomRange(0.0f, 2.0f * PI);
+	const float radiusRatio = sqrtf(RandomRange(0.0f, 1.0f));
+	light.centerX = settings.spawnCenterX + settings.spawnRadiusX * radiusRatio * cosf(angleRad);
+	light.y       = settings.spawnCenterY + settings.spawnRadiusY * radiusRatio * sinf(angleRad);
+
+	light.riseSpeedPxPerSec = RandomRange(settings.minRiseSpeedPxPerSec, settings.maxRiseSpeedPxPerSec);
+	light.swayAmplitudePx   = RandomRange(settings.minSwayAmplitudePx, settings.maxSwayAmplitudePx);
+	light.swayCycleSec      = RandomRange(settings.minSwayCycleSec, settings.maxSwayCycleSec);
+	light.sizePx            = RandomRange(settings.minSizePx, settings.maxSizePx);
+	light.peakAlpha         = RandomRange(settings.minPeakAlpha, settings.maxPeakAlpha);
+	light.lifeSec           = RandomRange(settings.minLifeSec, settings.maxLifeSec);
 	light.ageSec            = 0.0f;
 	light.color             = LIGHT_COLORS[RandomEngine::tls().uniformInt(0, LIGHT_COLOR_COUNT - 1)];
 }
