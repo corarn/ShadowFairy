@@ -46,6 +46,10 @@ private:
 	FloatingLights ambientLights;
 	FloatingLights wingSparkles;
 
+	// 一番最初の絵（Press Any Key）の上の光の粒。絵の猫の場所がちがうので、ボタンの画面とは別に持つ
+	FloatingLights splashLights;
+	FloatingLights splashWingSparkles;
+
 	// 選ばれているボタンにだけ重ねる。1枚を動かして使い回す
 	std::unique_ptr<CSprite> choiceFrame;
 

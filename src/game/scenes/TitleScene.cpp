@@ -131,6 +131,29 @@ namespace
 		.maxLifeSec           = 1.8f,
 	};
 
+	// 一番最初の絵（Title_cat.png）の猫の羽のまわり。絵の中の猫は小さいので、粒も小さく・少なく・狭い範囲にした。
+	// 生まれる楕円は、画面の大きさに縮めた絵で羽の位置(1065〜1160, 465〜565)を測って決めた
+	constexpr FloatingLights::Settings SPLASH_WING_SPARKLES =
+	{
+		.count                = 70,
+		.spawnCenterX         = 1110.0f,
+		.spawnCenterY         = 515.0f,
+		.spawnRadiusX         = 70.0f,
+		.spawnRadiusY         = 55.0f,
+		.minRiseSpeedPxPerSec = 2.0f,
+		.maxRiseSpeedPxPerSec = 8.0f,
+		.minSwayAmplitudePx   = 1.0f,
+		.maxSwayAmplitudePx   = 4.0f,
+		.minSwayCycleSec      = 1.5f,
+		.maxSwayCycleSec      = 3.0f,
+		.minSizePx            = 1.5f,
+		.maxSizePx            = 4.0f,
+		.minPeakAlpha         = 0.6f,
+		.maxPeakAlpha         = 1.0f,
+		.minLifeSec           = 0.6f,
+		.maxLifeSec           = 1.8f,
+	};
+
 	// 背景画像(1672x941)に描かれた枠を測って、画面(1280x720)の大きさに縮めた値
 	constexpr float BUTTON_CENTER_X_PX       = 352.0f;
 	constexpr float FIRST_BUTTON_CENTER_Y_PX = 413.0f;
@@ -282,6 +305,10 @@ void TitleScene::init()
 	ambientLights.Init(AMBIENT_LIGHTS);
 	wingSparkles.Init(WING_SPARKLES);
 
+	// 画面全体に漂う粒は、ボタンの画面と同じ出し方でよいので、同じ設定を使い回す
+	splashLights.Init(AMBIENT_LIGHTS);
+	splashWingSparkles.Init(SPLASH_WING_SPARKLES);
+
 	for (int button = 0; button < BUTTON_COUNT; ++button)
 	{
 		labels[button] = std::make_unique<CSprite>(LABEL_WIDTH_PX, LABEL_HEIGHT_PX, LABEL_PATHS[button]);
@@ -303,6 +330,13 @@ void TitleScene::update(uint64_t deltatime)
 	// 光の粒は、ボタンの画面が見える前から動かしておく。見えた瞬間にもう漂っているように
 	ambientLights.Update(deltaSeconds);
 	wingSparkles.Update(deltaSeconds);
+
+	// 最初の絵が消えきった後は見えないので、動かさない
+	if (introSeconds < SPLASH_FADE_SEC)
+	{
+		splashLights.Update(deltaSeconds);
+		splashWingSparkles.Update(deltaSeconds);
+	}
 
 	if (!hasPressedAnyKey)
 	{
@@ -366,6 +400,8 @@ void TitleScene::dispose()
 	choiceFrame->Dispose();
 	ambientLights.Dispose();
 	wingSparkles.Dispose();
+	splashLights.Dispose();
+	splashWingSparkles.Dispose();
 
 	for (auto& label : labels)
 	{
@@ -537,6 +573,11 @@ void TitleScene::DrawSplash()
 	const Vector3 scale(1.0f, 1.0f, 1.0f);
 	const Vector3 rotation(0.0f, 0.0f, 0.0f);
 	splash->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f, 0.0f));
+
+	// 光の粒は絵の上、Press Any Key の下。最初の絵の濃さを掛けて、絵と一緒に消えるようにする
+	splashLights.Draw(alpha);
+	splashWingSparkles.Draw(alpha);
+
 	pressAnyKey->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, PRESS_ANY_KEY_CENTER_Y_PX, 0.0f));
 }
 

@@ -56,7 +56,7 @@ void FloatingLights::Update(float deltaSeconds)
 	}
 }
 
-void FloatingLights::Draw()
+void FloatingLights::Draw(float opacity)
 {
 	// 加算合成にする。重なった所ほど明るくなり、光っているように見える
 	Renderer::SetBlendState(BS_ADDITIVE);
@@ -68,7 +68,7 @@ void FloatingLights::Draw()
 		// 生まれてから消えるまでを 0〜1 にして、sin の山を1つだけ使う。
 		// 0 と 1 で濃さ 0、真ん中で一番明るい＝ふわっと現れて、ふわっと消える
 		const float lifeProgress = light.ageSec / light.lifeSec;
-		const float alpha        = light.peakAlpha * sinf(PI * lifeProgress);
+		const float alpha        = light.peakAlpha * sinf(PI * lifeProgress) * opacity;
 
 		// 左右の揺れ。光る枠と同じ「中心 + 振れ幅 × sin」
 		const float x = light.centerX + light.swayAmplitudePx * sinf((2.0f * PI / light.swayCycleSec) * light.ageSec);
