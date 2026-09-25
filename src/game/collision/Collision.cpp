@@ -1,4 +1,4 @@
-#include "Collision.h"
+﻿#include "Collision.h"
 #include "game/actor/Player.h"
 
 void SeparatePlayers(Player* left, Player* right)
