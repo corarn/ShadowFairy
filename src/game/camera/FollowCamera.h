@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "system/camera.h"
+#include "game/common/Units.h"
 
 class Player;
 
@@ -28,7 +29,7 @@ private:
 	Player* rightFairy = nullptr;
 
 	// 今向いてる方位角。2体が重なった時はこの値を保つ
-	float azimuthRad = (PI / 180.0f) * AZIMUTH_OFFSET_DEG;
+	float azimuthRad = RADIANS_PER_DEG * AZIMUTH_OFFSET_DEG;
 
 	// 方位角が目標へ近づく速さ。ばねなので速度を持ち越す
 	float azimuthVelocity = 0.0f;

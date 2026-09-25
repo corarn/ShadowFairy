@@ -11,7 +11,7 @@ void Player::init()
 	meshRenderer = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
 
 	m_srt.scale = Vector3(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
-	m_srt.rot.x = (PI / 180.0f) * MODEL_PITCH_DEG;
+	m_srt.rot.x = RADIANS_PER_DEG * MODEL_PITCH_DEG;
 }
 
 void Player::update(uint64_t deltatime)
@@ -81,7 +81,7 @@ void Player::Move(uint64_t deltatime)
 	const float worldZ = stepsForward * screenForward.z + stepsRight * screenRight.z;
 
 	// 進む方向へ体を向ける
-	m_srt.rot.y = atan2f(worldX, worldZ) + (PI / 180.0f) * MODEL_FACING_OFFSET_DEG;
+	m_srt.rot.y = atan2f(worldX, worldZ) + RADIANS_PER_DEG * MODEL_FACING_OFFSET_DEG;
 
 	// フレームの長さが変わっても同じ速さで動くよう、経過した時間を掛ける
 	const float deltaSeconds = deltatime / MICROSECONDS_PER_SEC;
