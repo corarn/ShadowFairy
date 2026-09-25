@@ -51,6 +51,12 @@ namespace
 	constexpr int   PRESS_ANY_KEY_HEIGHT_PX   = 96;
 	constexpr float PRESS_ANY_KEY_CENTER_Y_PX = 630.0f;
 
+	// Press Any Key の点滅。濃さは 0.5〜1.0 を行き来する（中心 ± 振れ幅）。
+	// 光る枠より少し速くして、「押して」と呼びかけている感じにした
+	constexpr float BLINK_CYCLE_SEC       = 1.5f;
+	constexpr float BLINK_ALPHA_CENTER    = 0.75f;
+	constexpr float BLINK_ALPHA_AMPLITUDE = 0.25f;
+
 	// 光る枠が1回ふくらんで戻るまでの時間。猫の浮遊と同じ速さ
 	constexpr float GLOW_CYCLE_SEC = 2.0f;
 
@@ -289,8 +295,13 @@ void TitleScene::DrawSplash()
 		return;
 	}
 
+	// Press Any Key は点滅させる。光る枠と同じ「中心 + 振れ幅 × sin」
+	const float blinkAlpha = BLINK_ALPHA_CENTER + BLINK_ALPHA_AMPLITUDE * sinf((2.0f * PI / BLINK_CYCLE_SEC) * elapsedSeconds);
+
 	SetSpriteAlpha(*splash, alpha);
-	SetSpriteAlpha(*pressAnyKey, alpha);
+
+	// 掛け算にすると、点滅しながら、最初の絵と一緒に消えていく
+	SetSpriteAlpha(*pressAnyKey, blinkAlpha * alpha);
 
 	const Vector3 scale(1.0f, 1.0f, 1.0f);
 	const Vector3 rotation(0.0f, 0.0f, 0.0f);
