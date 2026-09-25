@@ -41,9 +41,10 @@ namespace
 	// 光る枠が1回ふくらんで戻るまでの時間。猫の浮遊と同じ速さ
 	constexpr float GLOW_CYCLE_SEC = 2.0f;
 
-	// 濃さは 0.6〜1.0 を行き来する（中心 ± 振れ幅）
-	constexpr float GLOW_ALPHA_CENTER    = 0.8f;
-	constexpr float GLOW_ALPHA_AMPLITUDE = 0.2f;
+	// 濃さは 0.77〜1.03 を行き来する（中心 ± 振れ幅）。
+	// 1.0 を超えたぶんは頭打ちになり、濃いところで少し止まって見える。見た目で決めた
+	constexpr float GLOW_ALPHA_CENTER    = 0.9f;
+	constexpr float GLOW_ALPHA_AMPLITUDE = 0.13f;
 
 	// 大きさは 1.00〜1.04 を行き来する。
 	// 1.0 より小さいと下の暗い枠がはみ出し、1.04 より大きいと隣の枠にかぶる
