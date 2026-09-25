@@ -55,7 +55,7 @@ private:
 	// キーが押されてからの経過秒。切り替えのタイミングは全部これで決める
 	float introSeconds = 0.0f;
 
-	// どれかのキーが押されるのを待つ。update から呼ぶ
+	// 何かキーが押されるのを待つ。update から呼ぶ
 	void WaitForAnyKey();
 
 	// ↑↓で selectedButton を動かす。update から呼ぶ
