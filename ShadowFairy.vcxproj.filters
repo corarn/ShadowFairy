@@ -228,6 +228,9 @@
     <ClInclude Include="src\game\scenes\TitleScene.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="src\game\common\Units.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="src\game\actor\Player.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>

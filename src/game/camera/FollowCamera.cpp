@@ -1,11 +1,6 @@
 ﻿#include "FollowCamera.h"
 #include "game/actor/Player.h"
-
-namespace
-{
-	// delta はマイクロ秒で渡ってくるので、秒に直すために割る
-	constexpr float MICROSECONDS_PER_SEC = 1000000.0f;
-}
+#include "game/common/Units.h"
 
 void FollowCamera::Update(uint64_t deltatime)
 {

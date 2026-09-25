@@ -3,13 +3,8 @@
 #include "system/meshmanager.h"
 #include "system/CStaticMeshRenderer.h"
 #include "system/renderer.h"
+#include "game/common/Units.h"
 #include <algorithm>  // std::clamp を使うため
-
-namespace
-{
-	// delta はマイクロ秒でわたってくるので、秒に直すために割る
-	constexpr float MICROSECONDS_PER_SEC = 1000000.0f;
-}
 
 void RingWeapon::init()
 {
