@@ -42,6 +42,10 @@ private:
 	// 猫のアップ。ボタンの画面の上に重ねておき、薄くして消す
 	std::unique_ptr<CSprite> intro;
 
+	// 猫のアップの上に出す文字。「Shadow Fairy」と、線＋「黒の妖精の物語」。出る時間をずらすので2枚に分けた
+	std::unique_ptr<CSprite> introLogo;
+	std::unique_ptr<CSprite> introSubtitle;
+
 	// 一番最初に見せる絵と、その上の「Press Any Key」の文字。猫のアップの上に重ねておき、キーを押したら薄くして消す
 	std::unique_ptr<CSprite> splash;
 	std::unique_ptr<CSprite> pressAnyKey;
@@ -67,8 +71,11 @@ private:
 	// 選んでいるボタンに光る枠を重ねる。時間で濃さと大きさを変えて、息をしているように見せる。draw から呼ぶ
 	void DrawChoiceFrame();
 
-	// 猫のアップをボタンの画面の上に重ね、時間で薄くして消す。draw から呼ぶ
+	// 猫のアップをボタンの画面の上に重ね、少し寄った所から引いていく。最後は薄くして消す。draw から呼ぶ
 	void DrawIntro();
+
+	// 猫のアップの上に、タイトルの文字をふわっと出して、切り替わる前に消す。draw から呼ぶ
+	void DrawIntroText();
 
 	// 最初の絵と Press Any Key を一番上に重ね、キーが押されたら薄くして消す。draw から呼ぶ
 	void DrawSplash();

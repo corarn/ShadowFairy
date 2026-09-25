@@ -12,8 +12,13 @@ namespace
 	constexpr const char* BACKGROUND_PATH = "assets/texture/Title/menu.png";
 	constexpr const char* CHOICE_PATH     = "assets/texture/Title/choice.png";
 
-	// 見本の動画の 3.1 秒のコマを切り出した仮の画像。あとでアストラで作った絵に同じ名前で差し替える
+	// 見本の動画の 0.9 秒のコマを切り出した仮の画像。あとでアストラで作った絵に同じ名前で差し替える。
+	// 3.1 秒のコマは、消えかけの文字がうっすら残っていたので使わない
 	constexpr const char* INTRO_PATH      = "assets/texture/Title/intro.png";
+
+	// 猫のアップの上に出す文字。Noto Serif JP で作った仮の画像（透明）。これもあとで差し替えてよい
+	constexpr const char* INTRO_LOGO_PATH     = "assets/texture/Title/intro_logo.png";
+	constexpr const char* INTRO_SUBTITLE_PATH = "assets/texture/Title/intro_subtitle.png";
 
 	constexpr const char* SPLASH_PATH        = "assets/texture/Title/Title_cat.png";
 	constexpr const char* PRESS_ANY_KEY_PATH = "assets/texture/Title/Press_Any_Key.png";
@@ -51,6 +56,14 @@ namespace
 	constexpr int   PRESS_ANY_KEY_HEIGHT_PX   = 96;
 	constexpr float PRESS_ANY_KEY_CENTER_Y_PX = 630.0f;
 
+	// 猫のアップの上の文字。画像(1400x300 と 1400x200)を半分に縮めて、見本の動画と同じく猫の足元あたりに置く
+	constexpr int   INTRO_LOGO_WIDTH_PX        = 700;
+	constexpr int   INTRO_LOGO_HEIGHT_PX       = 150;
+	constexpr float INTRO_LOGO_CENTER_Y_PX     = 540.0f;
+	constexpr int   INTRO_SUBTITLE_WIDTH_PX    = 700;
+	constexpr int   INTRO_SUBTITLE_HEIGHT_PX   = 100;
+	constexpr float INTRO_SUBTITLE_CENTER_Y_PX = 635.0f;
+
 	// Press Any Key の点滅。濃さは 0.5〜1.0 を行き来する（中心 ± 振れ幅）。
 	// 光る枠より少し速くして、「押して」と呼びかけている感じにした
 	constexpr float BLINK_CYCLE_SEC       = 1.5f;
@@ -75,11 +88,24 @@ namespace
 	// ① 最初の絵が薄くなって、下の猫のアップが見えてくるまでの時間。場面が大きく変わるので③より長め
 	constexpr float SPLASH_FADE_SEC = 0.6f;
 
-	// ② 猫のアップだけを見せる時間
-	constexpr float INTRO_HOLD_SEC = 1.5f;
+	// ② 猫のアップだけを見せる時間。見本の動画と同じく、この間に文字が出て消える
+	constexpr float INTRO_HOLD_SEC = 2.6f;
 
 	// ③ 猫のアップが薄くなって消えきるまでの時間。見本の動画は約0.2秒だが、それだと目で追えないので長めにした
 	constexpr float CROSSFADE_SEC = 0.4f;
+
+	// 猫のアップは、少し寄った所(1.12倍)から、見えている間(①+②)かけて等倍まで引いていく。
+	// 1.0 より小さくすると画面の端に黒いすき間ができるので、1.0 で止める
+	constexpr float INTRO_ZOOM_START_SCALE = 1.12f;
+	constexpr float INTRO_ZOOM_SEC         = SPLASH_FADE_SEC + INTRO_HOLD_SEC;
+
+	// 文字が出るタイミング（キーを押してからの秒）。見本の動画に合わせて、
+	// 「Shadow Fairy」→ 少し遅れて線と「黒の妖精の物語」→ ③の前に両方消える
+	constexpr float INTRO_LOGO_FADE_IN_START_SEC     = 0.9f;
+	constexpr float INTRO_SUBTITLE_FADE_IN_START_SEC = 1.5f;
+	constexpr float INTRO_TEXT_FADE_IN_SEC           = 0.6f;
+	constexpr float INTRO_TEXT_FADE_OUT_START_SEC    = 2.7f;
+	constexpr float INTRO_TEXT_FADE_OUT_SEC          = 0.4f;
 
 	// 番号から縦の位置を出す。枠と文字の両方で使うので1か所にまとめた
 	float ButtonCenterY(int button)
@@ -87,13 +113,23 @@ namespace
 		return FIRST_BUTTON_CENTER_Y_PX + button * BUTTON_SPACING_Y_PX;
 	}
 
-	// startSec から durationSec かけて、濃さを 1(くっきり) → 0(見えない) にする。
-	// 始まる前は 1、終わった後は 0 で止まる。最初の絵と猫のアップの2か所で使う
+	// startSec から durationSec かけて進む「進み具合」。始まった瞬間が 0、終わった瞬間が 1。
+	// 始まる前はマイナス、終わった後は 1 を超えるので、0〜1 の中に止める
+	float Progress(float seconds, float startSec, float durationSec)
+	{
+		return std::clamp((seconds - startSec) / durationSec, 0.0f, 1.0f);
+	}
+
+	// startSec から durationSec かけて、濃さを 1(くっきり) → 0(見えない) にする
 	float FadeOutAlpha(float seconds, float startSec, float durationSec)
 	{
-		// 始まった瞬間が 0、終わった瞬間が 1 になる「進み具合」
-		const float progress = std::clamp((seconds - startSec) / durationSec, 0.0f, 1.0f);
-		return 1.0f - progress;
+		return 1.0f - Progress(seconds, startSec, durationSec);
+	}
+
+	// startSec から durationSec かけて、濃さを 0(見えない) → 1(くっきり) にする
+	float FadeInAlpha(float seconds, float startSec, float durationSec)
+	{
+		return Progress(seconds, startSec, durationSec);
 	}
 
 	// 画像の濃さを変える。シェーダーが画像の色にこの色を掛けるので、RGB は 1 のままにして色を変えない
@@ -135,9 +171,11 @@ void TitleScene::init()
 		labels[button] = std::make_unique<CSprite>(LABEL_WIDTH_PX, LABEL_HEIGHT_PX, LABEL_PATHS[button]);
 	}
 
-	intro       = std::make_unique<CSprite>(SCREEN_WIDTH, SCREEN_HEIGHT, INTRO_PATH);
-	splash      = std::make_unique<CSprite>(SCREEN_WIDTH, SCREEN_HEIGHT, SPLASH_PATH);
-	pressAnyKey = std::make_unique<CSprite>(PRESS_ANY_KEY_WIDTH_PX, PRESS_ANY_KEY_HEIGHT_PX, PRESS_ANY_KEY_PATH);
+	intro         = std::make_unique<CSprite>(SCREEN_WIDTH, SCREEN_HEIGHT, INTRO_PATH);
+	introLogo     = std::make_unique<CSprite>(INTRO_LOGO_WIDTH_PX, INTRO_LOGO_HEIGHT_PX, INTRO_LOGO_PATH);
+	introSubtitle = std::make_unique<CSprite>(INTRO_SUBTITLE_WIDTH_PX, INTRO_SUBTITLE_HEIGHT_PX, INTRO_SUBTITLE_PATH);
+	splash        = std::make_unique<CSprite>(SCREEN_WIDTH, SCREEN_HEIGHT, SPLASH_PATH);
+	pressAnyKey   = std::make_unique<CSprite>(PRESS_ANY_KEY_WIDTH_PX, PRESS_ANY_KEY_HEIGHT_PX, PRESS_ANY_KEY_PATH);
 }
 
 void TitleScene::update(uint64_t deltatime)
@@ -182,8 +220,9 @@ void TitleScene::draw(uint64_t /*deltatime*/)
 	}
 
 	// 後に描いたものほど上に重なる。上の絵が薄くなるにつれて、下の絵が見えてくる
-	// 下から ボタンの画面 → 猫のアップ → 最初の絵
+	// 下から ボタンの画面 → 猫のアップ → 猫のアップの上の文字 → 最初の絵
 	DrawIntro();
+	DrawIntroText();
 	DrawSplash();
 }
 
@@ -199,6 +238,8 @@ void TitleScene::dispose()
 	}
 
 	intro->Dispose();
+	introLogo->Dispose();
+	introSubtitle->Dispose();
 	splash->Dispose();
 	pressAnyKey->Dispose();
 }
@@ -279,9 +320,36 @@ void TitleScene::DrawIntro()
 	// 最初の絵が消えて(①)、猫のアップだけの時間(②)が終わったら、消え始める(③)
 	SetSpriteAlpha(*intro, FadeOutAlpha(introSeconds, SPLASH_FADE_SEC + INTRO_HOLD_SEC, CROSSFADE_SEC));
 
-	const Vector3 scale(1.0f, 1.0f, 1.0f);
+	// 寄った所から引いていく。最初は速く、だんだんゆっくり止まるように、残りの割合を2乗して縮める
+	// （そのまま割合を使うと、同じ速さで動いて最後にカクッと止まる）
+	const float remaining = 1.0f - Progress(introSeconds, 0.0f, INTRO_ZOOM_SEC);
+	const float zoom      = 1.0f + (INTRO_ZOOM_START_SCALE - 1.0f) * remaining * remaining;
+
+	const Vector3 scale(zoom, zoom, 1.0f);
 	const Vector3 rotation(0.0f, 0.0f, 0.0f);
 	intro->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f, 0.0f));
+}
+
+void TitleScene::DrawIntroText()
+{
+	// 猫のアップと一緒に描かなくなる
+	if (IsIntroFinished())
+	{
+		return;
+	}
+
+	// 出てくる濃さ × 消えていく濃さ。どちらかが 0 なら見えない
+	const float fadeOut       = FadeOutAlpha(introSeconds, INTRO_TEXT_FADE_OUT_START_SEC, INTRO_TEXT_FADE_OUT_SEC);
+	const float logoAlpha     = FadeInAlpha(introSeconds, INTRO_LOGO_FADE_IN_START_SEC, INTRO_TEXT_FADE_IN_SEC) * fadeOut;
+	const float subtitleAlpha = FadeInAlpha(introSeconds, INTRO_SUBTITLE_FADE_IN_START_SEC, INTRO_TEXT_FADE_IN_SEC) * fadeOut;
+
+	SetSpriteAlpha(*introLogo, logoAlpha);
+	SetSpriteAlpha(*introSubtitle, subtitleAlpha);
+
+	const Vector3 scale(1.0f, 1.0f, 1.0f);
+	const Vector3 rotation(0.0f, 0.0f, 0.0f);
+	introLogo->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, INTRO_LOGO_CENTER_Y_PX, 0.0f));
+	introSubtitle->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, INTRO_SUBTITLE_CENTER_Y_PX, 0.0f));
 }
 
 void TitleScene::DrawSplash()
