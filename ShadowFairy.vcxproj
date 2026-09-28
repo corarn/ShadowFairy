@@ -234,6 +234,7 @@
     <ClCompile Include="src\game\scenes\PlayScene.cpp" />
     <ClCompile Include="src\game\scenes\TitleScene.cpp" />
     <ClCompile Include="src\game\effect\FloatingLights.cpp" />
+    <ClCompile Include="src\game\common\AverageTimer.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\system\AssimpPerse.cpp" />
     <ClCompile Include="src\system\BoneCombMatrix.cpp" />

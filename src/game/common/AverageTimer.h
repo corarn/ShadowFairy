@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include <chrono>
-#include <cstdio>
+#include <cstdint>
 
 // 処理にかかった時間を何フレームぶんか足して、1フレームあたりの平均をコンソールに出す。
 // 最適化の前と後を同じ物差しで比べるための道具。
@@ -9,46 +9,22 @@ class AverageTimer
 {
 public:
 	// label はコンソールに出す名前。sampleFrames フレームごとに平均を出す
-	AverageTimer(const char* label, int sampleFrames) : label(label), sampleFrames(sampleFrames)
-	{
-	}
+	explicit AverageTimer(const char* label, int sampleFrames);
 
 	// 1フレームの中で何回 Start〜Stop してもよい。全部足した時間が、そのフレームの時間になる
-	void Start()
-	{
-		startTime = std::chrono::steady_clock::now();
-	}
-
-	void Stop()
-	{
-		const auto elapsed = std::chrono::steady_clock::now() - startTime;
-		totalMicroseconds += std::chrono::duration<double, std::micro>(elapsed).count();
-	}
+	void Start();
+	void Stop();
 
 	// フレームの終わりに1回呼ぶ。sampleFrames フレームたまったら平均を出して、数え直す
-	void EndFrame()
-	{
-		++frameCount;
-
-		if (frameCount < sampleFrames)
-		{
-			return;
-		}
-
-		std::printf("[measure] %s: %.4f ms/frame (avg of %d frames)\n", label, totalMicroseconds / frameCount / 1000.0, frameCount);
-
-		// 出したらすぐ書き出す。ためたままだと、ゲームを閉じたときに消えてしまう
-		std::fflush(stdout);
-
-		totalMicroseconds = 0.0;
-		frameCount = 0;
-	}
+	void EndFrame();
 
 private:
 	const char* label;
 	int sampleFrames;
 
 	std::chrono::steady_clock::time_point startTime;
-	double totalMicroseconds = 0.0;
+
+	// 時間は deltatime と同じく、マイクロ秒の整数で持つ
+	uint64_t totalMicroseconds = 0;
 	int frameCount = 0;
 };

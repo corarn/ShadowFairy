@@ -401,6 +401,9 @@
     <ClCompile Include="src\game\effect\FloatingLights.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="src\game\common\AverageTimer.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
     <ClCompile Include="src\game\actor\Player.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
