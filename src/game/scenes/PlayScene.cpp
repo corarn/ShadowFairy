@@ -14,7 +14,12 @@ namespace
 	// シェーダーとモデルの登録キー
 	constexpr const char* SHADER_3D_KEY = "Shader3D";
 
-	constexpr const char* PLAYER_MODEL_PATH = "assets/model/ShadowFairy/ShadowFairy_LOD0.fbx";
+	// 羽を外した体。羽ばたかせるために、羽は別のモデルにして付け根から回す
+	constexpr const char* PLAYER_MODEL_PATH = "assets/model/ShadowFairy_R5/ShadowFairy_R5_Body.fbx";
+
+	// 羽は付け根が原点になるように作ってあるので、回すとそのまま付け根が軸になる
+	constexpr const char* PLAYER_WING_LEFT_MODEL_PATH  = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingL.fbx";
+	constexpr const char* PLAYER_WING_RIGHT_MODEL_PATH = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingR.fbx";
 
 	// 妖精のテクスチャは FBX に埋め込まれているので、外部のフォルダは参照されない
 	constexpr const char* PLAYER_TEXTURE_DIR = "";
@@ -127,8 +132,10 @@ void PlayScene::LoadResources()
 	shader->Create("shader/vertexLightingVS.hlsl", "shader/vertexLightingPS.hlsl");
 	ShaderManager::RegisterShader<CShader>(SHADER_3D_KEY, std::move(shader));
 
-	RegisterModel(Player::MESH_KEY,     PLAYER_MODEL_PATH, PLAYER_TEXTURE_DIR);
-	RegisterModel(RingWeapon::MESH_KEY, RING_MODEL_PATH,   RING_TEXTURE_DIR);
+	RegisterModel(Player::MESH_KEY,            PLAYER_MODEL_PATH,            PLAYER_TEXTURE_DIR);
+	RegisterModel(Player::WING_LEFT_MESH_KEY,  PLAYER_WING_LEFT_MODEL_PATH,  PLAYER_TEXTURE_DIR);
+	RegisterModel(Player::WING_RIGHT_MESH_KEY, PLAYER_WING_RIGHT_MODEL_PATH, PLAYER_TEXTURE_DIR);
+	RegisterModel(RingWeapon::MESH_KEY,        RING_MODEL_PATH,              RING_TEXTURE_DIR);
 }
 
 void PlayScene::UpdateGameObjects(uint64_t deltatime)
