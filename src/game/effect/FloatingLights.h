@@ -95,9 +95,9 @@ private:
 	Microsoft::WRL::ComPtr<ID3D11Buffer>             instanceBuffer;
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> instanceView;
 
-	// シェーダーと、粒の情報を入れるバッファを作る。Init から呼ぶ
-	void CreateGpuResources();
-
 	// 動き方を乱数で決め直して、生まれたばかりの状態にする
 	void Respawn(Light& light);
+
+	// シェーダーと、粒の情報を入れるバッファを作る。Init から呼ぶ
+	void CreateGpuResources();
 };

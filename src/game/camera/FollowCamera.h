@@ -11,7 +11,7 @@ class FollowCamera : public Camera
 public:
 	// 追いかける２体は生成時に渡してもらう。
 	// PlayScene が直接 make_unique するので、RingWeapon と違ってコンストラクタで受け取れる
-	FollowCamera(Player* left, Player* right) : leftFairy(left), rightFairy(right)
+	explicit FollowCamera(Player* left, Player* right) : leftFairy(left), rightFairy(right)
 	{
 	}
 
@@ -45,6 +45,9 @@ private:
 	static constexpr float ELEVATION_DEG          = 35.0f;
 	static constexpr float AZIMUTH_OFFSET_DEG     = 90.0f;
 	static constexpr float DISTANCE_FROM_CENTER_M = 10.0f;
+
+	// 上方向は、見下ろす向きからちょうど直角に起こした向き
+	static constexpr float RIGHT_ANGLE_DEG = 90.0f;
 
 	// これより近づいたら線の向きが決まらないとみなす
 	static constexpr float MIN_SEPARATION_M = 0.01f;

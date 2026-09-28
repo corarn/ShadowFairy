@@ -31,7 +31,7 @@ void FollowCamera::Update(uint64_t deltatime)
 	m_position = center + polar.ToCartesian();
 
 	// 見下ろしを深くしたいとき、上方向が視点と平行になってビュー行列が作れなくなるのを防ぐ
-	const CPolor3D polarUp(DISTANCE_FROM_CENTER_M, elevationRad + RADIANS_PER_DEG * 90.0f, azimuthRad);
+	const CPolor3D polarUp(DISTANCE_FROM_CENTER_M, elevationRad + RADIANS_PER_DEG * RIGHT_ANGLE_DEG, azimuthRad);
 	m_up = polarUp.ToCartesian();
 
 	// 中間点を見る。これを書かないと、ずっと原点を見たままになる

@@ -34,6 +34,9 @@ namespace
 	constexpr const char* SPLASH_PATH        = "assets/texture/Title/Title_cat.png";
 	constexpr const char* PRESS_ANY_KEY_PATH = "assets/texture/Title/Press_Any_Key.png";
 
+	// DirectInput が見分けるキーの数（DIK_ の番号は 0〜255）
+	constexpr int KEYBOARD_KEY_COUNT = 256;
+
 	// ボタンの番号。LABEL_PATHS の並びと必ず一致させる
 	constexpr int START_BUTTON    = 0;
 	constexpr int SETTINGS_BUTTON = 1;
@@ -272,12 +275,12 @@ namespace
 		sprite.ModifyMtrl(material);
 	}
 
-	// 「Press Any Key」なので、キーボードのどのキーでもいい。256個を全部見る
+	// 「Press Any Key」なので、キーボードのどのキーでもいい。全部のキーを見る
 	bool IsAnyKeyTriggered()
 	{
 		CInputManager& input = CInputManager::GetInstance();
 
-		for (int key = 0; key < 256; ++key)
+		for (int key = 0; key < KEYBOARD_KEY_COUNT; ++key)
 		{
 			if (input.IsKeyTriggered(key))
 			{
@@ -357,7 +360,7 @@ void TitleScene::update(uint64_t deltatime)
 
 void TitleScene::draw(uint64_t /*deltatime*/)
 {
-	// 2D用の座標にする。左上が(0,0)、右下が(1280,720)
+	// 2D用の座標にする。左上が(0,0)、右下が(画面の幅, 画面の高さ)
 	Renderer::SetWorldViewProjection2D();
 
 	const Vector3 scale(1.0f, 1.0f, 1.0f);
@@ -431,7 +434,7 @@ void TitleScene::MoveSelection()
 {
 	CInputManager& input = CInputManager::GetInstance();
 
-	// 一番下で↓を押したら一番上に戻る。% BUTTON_COUNT で 4 が 0 になる
+	// 一番下で↓を押したら一番上に戻る。% BUTTON_COUNT で、一番下の次が 0（一番上）になる
 	if (input.IsKeyTriggered(DIK_DOWN))
 	{
 		selectedButton = (selectedButton + 1) % BUTTON_COUNT;
@@ -486,7 +489,7 @@ void TitleScene::DrawWings()
 
 void TitleScene::DrawEyesBlink()
 {
-	// 4秒ごとに区切ったとき、その区切りの中の何秒目か。最後の 0.15秒だけ目を閉じる
+	// EYES_BLINK_INTERVAL_SEC ごとに区切ったとき、その区切りの中の何秒目か。最後の EYES_CLOSED_SEC だけ目を閉じる
 	const float secondsInInterval = fmodf(elapsedSeconds, EYES_BLINK_INTERVAL_SEC);
 	if (secondsInInterval < EYES_BLINK_INTERVAL_SEC - EYES_CLOSED_SEC)
 	{
@@ -498,7 +501,7 @@ void TitleScene::DrawEyesBlink()
 
 void TitleScene::DrawChoiceFrame()
 {
-	// 2秒で sin が1周(2π)するように角度を作る。猫の Hover と同じ式
+	// GLOW_CYCLE_SEC で sin が1周(2π)するように角度を作る。猫の Hover と同じ式
 	// 濃さと大きさに同じ値を使うので、ふくらむときに一緒に濃くなり、1つの呼吸に見える
 	const float wave = sinf((2.0f * PI / GLOW_CYCLE_SEC) * elapsedSeconds);
 

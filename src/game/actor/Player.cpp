@@ -38,36 +38,6 @@ void Player::draw(uint64_t deltatime)
 	DrawWings(worldMatrix);
 }
 
-void Player::DrawWings(const Matrix4x4& bodyMatrix)
-{
-	if (wingLeftRenderer == nullptr || wingRightRenderer == nullptr)
-	{
-		return;
-	}
-
-	// 浮遊と同じ経過秒を使う。FLAP_CYCLE_SEC で sin が1周する
-	const float flapPhaseRad = (2.0f * PI / FLAP_CYCLE_SEC) * elapsedSeconds;
-	const float flapRad      = RADIANS_PER_DEG * (FLAP_CENTER_DEG + FLAP_AMPLITUDE_DEG * sinf(flapPhaseRad));
-
-	// 掛ける順番 = ①付け根で回す → ②体の付け根の位置へ運ぶ → ③体と一緒に動かす
-	// 右の羽は左の鏡なので、位置の X と回す向きが反対になる
-	Matrix4x4 leftMatrix =
-		Matrix4x4::CreateRotationZ(flapRad) *
-		Matrix4x4::CreateTranslation(WING_ROOT_X_M, WING_ROOT_Y_M, WING_ROOT_Z_M) *
-		bodyMatrix;
-
-	Matrix4x4 rightMatrix =
-		Matrix4x4::CreateRotationZ(-flapRad) *
-		Matrix4x4::CreateTranslation(-WING_ROOT_X_M, WING_ROOT_Y_M, WING_ROOT_Z_M) *
-		bodyMatrix;
-
-	Renderer::SetWorldMatrix(&leftMatrix);
-	wingLeftRenderer->Draw();
-
-	Renderer::SetWorldMatrix(&rightMatrix);
-	wingRightRenderer->Draw();
-}
-
 void Player::dispose()
 {
 }
@@ -129,8 +99,38 @@ void Player::Hover(uint64_t deltatime)
 {
 	elapsedSeconds += deltatime / MICROSECONDS_PER_SEC;
 
-	// 2秒で sin が1周(2π)するように角度を作る
+	// HOVER_CYCLE_SEC で sin が1周(2π)するように角度を作る
 	const float angleRad = (2.0f * PI / HOVER_CYCLE_SEC) * elapsedSeconds;
 
 	m_srt.pos.y = HOVER_CENTER_M + HOVER_AMPLITUDE_M * sinf(angleRad);
+}
+
+void Player::DrawWings(const Matrix4x4& bodyMatrix)
+{
+	if (wingLeftRenderer == nullptr || wingRightRenderer == nullptr)
+	{
+		return;
+	}
+
+	// 浮遊と同じ経過秒を使う。FLAP_CYCLE_SEC で sin が1周する
+	const float flapPhaseRad = (2.0f * PI / FLAP_CYCLE_SEC) * elapsedSeconds;
+	const float flapRad      = RADIANS_PER_DEG * (FLAP_CENTER_DEG + FLAP_AMPLITUDE_DEG * sinf(flapPhaseRad));
+
+	// 掛ける順番 = ①付け根で回す → ②体の付け根の位置へ運ぶ → ③体と一緒に動かす
+	// 右の羽は左の鏡なので、位置の X と回す向きが反対になる
+	Matrix4x4 leftMatrix =
+		Matrix4x4::CreateRotationZ(flapRad) *
+		Matrix4x4::CreateTranslation(WING_ROOT_X_M, WING_ROOT_Y_M, WING_ROOT_Z_M) *
+		bodyMatrix;
+
+	Matrix4x4 rightMatrix =
+		Matrix4x4::CreateRotationZ(-flapRad) *
+		Matrix4x4::CreateTranslation(-WING_ROOT_X_M, WING_ROOT_Y_M, WING_ROOT_Z_M) *
+		bodyMatrix;
+
+	Renderer::SetWorldMatrix(&leftMatrix);
+	wingLeftRenderer->Draw();
+
+	Renderer::SetWorldMatrix(&rightMatrix);
+	wingRightRenderer->Draw();
 }
