@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "gameobject/gameobject.h"
+#include "game/common/Hp.h"
 
 class CStaticMeshRenderer;
 
@@ -25,6 +26,9 @@ public:
 	// 毎フレーム PlayScene が呼ぶ。カメラが回っても「画面の奥へ進む」ようにするため
 	void SetCameraDirections(const Vector3& forward, const Vector3& right);
 
+	// PlayScene::init が呼ぶ。共有HPは static なので、2回目のプレイでは前のプレイの値が残っているから
+	static void RefillSharedHp();
+
 	// 使うモデルの登録名。PlayScene がこの名前で MeshManager に登録する
 	static constexpr const char* MESH_KEY = "player";
 
@@ -36,6 +40,12 @@ public:
 	static constexpr float BODY_RADIUS_M = 0.33f;
 
 private:
+	// 2体で1つの HP。普通のメンバーにすると1体ごとに1個ずつ、2個できてしまうので static にする
+	static Hp sharedHp;
+
+	// 2D版と同じ。遊んでみてから調整する
+	static constexpr int SHARED_MAX_HP = 10;
+
 	// ---操作に使うキー。生成後にPlaySceneから設定される---
 	int upKey    = 0;
 	int downKey  = 0;

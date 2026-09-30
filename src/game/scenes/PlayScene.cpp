@@ -51,6 +51,9 @@ void PlayScene::init()
 {
 	LoadResources();
 
+	// 共有HPを満タンに戻す。リザルトからもう一度遊んだとき、前のプレイの減ったHPで始まらないように
+	Player::RefillSharedHp();
+
 	// 地面。返り値を使わないのは、生成後に渡す設定が何もないから。
 	addGameObject<Field>(FIELD_LAYER);
 

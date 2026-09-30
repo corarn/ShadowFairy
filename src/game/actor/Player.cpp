@@ -5,6 +5,14 @@
 #include "system/renderer.h"
 #include "game/common/Units.h"
 
+// static のメンバーは、クラスの中では「ある」と言っただけ。実体はここで1回だけ作る
+Hp Player::sharedHp{ SHARED_MAX_HP };
+
+void Player::RefillSharedHp()
+{
+	sharedHp.Refill();
+}
+
 void Player::init()
 {
 	// PlayScene が MeshManager に預けたモデルを借りる
