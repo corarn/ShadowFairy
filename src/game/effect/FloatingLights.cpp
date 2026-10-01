@@ -17,13 +17,13 @@ namespace
 	constexpr UINT QUAD_VERTEX_COUNT = 4;
 
 	// 粒の色。背景に合わせて、薄紫・桃色・白の3色から選ぶ
-	const Color LIGHT_COLORS[] =
+	const std::vector<Color> LIGHT_COLORS =
 	{
 		Color(0.85f, 0.70f, 1.00f, 1.0f),
 		Color(1.00f, 0.75f, 0.95f, 1.0f),
 		Color(1.00f, 1.00f, 1.00f, 1.0f),
 	};
-	constexpr int LIGHT_COLOR_COUNT = sizeof(LIGHT_COLORS) / sizeof(LIGHT_COLORS[0]);
+	const int LIGHT_COLOR_COUNT = static_cast<int>(LIGHT_COLORS.size());
 
 	// RandomEngine は double で返すので、float に直して使う
 	float RandomRange(float min, float max)

@@ -6,6 +6,8 @@
 #include "game/common/Units.h"
 #include <cmath>                    // sinf を使うため
 #include <algorithm>                // std::clamp を使うため
+#include <string>                   // ボタンの画像の場所を std::string で持つため
+#include <vector>                   // ボタンの画像の場所を並べて持つため
 
 namespace
 {
@@ -43,7 +45,7 @@ namespace
 	constexpr int CONTROLS_BUTTON = 2;
 	constexpr int EXIT_BUTTON     = 3;
 
-	constexpr const char* LABEL_PATHS[TitleScene::BUTTON_COUNT] =
+	const std::vector<std::string> LABEL_PATHS =
 	{
 		"assets/texture/Title/START.png",
 		"assets/texture/Title/SETTINGS.png",
@@ -314,7 +316,12 @@ void TitleScene::init()
 
 	for (int button = 0; button < BUTTON_COUNT; ++button)
 	{
-		labels[button] = std::make_unique<CSprite>(LABEL_WIDTH_PX, LABEL_HEIGHT_PX, LABEL_PATHS[button]);
+		labels[button] = std::make_unique<CSprite>
+			(
+				LABEL_WIDTH_PX,
+				LABEL_HEIGHT_PX,
+				LABEL_PATHS.at(button)
+			);
 	}
 
 	intro         = std::make_unique<CSprite>(SCREEN_WIDTH, SCREEN_HEIGHT, INTRO_PATH);
