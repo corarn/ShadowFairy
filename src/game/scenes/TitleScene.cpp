@@ -352,7 +352,7 @@ void TitleScene::draw(uint64_t /*deltatime*/)
 	// 2D座標（左上が (0,0)）
 	Renderer::SetWorldViewProjection2D();
 
-	const Vector3 scale(1.0f, 1.0f, 1.0f);
+	const Vector3 scale   (1.0f, 1.0f, 1.0f);
 	const Vector3 rotation(0.0f, 0.0f, 0.0f);
 
 	background->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f, 0.0f));

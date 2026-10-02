@@ -28,15 +28,16 @@ namespace
 	// 原点をはさんで左右に置く
 	constexpr float FAIRY_START_OFFSET_X = 2.0f;
 
-	constexpr const char* RING_MODEL_PATH = "assets/model/obj/cylinder.obj";
+	constexpr const char* RING_MODEL_PATH  = "assets/model/obj/cylinder.obj";
 	// .mtl が外部の画像を指すので置き場所がいる
 	constexpr const char* RING_TEXTURE_DIR = "assets/model/obj";
-	constexpr int         RING_LAYER = 2;
+	constexpr int         RING_LAYER       = 2;
 
 	// 仮の敵。後で差し替える
-	constexpr const char* ENEMY_MODEL_PATH = "assets/model/obj/enemy.obj";
+	constexpr const char* ENEMY_MODEL_PATH  = "assets/model/obj/enemy.obj";
 	constexpr const char* ENEMY_TEXTURE_DIR = "assets/model/obj";
-	constexpr int         ENEMY_LAYER = 1;
+	constexpr int         ENEMY_LAYER       = 1;
+	constexpr float       ENEMY_START_Z     = 5.0f;
 
 	// 地面は一番奥（先に描いて上から塗り重ねる）
 	constexpr int FIELD_LAYER = 0;
@@ -87,6 +88,10 @@ void PlayScene::init()
 	// リングは妖精の後に作る（SetPlayers に渡す2体が要る・更新順が後になり同じフレームの位置を読める）
 	RingWeapon* ring = addGameObject<RingWeapon>(RING_LAYER);
 	ring->SetPlayers(leftFairy, rightFairy);
+
+	// 敵作成
+	Enemy* enemy = addGameObject<Enemy>(ENEMY_LAYER);
+	enemy->setPosition(Vector3(0.0f, 0.0f, ENEMY_START_Z));
 }
 
 void PlayScene::update(uint64_t deltatime)
