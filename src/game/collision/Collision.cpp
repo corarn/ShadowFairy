@@ -3,7 +3,7 @@
 
 void SeparatePlayers(Player* left, Player* right)
 {
-	// 2体がそろっていないうちは何もしない
+	// 2体がそろうまでは何もしない
 	if (left == nullptr || right == nullptr)
 	{
 		return;
@@ -12,8 +12,7 @@ void SeparatePlayers(Player* left, Player* right)
 	const Vector3 leftPos  = left->getSRT().pos;
 	const Vector3 rightPos = right->getSRT().pos;
 
-	// right から left へ向かう矢印。left はこの向き、right は逆向きへ離す
-	// 高さは見ない。浮いて上下しているだけで、地面の上のゲームだから
+	// right → left の向き。高さは見ない（浮いているだけで地面の上のゲームなので）
 	Vector3 awayFromRight = leftPos - rightPos;
 	awayFromRight.y = 0.0f;
 
@@ -21,17 +20,14 @@ void SeparatePlayers(Player* left, Player* right)
 	const float radiusSum = Player::BODY_RADIUS_M * 2.0f;
 	const float overlap   = radiusSum - distance;
 
-	// 0以下なら重なっていない
 	if (overlap <= 0.0f)
 	{
-		return;
+		return;  // 重なっていない
 	}
 
-	// 向きだけ使うので長さを1にそろえる
-	// ぴったり同じ位置だと向きが決まらないが、Normalize は NaN にせず0を返すので壊れない
-	awayFromRight.Normalize();
+	awayFromRight.Normalize();  // 同じ位置でも NaN にならず 0 が返るので壊れない
 
-	// 半分ずつ離す。片方だけだと、押し合ったとき必ず片方が勝つ
+	// 半分ずつ離す。片方だけだと押し合いで必ず片方が勝つ
 	const Vector3 halfPush = awayFromRight * (overlap * 0.5f);
 	left->setPosition(leftPos + halfPush);
 	right->setPosition(rightPos - halfPush);

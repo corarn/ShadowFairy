@@ -2,6 +2,5 @@
 
 class Player;
 
-// めり込んだぶんの半分ずつ、互いに遠ざかる向きへ離す。
-// 妖精が動いた後、カメラが追う前に PlayScene が毎フレーム呼ぶ
+// めり込んだぶんを半分ずつ離す。妖精が動いた後・カメラの前に呼ぶ
 void SeparatePlayers(Player* left, Player* right);

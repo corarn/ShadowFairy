@@ -3,8 +3,8 @@
 #include "system/dx11helper.h"
 #include "system/RandomEngine.h"
 #include <cassert>
-#include <cmath>                    // sinf / cosf / sqrtf を使うため
-#include <cstring>                  // memcpy を使うため
+#include <cmath>                    // sinf / cosf / sqrtf
+#include <cstring>                  // memcpy
 
 namespace
 {
@@ -13,10 +13,10 @@ namespace
 	constexpr const char* VERTEX_SHADER_PATH = "shader/floatingLightsVS.hlsl";
 	constexpr const char* PIXEL_SHADER_PATH  = "shader/floatingLightsPS.hlsl";
 
-	// 四角形1つは、三角形ストリップの頂点4つで描ける
+	// 四角形1つ = 三角形ストリップの頂点4つ
 	constexpr UINT QUAD_VERTEX_COUNT = 4;
 
-	// 粒の色。背景に合わせて、薄紫・桃色・白の3色から選ぶ
+	// 粒の色（薄紫・桃色・白）
 	const std::vector<Color> LIGHT_COLORS =
 	{
 		Color(0.85f, 0.70f, 1.00f, 1.0f),
@@ -25,7 +25,7 @@ namespace
 	};
 	const int LIGHT_COLOR_COUNT = static_cast<int>(LIGHT_COLORS.size());
 
-	// RandomEngine は double で返すので、float に直して使う
+	// RandomEngine は double で返すので float に直す
 	float RandomRange(float min, float max)
 	{
 		return static_cast<float>(RandomEngine::tls().uniformReal(min, max));
@@ -47,8 +47,7 @@ void FloatingLights::Init(const Settings& lightSettings)
 	{
 		Respawn(light);
 
-		// 全部の粒が同じ瞬間に生まれると、そろって現れてそろって消えてしまう。
-		// 最初だけ、年齢をばらばらにしておく
+		// 最初だけ年齢をばらばらにする（そろって現れて消えないように）
 		light.ageSec = RandomRange(0.0f, light.lifeSec);
 	}
 }
@@ -74,17 +73,16 @@ void FloatingLights::Draw(float opacity)
 		return;
 	}
 
-	// ---① 全部の粒の「描く情報」を並べる。ここまでは前と同じ計算---
+	// ① 全部の粒の描く情報を並べる
 	for (size_t index = 0; index < lights.size(); ++index)
 	{
 		const Light& light = lights[index];
 
-		// 生まれてから消えるまでを 0〜1 にして、sin の山を1つだけ使う。
-		// 0 と 1 で濃さ 0、真ん中で一番明るい＝ふわっと現れて、ふわっと消える
+		// 一生を 0〜1 にして sin の山1つ（ふわっと現れて、ふわっと消える）
 		const float lifeProgress = light.ageSec / light.lifeSec;
 		const float alpha        = light.peakAlpha * sinf(PI * lifeProgress) * opacity;
 
-		// 左右の揺れ。光る枠と同じ「中心 + 振れ幅 × sin」
+		// 左右の揺れ = 中心 + 振れ幅 × sin
 		const float x = light.centerX + light.swayAmplitudePx * sinf((2.0f * PI / light.swayCycleSec) * light.ageSec);
 
 		InstanceData& instance = instances[index];
@@ -97,8 +95,7 @@ void FloatingLights::Draw(float opacity)
 
 	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
 
-	// ---② 並べた情報を、GPU のバッファへまとめて1回で送る---
-	// WRITE_DISCARD は「前のフレームの中身は捨てていい」。GPU が前の中身を使い終わるのを待たずに書ける
+	// ② GPU へまとめて1回で送る（WRITE_DISCARD = 前の中身を待たずに書ける）
 	D3D11_MAPPED_SUBRESOURCE mapped{};
 	if (FAILED(context->Map(instanceBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped)))
 	{
@@ -107,7 +104,7 @@ void FloatingLights::Draw(float opacity)
 	std::memcpy(mapped.pData, instances.data(), sizeof(InstanceData) * instances.size());
 	context->Unmap(instanceBuffer.Get(), 0);
 
-	// ---③ 描く準備。頂点バッファは使わないので、頂点の形の決まり（入力レイアウト）も要らない---
+	// ③ 描く準備（頂点バッファを使わないので入力レイアウトも要らない）
 	context->IASetInputLayout(nullptr);
 	context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
 	context->VSSetShader(vertexShader.Get(), nullptr, 0);
@@ -116,23 +113,23 @@ void FloatingLights::Draw(float opacity)
 	context->VSSetShaderResources(0, 1, instanceView.GetAddressOf());
 	texture.SetGPU();
 
-	// 加算合成にする。重なった所ほど明るくなり、光っているように見える
+	// 加算合成（重なるほど明るく光って見える）
 	Renderer::SetBlendState(BS_ADDITIVE);
 
-	// ---④ 「四角形（頂点4つ）を、粒の数だけ描いて」を1回で頼む。前は粒の数だけ Draw を呼んでいた---
+	// ④ 四角形を粒の数だけ、1回の命令で描く
 	context->DrawInstanced(QUAD_VERTEX_COUNT, static_cast<UINT>(instances.size()), 0, 0);
 
-	// 粒の情報を頂点シェーダーからはずしておく。ほかの絵の描画に残らないように
+	// ほかの絵に残らないよう、粒の情報をはずす
 	ID3D11ShaderResourceView* nullView = nullptr;
 	context->VSSetShaderResources(0, 1, &nullView);
 
-	// ほかの絵はふつうの重ね方（透明度で混ぜる）で描くので、元に戻しておく
+	// 重ね方を元に戻す（ほかの絵は透明度で混ぜる）
 	Renderer::SetBlendState(BS_ALPHABLEND);
 }
 
 void FloatingLights::Dispose()
 {
-	// ComPtr は、持ち主（このクラス）が消えるときに自動で手放す。ここでは早めに手放しておく
+	// ComPtr は消えるときに自動で手放すが、ここで早めに手放す
 	instanceView.Reset();
 	instanceBuffer.Reset();
 	pixelShader.Reset();
@@ -141,8 +138,7 @@ void FloatingLights::Dispose()
 
 void FloatingLights::Respawn(Light& light)
 {
-	// 楕円の中に、むらなく散らばるように場所を選ぶ。
-	// 半径をそのまま乱数にすると中心に集まりすぎるので、平方根をとって外側を増やす
+	// 楕円の中にむらなく散らす（半径は平方根をとらないと中心に集まる）
 	const float angleRad    = RandomRange(0.0f, 2.0f * PI);
 	const float radiusRatio = sqrtf(RandomRange(0.0f, 1.0f));
 	light.centerX = settings.spawnCenterX + settings.spawnRadiusX * radiusRatio * cosf(angleRad);
@@ -162,8 +158,7 @@ void FloatingLights::CreateGpuResources()
 {
 	ID3D11Device* device = Renderer::GetDevice();
 
-	// 頂点シェーダー。借り物の CreateVertexShader は入力レイアウトも一緒に作る前提なので、
-	// コンパイルだけ借りて、作るのは自分でやる
+	// 借り物の CreateVertexShader は入力レイアウトも作る前提なので、コンパイルだけ借りる
 	void*     shaderObject     = nullptr;
 	size_t    shaderObjectSize = 0;
 	ID3DBlob* blob             = nullptr;
@@ -179,8 +174,7 @@ void FloatingLights::CreateGpuResources()
 	const bool created = CreatePixelShader(device, PIXEL_SHADER_PATH, "main", "ps_5_0", pixelShader.GetAddressOf());
 	assert(created);
 
-	// 全部の粒の情報を入れるバッファ。シェーダーからは StructuredBuffer として、配列のように読む。
-	// 毎フレーム CPU から書き換えるので DYNAMIC にする
+	// 粒の情報のバッファ（シェーダーは StructuredBuffer で読む。毎フレーム書くので DYNAMIC）
 	D3D11_BUFFER_DESC bufferDesc{};
 	bufferDesc.ByteWidth           = static_cast<UINT>(sizeof(InstanceData) * lights.size());
 	bufferDesc.Usage               = D3D11_USAGE_DYNAMIC;

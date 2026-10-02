@@ -11,9 +11,7 @@ void RingWeapon::init()
 	// PlayScene が MeshManager に預けたモデルを借りる
 	meshRenderer = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
 
-	// ここで位置は決められない。leftFairy / rightFairy はまだ渡されていない
-	// (addGameObject が init を呼んだあと、シーンが SetPlayers を呼ぶ)
-	
+	// 位置はまだ決められない（SetPlayers は init の後）
 	m_srt.scale = Vector3(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
 }
 
@@ -25,7 +23,7 @@ void RingWeapon::update(uint64_t deltatime)
 
 void RingWeapon::draw(uint64_t deltatime)
 {
-	// 借りそこねていたら描かない。落ちるより、出ないほうが原因を追いやすい
+	// 借りそこねたら描かない（落ちるより原因を追いやすい）
 	if (meshRenderer == nullptr)
 	{
 		return;
@@ -49,7 +47,7 @@ void RingWeapon::SetPlayers(Player* left, Player* right)
 
 void RingWeapon::UpdateMovement(uint64_t deltatime)
 {
-	// 両端がそろっていなければ動かせない。渡し忘れても落ちないようにしておく
+	// 両端がないと動かせない（渡し忘れても落ちないように）
 	if (leftFairy == nullptr || rightFairy == nullptr)
 	{
 		return;
@@ -58,35 +56,35 @@ void RingWeapon::UpdateMovement(uint64_t deltatime)
 	const Vector3 leftPos = leftFairy->getSRT().pos;
 	const Vector3 rightPos = rightFairy->getSRT().pos;
 
-	// 毎フレーム計算する。妖精が動くので、覚えておくと古くなる
+	// 妖精が動くので毎フレーム計算する
 	const float segmentLength = Vector3::Distance(leftPos, rightPos);
 
-	// フレームの長さが変わっても同じ速さで進むよう、経過した時間を掛ける
+	// フレームの長さが変わっても同じ速さにする
 	const float deltaSeconds = deltatime / MICROSECONDS_PER_SEC;
 	distanceFromLeft += direction * SPEED_PER_SEC * deltaSeconds;
 
 	if (direction > 0.0f && distanceFromLeft >= segmentLength)
 	{
-		// 右の妖精に着いた。はみ出した分を戻してから向きを反転する。
+		// 右に着いた。はみ出しを戻して折り返す
 		distanceFromLeft = segmentLength;
 		direction = -1.0f;
 	}
 	else if (direction < 0.0f && distanceFromLeft <= 0.0f)
 	{
-		// 左の妖精に着いた
+		// 左に着いた
 		distanceFromLeft = 0.0f;
 		direction = 1.0f;
 	}
 	else
 	{
-		// 2体が急に近づいて線が縮んだ時の保険。リングの線を外に出さない
+		// 2体が急に近づいて線が縮んだときの保険
 		distanceFromLeft = std::clamp(distanceFromLeft, 0.0f, segmentLength);
 	}
 }
 
 Vector3 RingWeapon::ComputePosition() const
 {
-	// 両端がないうちは今の位置に留める
+	// 両端がないうちは動かない
 	if (leftFairy == nullptr || rightFairy == nullptr)
 	{
 		return getSRT().pos;
@@ -97,13 +95,13 @@ Vector3 RingWeapon::ComputePosition() const
 
 	const float segmentLength = Vector3::Distance(leftPos, rightPos);
 
-	// 2体が完全に重なっていると、下で ０ で割ることになる
+	// 重なっていると 0 で割ってしまう
 	if (segmentLength <= 0.0f)
 	{
 		return leftPos;
 	}
 
-	// 距離を「左から何割の位置か」に直してから、線の上の点を求める
+	// 距離を「左から何割か」に直して線の上の点を出す
 	const float t = distanceFromLeft / segmentLength;
 	return Vector3::Lerp(leftPos, rightPos, t);
 }

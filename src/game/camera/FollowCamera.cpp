@@ -7,46 +7,44 @@ void FollowCamera::Update(uint64_t deltatime)
 
 	const float deltaSeconds = deltatime / MICROSECONDS_PER_SEC;
 
-	// 目標の角度との差を出す。角度は1周でつながっているので
-	// -180~180度の範囲に畳んで「近いほうの回り方」を選ぶ
+	// 目標との差を -180〜180度に畳んで、近いほうへ回す
 	float diff = ComputeAzimuth() - azimuthRad;
 	while (diff > PI)  { diff -= 2.0f * PI; }
 	while (diff < -PI) { diff += 2.0f * PI; }
 
-	// 行き過ぎずに最速で到達する減衰（臨界減衰）
+	// 臨界減衰（行き過ぎずに最速で着く）
 	const float dampening = 2.0f * sqrtf(AZIMUTH_SPRING_CONSTANT);
 
-	// 離れているほど強く引かれ、早く動いているほど強く止められる
+	// 離れているほど強く引き、速いほど強く止める
 	const float acceleration = AZIMUTH_SPRING_CONSTANT * diff - dampening * azimuthVelocity;
 
 	azimuthVelocity += acceleration * deltaSeconds;
 	azimuthRad += azimuthVelocity * deltaSeconds;
 
-	// 定数は度で持っているので、三角関数に渡す前にラジアンへ直す
+	// 度 → ラジアン
 	const float elevationRad = -RADIANS_PER_DEG * ELEVATION_DEG;
 
-	// ToCartesian は原点基準の相対位置を返すので、中間点まで平行移動する
+	// ToCartesian は原点基準なので中間点まで動かす
 	const CPolor3D polar(DISTANCE_FROM_CENTER_M, elevationRad, azimuthRad);
 	m_position = center + polar.ToCartesian();
 
-	// 見下ろしを深くしたいとき、上方向が視点と平行になってビュー行列が作れなくなるのを防ぐ
+	// 上方向が視線と平行になるとビュー行列が作れないので、直角に起こした向きを使う
 	const CPolor3D polarUp(DISTANCE_FROM_CENTER_M, elevationRad + RADIANS_PER_DEG * RIGHT_ANGLE_DEG, azimuthRad);
 	m_up = polarUp.ToCartesian();
 
-	// 中間点を見る。これを書かないと、ずっと原点を見たままになる
+	// 書かないと原点を見たままになる
 	m_lookat = center;
 }
 
 Vector3 FollowCamera::ComputeScreenForward() const
 {
-	// カメラから見ている点へ向かう矢印が、画面の奥
+	// カメラ → 注視点が画面の奥
 	Vector3 forward = m_lookat - m_position;
 
-	// 高さは捨てる。残すと猫が地面に潜っていく
+	// 高さは捨てる（残すと猫が地面に潜る）
 	forward.y = 0.0f;
 
-	// カメラとの距離で猫の速さが変わらないよう、長さを1にそろえる
-	// Normalize は長さ0でも NaN にせず0を返す
+	// 長さ1にする（長さ0でも NaN にならず0が返る）
 	forward.Normalize();
 	return forward;
 }
@@ -55,13 +53,13 @@ Vector3 FollowCamera::ComputeScreenRight() const
 {
 	const Vector3 forward = ComputeScreenForward();
 
-	// 左手系で (x, z) の向きを向いたとき、右手は (z, -x) を指す
+	// 左手系で (x, z) を向いたときの右は (z, -x)
 	return Vector3(forward.z, 0.0f, -forward.x);
 }
 
 Vector3 FollowCamera::ComputeCenter() const
 {
-	// ２体がそろっていないうちは、今見ている場所から動かさない
+	// 2体がそろうまでは今の場所のまま
 	if (leftFairy == nullptr || rightFairy == nullptr)
 	{
 		return m_lookat;
@@ -70,13 +68,13 @@ Vector3 FollowCamera::ComputeCenter() const
 	const Vector3 leftPos  = leftFairy->getSRT().pos;
 	const Vector3 rightPos = rightFairy->getSRT().pos;
 
-	// ２点のちょうど真ん中。足して半分にする
+	// 足して半分 = 真ん中
 	return (leftPos + rightPos) * 0.5f;
 }
 
 float FollowCamera::ComputeAzimuth() const
 {
-	// 2体が揃っていないうちは、今の角度のまま
+	// 2体がそろうまでは今の角度のまま
 	if (leftFairy == nullptr || rightFairy == nullptr)
 	{
 		return azimuthRad;
@@ -88,13 +86,12 @@ float FollowCamera::ComputeAzimuth() const
 	const float deltaX = rightPos.x - leftPos.x;
 	const float deltaZ = rightPos.z - leftPos.z;
 
-	// 重なっていると線の向きが決まらない。角度が突然飛ぶので、今の角度を保つ
+	// 重なっていると向きが決まらず角度が飛ぶので、今の角度を保つ
 	if (deltaX * deltaX + deltaZ * deltaZ < MIN_SEPARATION_M * MIN_SEPARATION_M)
 	{
 		return azimuthRad;
 	}
 	
-	// 方位角は ＋X から ＋Z へ測るので atan2(z, x)
-	// そこから直角にずらした位置に回り込む
+	// 方位角は +X から +Z へ測る（atan2(z, x)）。そこから直角ずらして回り込む
 	return atan2f(deltaZ, deltaX) + RADIANS_PER_DEG * AZIMUTH_OFFSET_DEG;
 }

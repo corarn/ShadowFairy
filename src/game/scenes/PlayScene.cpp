@@ -3,7 +3,7 @@
 #include "system/CStaticMesh.h"
 #include "system/CStaticMeshRenderer.h"
 #include "system/CShader.h"
-#include "system/Inputmanager.h"   // DIK_W などのキー定数を使うため
+#include "system/Inputmanager.h"   // DIK_W などのキー定数
 #include "game/actor/Player.h"
 #include "game/actor/RingWeapon.h"
 #include "game/actor/Enemy.h"
@@ -17,19 +17,19 @@ namespace
 
 	// 羽なし体
 	constexpr const char* PLAYER_MODEL_PATH = "assets/model/ShadowFairy_R5/ShadowFairy_R5_Body.fbx";
-	// 羽は付け根が原点になるように作ってあるので、回すとそのまま付け根が軸になる
+	// 羽は付け根が原点なので、回すと付け根が軸になる
 	constexpr const char* PLAYER_WING_LEFT_MODEL_PATH  = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingL.fbx";
 	constexpr const char* PLAYER_WING_RIGHT_MODEL_PATH = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingR.fbx";
-	// 妖精のテクスチャは FBX に埋め込まれているので、外部のフォルダは参照されない
+	// テクスチャは FBX に埋め込み済み
 	constexpr const char* PLAYER_TEXTURE_DIR = "";
-	// 描画順のレイヤー。0=背景 1=敵 2=プレイヤー 3=UI を想定している
+	// レイヤー：0=背景 1=敵 2=プレイヤー 3=UI
 	constexpr int         PLAYER_LAYER = 2;
 
-	// 2体の初期位置。原点をはさんで左右に置く
+	// 原点をはさんで左右に置く
 	constexpr float FAIRY_START_OFFSET_X = 2.0f;
 
 	constexpr const char* RING_MODEL_PATH = "assets/model/obj/cylinder.obj";
-	// リングが .mtl が外部の画像を指すので、その置き場所がいる
+	// .mtl が外部の画像を指すので置き場所がいる
 	constexpr const char* RING_TEXTURE_DIR = "assets/model/obj";
 	constexpr int         RING_LAYER = 2;
 
@@ -38,7 +38,7 @@ namespace
 	constexpr const char* ENEMY_TEXTURE_DIR = "assets/model/obj";
 	constexpr int         ENEMY_LAYER = 1;
 
-	// 地面は一番奥。先に描いて、上から妖精やリングで塗り重ねる
+	// 地面は一番奥（先に描いて上から塗り重ねる）
 	constexpr int FIELD_LAYER = 0;
 }
 
@@ -50,13 +50,13 @@ void PlayScene::init()
 {
 	LoadResources();
 
-	// 共有HPを満タンに戻す。リザルトからもう一度遊んだとき、前のプレイの減ったHPで始まらないように
+	// もう一度遊んだとき、前のプレイの減った HP で始まらないように
 	Player::RefillSharedHp();
 
-	// 地面。返り値を使わないのは、生成後に渡す設定が何もないから。
+	// 地面（生成後に渡す設定がないので返り値は使わない）
 	addGameObject<Field>(FIELD_LAYER);
 
-	// 左手用の妖精。キーを渡すのは init の後（addGameObject の中で init は済んでいる）
+	// 左手用の妖精（addGameObject の中で init は済んでいる）
 	leftFairy = addGameObject<Player>(PLAYER_LAYER);
 	leftFairy->SetMoveKeys
 	(
@@ -67,7 +67,7 @@ void PlayScene::init()
 	);
 	leftFairy->setPosition(Vector3(-FAIRY_START_OFFSET_X, 0.0f, 0.0f));
 
-	// 右手用の妖精。同じクラスから作り、違うキーを渡すだけで別々に動く
+	// 右手用の妖精（違うキーを渡すだけで別々に動く）
 	rightFairy = addGameObject<Player>(PLAYER_LAYER);
 	rightFairy->SetMoveKeys
 	(
@@ -78,16 +78,13 @@ void PlayScene::init()
 	);
 	rightFairy->setPosition(Vector3(FAIRY_START_OFFSET_X, 0.0f, 0.0f));
 
-	// ２体が揃ってからカメラを作る。コンストラクタで両方を渡すため
+	// 2体がそろってからカメラを作る（コンストラクタで両方渡すため）
 	camera = std::make_unique<FollowCamera>(leftFairy, rightFairy);
 
-	// 作った直後に1回だけ位置を決める。タイトルから切り替わると
-	// update より先に draw が呼ばれ、位置と注視点が同じ (0,0,0) のままだと落ちるため
+	// update より先に draw が呼ばれると、位置と注視点が (0,0,0) で落ちるので先に1回決める
 	camera->Update(0);
 
-	// 2体を結ぶリング。妖精の後に作る理由は２つ
-	// ① SetPlayers に渡す leftFairy, rightFairy がまだ存在しない
-	// ② 更新順が妖精の後になり、同じフレームの位置を読める
+	// リングは妖精の後に作る（SetPlayers に渡す2体が要る・更新順が後になり同じフレームの位置を読める）
 	RingWeapon* ring = addGameObject<RingWeapon>(RING_LAYER);
 	ring->SetPlayers(leftFairy, rightFairy);
 }
@@ -96,15 +93,13 @@ void PlayScene::update(uint64_t deltatime)
 {
 	UpdateGameObjects(deltatime);
 
-	// 動いた結果めり込んでいたら離す。カメラには離した後の位置を追わせる
+	// めり込みを離してからカメラに追わせる
 	SeparatePlayers(leftFairy, rightFairy);
 
-	// 妖精の動きが終わってからカメラを動かす
-	// 逆にすると、1フレーム前の位置を追いかけることになる
+	// 妖精の後にカメラ（逆だと1フレーム前の位置を追う）
 	camera->Update(deltatime);
 
-	// カメラの位置が決まってから配る。前に置くと、1フレーム目は位置も注視点も (0,0,0) で奥が作れない
-	// 猫が使うのは次のフレーム。つまり、プレイヤーが今見ている画面の奥と右になる
+	// カメラが決まってから配る（猫は次のフレームで使う＝今見ている画面の向き）
 	const Vector3 screenForward = camera->ComputeScreenForward();
 	const Vector3 screenRight   = camera->ComputeScreenRight();
 	leftFairy ->SetCameraDirections(screenForward, screenRight);
@@ -113,10 +108,10 @@ void PlayScene::update(uint64_t deltatime)
 
 void PlayScene::draw(uint64_t deltatime)
 {
-	// ビュー行列と射影行列をGPUへ送る。これより前に描くと位置が確定しない
+	// ビュー行列と射影行列を GPU へ（これより前に描かない）
 	camera->Draw();
 
-	// これから描くものは全部このシェーダーで描く。オブジェクトごとに言い直さない。
+	// 全部このシェーダーで描く（オブジェクトごとに言い直さない）
 	ShaderManager::getShader<CShader>(SHADER_3D_KEY)->SetGPU();
 
 	DrawGameObjects(deltatime);
@@ -129,7 +124,7 @@ void PlayScene::dispose()
 
 void PlayScene::LoadResources()
 {
-	// 頂点ライティング用のシェーダー。３Dモデルはこれで描く。
+	// 3Dモデル用の頂点ライティングシェーダー
 	auto shader = std::make_unique<CShader>();
 	shader->Create("shader/vertexLightingVS.hlsl", "shader/vertexLightingPS.hlsl");
 	ShaderManager::RegisterShader<CShader>(SHADER_3D_KEY, std::move(shader));
@@ -143,7 +138,7 @@ void PlayScene::LoadResources()
 
 void PlayScene::UpdateGameObjects(uint64_t deltatime)
 {
-	// レイヤーごとに、生きているオブジェクトだけを更新する
+	// 生きているものだけ更新
 	for (auto& objectList : m_gameobjects)  // objectList = ObjectList (vector 1本)
 	{
 		for (auto& object : objectList)     // object = unique_ptr<gameobject>
@@ -155,7 +150,7 @@ void PlayScene::UpdateGameObjects(uint64_t deltatime)
 		}
 	}
 	
-	// 破棄：レイヤーごとに、破棄フラグがたったものと抜け殻を取り除く
+	// 破棄フラグが立ったものと抜け殻を取り除く
 	for (auto& objectList : m_gameobjects)
 	{
 		std::erase_if(objectList,
@@ -165,7 +160,7 @@ void PlayScene::UpdateGameObjects(uint64_t deltatime)
 			});
 	}
 	
-	// 待合室のオブジェクトを本棚へ移す。レイヤー番号を保つため添字で回す
+	// 待合室から本棚へ移す（レイヤー番号を保つため添字で回す）
 	for (uint32_t layer = 0; layer < LAYERMAX; layer++)
 	{
 		for (auto& object : m_pendingAddObjects[layer])
@@ -173,14 +168,14 @@ void PlayScene::UpdateGameObjects(uint64_t deltatime)
 			m_gameobjects[layer].push_back(std::move(object));
 		}
 
-		// move で中身を抜かれた抜け殻が残るので、まとめて捨てる
+		// move の抜け殻を捨てる
 		m_pendingAddObjects[layer].clear();
 	}
 }
 
 void PlayScene::DrawGameObjects(uint64_t deltatime)
 {
-	// レイヤー０から順に書く。奥のものを先に書き、手前で上書きする
+	// 奥のレイヤーから描いて手前で上書きする
 	for (auto& objectList : m_gameobjects)
 	{
 		for (auto& object : objectList)
@@ -195,15 +190,14 @@ void PlayScene::DrawGameObjects(uint64_t deltatime)
 	}
 }
 
-// モデル1つを読み込んで、名前で引けるように預ける
-// テクスチャの置き場所はモデルごとに違うので、呼ぶ側から受け取る
+// モデル1つを読み込んで名前で預ける（テクスチャの置き場所はモデルごとに違う）
 void PlayScene::RegisterModel(const char* meshKey, const char* modelPath, const char* textureDir)
 {
 	// モデルのデータ本体
 	auto mesh = std::make_unique<CStaticMesh>();
 	mesh->Load(modelPath, textureDir);
 
-	// そのデータをGPUに描かせるための道具
+	// GPU に描かせる道具
 	auto meshRenderer = std::make_unique<CStaticMeshRenderer>();
 	meshRenderer->Init(*mesh);
 

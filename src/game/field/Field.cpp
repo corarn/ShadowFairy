@@ -4,12 +4,12 @@
 
 void Field::init()
 {
-	// 地面は原点から動かない。だから update では何もしない
+	// 地面は原点から動かない
 	m_srt.pos   = Vector3(0.0f, 0.0f, 0.0f);
 	m_srt.rot   = Vector3(0.0f, 0.0f, 0.0f);
 	m_srt.scale = Vector3(1.0f, 1.0f, 1.0f);
 
-	// 光の当たり方。地面はテカらせたくないので Specular は０のまま
+	// 地面はテカらせないので Specular は 0
 	MATERIAL setting;
 	setting.Ambient       = Color(0, 0, 0, 0);
 	setting.Diffuse       = Color(1, 1, 1, 1);
@@ -19,11 +19,11 @@ void Field::init()
 	setting.TextureEnable = true;
 	material.Create(setting);
 
-	// パスを打ち間違えても文字列はコンパイルで止まらない。ここで気づけるようにする
+	// パスの打ち間違いはコンパイルで止まらないので、ここで止める
 	const bool textureLoaded = texture.Load(TEXTURE_PATH);
 	assert(textureLoaded == true);
 
-	// 最後の true が「XZ平面として作る」の意味。false だと壁のように立ってしまう
+	// 最後の true = XZ平面（false だと壁のように立つ）
 	planeMesh.Init
 	(
 		DIVIDE_X, DIVIDE_Z,
@@ -46,7 +46,7 @@ void Field::draw(uint64_t deltatime)
 	Matrix4x4 worldMatrix = m_srt.GetMatrix();
 	Renderer::SetWorldMatrix(&worldMatrix);
 
-	// シェーダーは PlayScene が１回設定済み。ここでは地面だけのものを渡す
+	// シェーダーは PlayScene が設定済み。地面だけのものを渡す
 	material.SetGPU();
 	texture.SetGPU();
 

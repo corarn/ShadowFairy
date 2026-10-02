@@ -1,28 +1,26 @@
 ﻿#include "Hp.h"
-#include <algorithm>  // std::max, std::clamp を使うため
+#include <algorithm>  // std::max, std::clamp
 
 Hp::Hp(int requestedMaxHp)
 	: maxHp(std::max(requestedMaxHp, MIN_MAX_HP))
 {
-	// 直した後の maxHp で満タンにする
-	hp = maxHp;
+	hp = maxHp;  // 直した後の maxHp で満タンにする
 }
 
 void Hp::Damage(int amount)
 {
-	// 下は 0、上は maxHp で止める。マイナスのダメージが来ても maxHp を超えないように
+	// マイナスのダメージでも maxHp を超えないよう、上下とも止める
 	hp = std::clamp(hp - amount, 0, maxHp);
 }
 
 bool Hp::IsEmpty() const
 {
-	// == 0 にしないのは、クラスの中の関数が書き間違えてマイナスにしたときの保険
-	return hp <= 0;
+	return hp <= 0;  // == 0 にしないのは、書き間違えでマイナスになったときの保険
 }
 
 float Hp::GetRatio() const
 {
-	// int 同士で割ると切り捨てで 0 になるので、float にしてから割る
+	// int 同士だと切り捨てで 0 になるので float で割る
 	return static_cast<float>(hp) / static_cast<float>(maxHp);
 }
 

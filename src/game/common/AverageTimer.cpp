@@ -25,7 +25,7 @@ void AverageTimer::EndFrame()
 		return;
 	}
 
-	// std::endl は改行と一緒に書き出しもする。ためたままだと、ゲームを閉じたときに消えてしまう
+	// std::endl で書き出しまでする（ためたままだと閉じたときに消える）
 	std::cout << "[measure] " << label << ": " << totalMicroseconds / frameCount << " us/frame (avg of " << frameCount << " frames)" << std::endl;
 
 	totalMicroseconds = 0;
