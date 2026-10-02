@@ -30,9 +30,15 @@ private:
 	Player* leftFairy  = nullptr;
 	Player* rightFairy = nullptr;
 
-	// 近いほうの妖精を返す
-	Player* FindNearestPlayer() const;  
+	float targetAngleRad = 0.0f;  // 向きたい角度
 
-	// モデルの大きさ
+	Player* FindNearestPlayer() const;  // 近いほうの妖精を返す
+
+	void UpdateTargetAngle();                 // 近いほうの妖精に向く角度を決める
+	void UpdateRotation(uint64_t deltatime);  // 向きたい角度へ少しずつ回る
+
 	static constexpr float MODEL_SCALE = 0.4f;
+
+	static constexpr float TURN_SPEED_DEG_PER_SEC = 90.0f;  // 1秒で回れる角度
+	static constexpr float MIN_TARGET_DISTANCE_M  = 0.01f;  // 近いと向きが決まらない
 };
