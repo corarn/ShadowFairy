@@ -1,6 +1,5 @@
 ﻿#include "FollowCamera.h"
 #include "game/actor/Player.h"
-#include "game/common/Units.h"
 
 void FollowCamera::Update(uint64_t deltatime)
 {
@@ -11,7 +10,7 @@ void FollowCamera::Update(uint64_t deltatime)
 	// 目標の角度との差を出す。角度は1周でつながっているので
 	// -180~180度の範囲に畳んで「近いほうの回り方」を選ぶ
 	float diff = ComputeAzimuth() - azimuthRad;
-	while (diff > PI) { diff -= 2.0f * PI; }
+	while (diff > PI)  { diff -= 2.0f * PI; }
 	while (diff < -PI) { diff += 2.0f * PI; }
 
 	// 行き過ぎずに最速で到達する減衰（臨界減衰）

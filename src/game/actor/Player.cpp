@@ -16,7 +16,7 @@ void Player::RefillSharedHp()
 void Player::init()
 {
 	// PlayScene が MeshManager に預けたモデルを借りる
-	meshRenderer = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
+	meshRenderer      = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
 	wingLeftRenderer  = MeshManager::getRenderer<CStaticMeshRenderer>(WING_LEFT_MESH_KEY);
 	wingRightRenderer = MeshManager::getRenderer<CStaticMeshRenderer>(WING_RIGHT_MESH_KEY);
 
