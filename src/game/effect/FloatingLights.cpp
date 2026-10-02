@@ -1,10 +1,10 @@
 ﻿#include "FloatingLights.h"
+#include <cassert>
+#include <cmath>                    // std::sin, std::cos, std::sqrt
+#include <cstring>                  // memcpy
 #include "system/renderer.h"
 #include "system/dx11helper.h"
 #include "system/RandomEngine.h"
-#include <cassert>
-#include <cmath>                    // sinf / cosf / sqrtf
-#include <cstring>                  // memcpy
 
 namespace
 {
@@ -80,10 +80,10 @@ void FloatingLights::Draw(float opacity)
 
 		// 一生を 0〜1 にして sin の山1つ（ふわっと現れて、ふわっと消える）
 		const float lifeProgress = light.ageSec / light.lifeSec;
-		const float alpha        = light.peakAlpha * sinf(PI * lifeProgress) * opacity;
+		const float alpha        = light.peakAlpha * std::sin(PI * lifeProgress) * opacity;
 
 		// 左右の揺れ = 中心 + 振れ幅 × sin
-		const float x = light.centerX + light.swayAmplitudePx * sinf((2.0f * PI / light.swayCycleSec) * light.ageSec);
+		const float x = light.centerX + light.swayAmplitudePx * std::sin((2.0f * PI / light.swayCycleSec) * light.ageSec);
 
 		InstanceData& instance = instances[index];
 		instance.centerX = x;
@@ -140,9 +140,9 @@ void FloatingLights::Respawn(Light& light)
 {
 	// 楕円の中にむらなく散らす（半径は平方根をとらないと中心に集まる）
 	const float angleRad    = RandomRange(0.0f, 2.0f * PI);
-	const float radiusRatio = sqrtf(RandomRange(0.0f, 1.0f));
-	light.centerX = settings.spawnCenterX + settings.spawnRadiusX * radiusRatio * cosf(angleRad);
-	light.y       = settings.spawnCenterY + settings.spawnRadiusY * radiusRatio * sinf(angleRad);
+	const float radiusRatio = std::sqrt(RandomRange(0.0f, 1.0f));
+	light.centerX = settings.spawnCenterX + settings.spawnRadiusX * radiusRatio * std::cos(angleRad);
+	light.y       = settings.spawnCenterY + settings.spawnRadiusY * radiusRatio * std::sin(angleRad);
 
 	light.riseSpeedPxPerSec = RandomRange(settings.minRiseSpeedPxPerSec, settings.maxRiseSpeedPxPerSec);
 	light.swayAmplitudePx   = RandomRange(settings.minSwayAmplitudePx, settings.maxSwayAmplitudePx);

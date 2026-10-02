@@ -8,9 +8,7 @@ class Player;
 class FollowCamera : public Camera
 {
 public:
-	explicit FollowCamera(Player* left, Player* right) : leftFairy(left), rightFairy(right)  // PlayScene が直接作るのでここで受け取れる
-	{
-	}
+	explicit FollowCamera(Player* left, Player* right);  // PlayScene が直接作るのでここで受け取れる
 
 	void Update(uint64_t deltatime);  // PlayScene の update から毎フレーム呼ぶ
 

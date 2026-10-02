@@ -2,6 +2,11 @@
 #include <cassert>
 #include "system/renderer.h"
 
+Field::Field(SceneBase* scene)
+	: gameobject(scene)
+{
+}
+
 void Field::init()
 {
 	// 地面は原点から動かない

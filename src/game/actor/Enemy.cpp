@@ -3,6 +3,11 @@
 #include "system/CStaticMeshRenderer.h"
 #include "system/renderer.h"
 
+Enemy::Enemy(SceneBase* scene)
+	: gameobject(scene)
+{
+}
+
 void Enemy::init()
 {
 	// PlayScene が MeshManager に預けたモデルを借りる

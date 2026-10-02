@@ -1,13 +1,13 @@
 ﻿#include "TitleScene.h"
+#include <cmath>                    // std::sin, std::fmod
+#include <algorithm>                // std::clamp
+#include <string>                   // std::string
+#include <vector>                   // std::vector
 #include "main.h"                   // SCREEN_WIDTH / SCREEN_HEIGHT
 #include "system/renderer.h"
 #include "system/scenemanager.h"
 #include "system/Inputmanager.h"    // DIK_UP などのキー定数
 #include "game/common/Units.h"
-#include <cmath>                    // sinf
-#include <algorithm>                // std::clamp
-#include <string>                   // std::string
-#include <vector>                   // std::vector
 
 namespace
 {
@@ -462,8 +462,8 @@ void TitleScene::Decide()
 void TitleScene::DrawWings()
 {
 	// どちらも光る枠と同じ「中心 + 振れ幅 × sin」
-	const float flapRatio = WING_FLAP_SCALE_CENTER + WING_FLAP_SCALE_AMPLITUDE * sinf((2.0f * PI / WING_FLAP_CYCLE_SEC) * elapsedSeconds);
-	const float glowAlpha = WINGS_GLOW_ALPHA_CENTER + WINGS_GLOW_ALPHA_AMPLITUDE * sinf((2.0f * PI / WINGS_GLOW_CYCLE_SEC) * elapsedSeconds);
+	const float flapRatio = WING_FLAP_SCALE_CENTER + WING_FLAP_SCALE_AMPLITUDE * std::sin((2.0f * PI / WING_FLAP_CYCLE_SEC) * elapsedSeconds);
+	const float glowAlpha = WINGS_GLOW_ALPHA_CENTER + WINGS_GLOW_ALPHA_AMPLITUDE * std::sin((2.0f * PI / WINGS_GLOW_CYCLE_SEC) * elapsedSeconds);
 
 	DrawMenuPatch(*wingLeft,  WING_LEFT_LEFT_PX,  WING_LEFT_TOP_PX,  WING_LEFT_WIDTH_PX,  WING_LEFT_HEIGHT_PX,  flapRatio);
 	DrawMenuPatch(*wingRight, WING_RIGHT_LEFT_PX, WING_RIGHT_TOP_PX, WING_RIGHT_WIDTH_PX, WING_RIGHT_HEIGHT_PX, flapRatio);
@@ -478,7 +478,7 @@ void TitleScene::DrawWings()
 void TitleScene::DrawEyesBlink()
 {
 	// 区切りの中の何秒目か（最後の EYES_CLOSED_SEC だけ閉じる）
-	const float secondsInInterval = fmodf(elapsedSeconds, EYES_BLINK_INTERVAL_SEC);
+	const float secondsInInterval = std::fmod(elapsedSeconds, EYES_BLINK_INTERVAL_SEC);
 	if (secondsInInterval < EYES_BLINK_INTERVAL_SEC - EYES_CLOSED_SEC)
 	{
 		return;
@@ -490,7 +490,7 @@ void TitleScene::DrawEyesBlink()
 void TitleScene::DrawChoiceFrame()
 {
 	// GLOW_CYCLE_SEC で sin が1周（濃さと大きさに同じ値＝1つの呼吸に見える）
-	const float wave = sinf((2.0f * PI / GLOW_CYCLE_SEC) * elapsedSeconds);
+	const float wave = std::sin((2.0f * PI / GLOW_CYCLE_SEC) * elapsedSeconds);
 
 	const float glowAlpha = GLOW_ALPHA_CENTER + GLOW_ALPHA_AMPLITUDE * wave;
 	const float glowScale = GLOW_SCALE_CENTER + GLOW_SCALE_AMPLITUDE * wave;
@@ -556,7 +556,7 @@ void TitleScene::DrawSplash()
 	}
 
 	// 点滅（中心 + 振れ幅 × sin）
-	const float blinkAlpha = BLINK_ALPHA_CENTER + BLINK_ALPHA_AMPLITUDE * sinf((2.0f * PI / BLINK_CYCLE_SEC) * elapsedSeconds);
+	const float blinkAlpha = BLINK_ALPHA_CENTER + BLINK_ALPHA_AMPLITUDE * std::sin((2.0f * PI / BLINK_CYCLE_SEC) * elapsedSeconds);
 
 	SetSpriteAlpha(*splash, alpha);
 

@@ -8,9 +8,7 @@
 class Field : public gameobject
 {
 public:
-	explicit Field(SceneBase* scene) : gameobject(scene)
-	{
-	}
+	explicit Field(SceneBase* scene);
 
 	void init() override;
 	void update(uint64_t deltatime) override;

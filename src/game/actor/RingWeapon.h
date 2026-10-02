@@ -9,9 +9,7 @@ class CStaticMeshRenderer;
 class RingWeapon : public gameobject
 {
 public:
-	explicit RingWeapon(SceneBase* scene) : gameobject(scene)  // 親に SceneBase* を渡すのは gameobject の決まり
-	{
-	}
+	explicit RingWeapon(SceneBase* scene);  // 親に SceneBase* を渡すのは gameobject の決まり
 
 	void init() override;
 	void update(uint64_t deltatime) override;

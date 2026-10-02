@@ -1,10 +1,15 @@
 ﻿#include "RingWeapon.h"
+#include <algorithm>  // std::clamp
 #include "Player.h"
 #include "system/meshmanager.h"
 #include "system/CStaticMeshRenderer.h"
 #include "system/renderer.h"
 #include "game/common/Units.h"
-#include <algorithm>  // std::clamp を使うため
+
+RingWeapon::RingWeapon(SceneBase* scene)
+	: gameobject(scene)
+{
+}
 
 void RingWeapon::init()
 {

@@ -8,9 +8,7 @@ class CStaticMeshRenderer;
 class Player : public gameobject
 {
 public:
-	explicit Player(SceneBase* scene) : gameobject(scene)  // 親に SceneBase* を渡すのは gameobject の決まり
-	{
-	}
+	explicit Player(SceneBase* scene);  // 親に SceneBase* を渡すのは gameobject の決まり
 
 	void init() override;
 	void update(uint64_t deltatime) override;
@@ -31,7 +29,6 @@ public:
 
 private:
 	static Hp sharedHp;                       // 2体で1つ（普通のメンバーだと2個できる）
-	static constexpr int SHARED_MAX_HP = 10;  // 2D版と同じ。遊んでから調整
 
 	// 操作に使うキー
 	int upKey    = 0;
@@ -53,6 +50,8 @@ private:
 	void Move(uint64_t deltatime);
 	void Hover(uint64_t deltatime);                // 上下に揺らして浮いて見せる
 	void DrawWings(const Matrix4x4& bodyMatrix);  // 羽を付け根で回して体にくっつける
+
+	static constexpr int SHARED_MAX_HP = 10;  // 2D版と同じ。遊んでから調整
 
 	static constexpr float MOVE_SPEED_PER_SEC = 6.0f;
 

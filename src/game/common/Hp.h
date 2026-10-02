@@ -15,8 +15,8 @@ public:
 	void Refill();  // PlayScene::init で呼ぶ（static は起動時にしか初期化されない）
 
 private:
-	static constexpr int MIN_MAX_HP = 1;
-
 	int hp = 0;
 	int maxHp = MIN_MAX_HP;
+
+	static constexpr int MIN_MAX_HP = 1;
 };

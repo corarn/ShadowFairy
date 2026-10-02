@@ -1,4 +1,5 @@
 ﻿#include "Player.h"
+#include <cmath>  // std::sin, std::sqrt, std::atan2
 #include "system/Inputmanager.h"
 #include "system/meshmanager.h"
 #include "system/CStaticMeshRenderer.h"
@@ -8,9 +9,9 @@
 // static メンバーの実体（クラスの中は宣言だけ）
 Hp Player::sharedHp{ SHARED_MAX_HP };
 
-void Player::RefillSharedHp()
+Player::Player(SceneBase* scene)
+	: gameobject(scene)
 {
-	sharedHp.Refill();
 }
 
 void Player::init()
@@ -64,6 +65,11 @@ void Player::SetCameraDirections(const Vector3& forward, const Vector3& right)
 	screenRight   = right;
 }
 
+void Player::RefillSharedHp()
+{
+	sharedHp.Refill();
+}
+
 void Player::Move(uint64_t deltatime)
 {
 	CInputManager& input = CInputManager::GetInstance();
@@ -72,10 +78,22 @@ void Player::Move(uint64_t deltatime)
 	float stepsForward = 0.0f;
 	float stepsRight   = 0.0f;
 
-	if (input.IsKeyPressed(upKey))    stepsForward += 1.0f;
-	if (input.IsKeyPressed(downKey))  stepsForward -= 1.0f;
-	if (input.IsKeyPressed(leftKey))  stepsRight   -= 1.0f;
-	if (input.IsKeyPressed(rightKey)) stepsRight   += 1.0f;
+	if (input.IsKeyPressed(upKey))
+	{
+		stepsForward += 1.0f;
+	}
+	if (input.IsKeyPressed(downKey))
+	{
+		stepsForward -= 1.0f;
+	}
+	if (input.IsKeyPressed(leftKey))
+	{
+		stepsRight -= 1.0f;
+	}
+	if (input.IsKeyPressed(rightKey))
+	{
+		stepsRight += 1.0f;
+	}
 
 	// 止まっていたら何もしない（0 で割れない・向きも変えない）
 	if (stepsForward == 0.0f && stepsRight == 0.0f)
@@ -84,7 +102,7 @@ void Player::Move(uint64_t deltatime)
 	}
 
 	// 斜めでも速くならないよう長さを1にする
-	const float length = sqrtf(stepsForward * stepsForward + stepsRight * stepsRight);
+	const float length = std::sqrt(stepsForward * stepsForward + stepsRight * stepsRight);
 	stepsForward /= length;
 	stepsRight   /= length;
 
@@ -93,7 +111,7 @@ void Player::Move(uint64_t deltatime)
 	const float worldZ = stepsForward * screenForward.z + stepsRight * screenRight.z;
 
 	// 進む方向へ体を向ける
-	m_srt.rot.y = atan2f(worldX, worldZ) + RADIANS_PER_DEG * MODEL_FACING_OFFSET_DEG;
+	m_srt.rot.y = std::atan2(worldX, worldZ) + RADIANS_PER_DEG * MODEL_FACING_OFFSET_DEG;
 
 	// フレームの長さが変わっても同じ速さにする
 	const float deltaSeconds = deltatime / MICROSECONDS_PER_SEC;
@@ -110,7 +128,7 @@ void Player::Hover(uint64_t deltatime)
 	// HOVER_CYCLE_SEC で sin が1周する
 	const float angleRad = (2.0f * PI / HOVER_CYCLE_SEC) * elapsedSeconds;
 
-	m_srt.pos.y = HOVER_CENTER_M + HOVER_AMPLITUDE_M * sinf(angleRad);
+	m_srt.pos.y = HOVER_CENTER_M + HOVER_AMPLITUDE_M * std::sin(angleRad);
 }
 
 void Player::DrawWings(const Matrix4x4& bodyMatrix)
@@ -122,7 +140,7 @@ void Player::DrawWings(const Matrix4x4& bodyMatrix)
 
 	// FLAP_CYCLE_SEC で sin が1周する
 	const float flapPhaseRad = (2.0f * PI / FLAP_CYCLE_SEC) * elapsedSeconds;
-	const float flapRad      = RADIANS_PER_DEG * (FLAP_CENTER_DEG + FLAP_AMPLITUDE_DEG * sinf(flapPhaseRad));
+	const float flapRad      = RADIANS_PER_DEG * (FLAP_CENTER_DEG + FLAP_AMPLITUDE_DEG * std::sin(flapPhaseRad));
 
 	// 付け根で回す → 付け根の位置へ運ぶ → 体と一緒に動かす（右は X と回す向きが逆）
 	Matrix4x4 leftMatrix =

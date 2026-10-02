@@ -1,5 +1,11 @@
 ﻿#include "FollowCamera.h"
+#include <cmath>  // std::sqrt, std::atan2
 #include "game/actor/Player.h"
+
+FollowCamera::FollowCamera(Player* left, Player* right)
+	: leftFairy(left), rightFairy(right)
+{
+}
 
 void FollowCamera::Update(uint64_t deltatime)
 {
@@ -13,7 +19,7 @@ void FollowCamera::Update(uint64_t deltatime)
 	while (diff < -PI) { diff += 2.0f * PI; }
 
 	// 臨界減衰（行き過ぎずに最速で着く）
-	const float dampening = 2.0f * sqrtf(AZIMUTH_SPRING_CONSTANT);
+	const float dampening = 2.0f * std::sqrt(AZIMUTH_SPRING_CONSTANT);
 
 	// 離れているほど強く引き、速いほど強く止める
 	const float acceleration = AZIMUTH_SPRING_CONSTANT * diff - dampening * azimuthVelocity;
@@ -93,5 +99,5 @@ float FollowCamera::ComputeAzimuth() const
 	}
 	
 	// 方位角は +X から +Z へ測る（atan2(z, x)）。そこから直角ずらして回り込む
-	return atan2f(deltaZ, deltaX) + RADIANS_PER_DEG * AZIMUTH_OFFSET_DEG;
+	return std::atan2(deltaZ, deltaX) + RADIANS_PER_DEG * AZIMUTH_OFFSET_DEG;
 }

@@ -7,9 +7,7 @@ class Enemy : public gameobject
 {
 public:
 	// シーンから生成される。親に SceneBase* を渡すのは gameobject の決まり
-	explicit Enemy(SceneBase* scene) : gameobject(scene)
-	{
-	}
+	explicit Enemy(SceneBase* scene);
 
 	void init() override;
 	void update(uint64_t deltatime) override;
