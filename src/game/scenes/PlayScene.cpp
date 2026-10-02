@@ -6,6 +6,7 @@
 #include "system/Inputmanager.h"   // DIK_W などのキー定数を使うため
 #include "game/actor/Player.h"
 #include "game/actor/RingWeapon.h"
+#include "game/actor/Enemy.h"
 #include "game/field/Field.h"
 #include "game/collision/Collision.h"
 
@@ -14,30 +15,28 @@ namespace
 	// シェーダーとモデルの登録キー
 	constexpr const char* SHADER_3D_KEY = "Shader3D";
 
-	// 羽を外した体。羽ばたかせるために、羽は別のモデルにして付け根から回す
+	// 羽なし体
 	constexpr const char* PLAYER_MODEL_PATH = "assets/model/ShadowFairy_R5/ShadowFairy_R5_Body.fbx";
-
 	// 羽は付け根が原点になるように作ってあるので、回すとそのまま付け根が軸になる
 	constexpr const char* PLAYER_WING_LEFT_MODEL_PATH  = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingL.fbx";
 	constexpr const char* PLAYER_WING_RIGHT_MODEL_PATH = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingR.fbx";
-
 	// 妖精のテクスチャは FBX に埋め込まれているので、外部のフォルダは参照されない
 	constexpr const char* PLAYER_TEXTURE_DIR = "";
-
 	// 描画順のレイヤー。0=背景 1=敵 2=プレイヤー 3=UI を想定している
-	constexpr int PLAYER_LAYER = 2;
+	constexpr int         PLAYER_LAYER = 2;
 
 	// 2体の初期位置。原点をはさんで左右に置く
 	constexpr float FAIRY_START_OFFSET_X = 2.0f;
 
 	constexpr const char* RING_MODEL_PATH = "assets/model/obj/cylinder.obj";
-
 	// リングが .mtl が外部の画像を指すので、その置き場所がいる
 	constexpr const char* RING_TEXTURE_DIR = "assets/model/obj";
+	constexpr int         RING_LAYER = 2;
 
-	// リングは妖精と同じ層。レイヤーは更新順と描画順を決めるので、
-	// 妖精より後に生成して、同じフレームの位置を読めるようにする
-	constexpr int RING_LAYER = 2;
+	// 仮の敵。後で差し替える
+	constexpr const char* ENEMY_MODEL_PATH = "assets/model/obj/enemy.obj";
+	constexpr const char* ENEMY_TEXTURE_DIR = "assets/model/obj";
+	constexpr int         ENEMY_LAYER = 1;
 
 	// 地面は一番奥。先に描いて、上から妖精やリングで塗り重ねる
 	constexpr int FIELD_LAYER = 0;
@@ -139,6 +138,7 @@ void PlayScene::LoadResources()
 	RegisterModel(Player::WING_LEFT_MESH_KEY,  PLAYER_WING_LEFT_MODEL_PATH,  PLAYER_TEXTURE_DIR);
 	RegisterModel(Player::WING_RIGHT_MESH_KEY, PLAYER_WING_RIGHT_MODEL_PATH, PLAYER_TEXTURE_DIR);
 	RegisterModel(RingWeapon::MESH_KEY,        RING_MODEL_PATH,              RING_TEXTURE_DIR);
+	RegisterModel(Enemy::MESH_KEY,             ENEMY_MODEL_PATH,             ENEMY_TEXTURE_DIR);
 }
 
 void PlayScene::UpdateGameObjects(uint64_t deltatime)
