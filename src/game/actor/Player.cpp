@@ -12,6 +12,7 @@ Hp Player::sharedHp{ SHARED_MAX_HP };
 Player::Player(SceneBase* scene)
 	: gameobject(scene)
 {
+
 }
 
 void Player::init()
@@ -49,6 +50,7 @@ void Player::draw(uint64_t deltatime)
 
 void Player::dispose()
 {
+
 }
 
 void Player::SetMoveKeys(int up, int down, int left, int right)

@@ -37,7 +37,7 @@ namespace
 	constexpr const char* ENEMY_MODEL_PATH  = "assets/model/obj/enemy.obj";
 	constexpr const char* ENEMY_TEXTURE_DIR = "assets/model/obj";
 	constexpr int         ENEMY_LAYER       = 1;
-	constexpr float       ENEMY_START_Z     = 5.0f;
+	constexpr float       ENEMY_START_Z     = 5.0f;  // 妖精（z=0）から５ｍ 奥
 
 	// 地面は一番奥（先に描いて上から塗り重ねる）
 	constexpr int FIELD_LAYER = 0;
@@ -89,9 +89,10 @@ void PlayScene::init()
 	RingWeapon* ring = addGameObject<RingWeapon>(RING_LAYER);
 	ring->SetPlayers(leftFairy, rightFairy);
 
-	// 敵作成
+	// 敵を作って、猫の奥に置く
 	Enemy* enemy = addGameObject<Enemy>(ENEMY_LAYER);
 	enemy->setPosition(Vector3(0.0f, 0.0f, ENEMY_START_Z));
+	enemy->SetPlayers(leftFairy, rightFairy);
 }
 
 void PlayScene::update(uint64_t deltatime)

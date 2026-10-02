@@ -6,6 +6,7 @@
 Enemy::Enemy(SceneBase* scene)
 	: gameobject(scene)
 {
+
 }
 
 void Enemy::init()
@@ -18,6 +19,7 @@ void Enemy::init()
 
 void Enemy::update(uint64_t deltatime)
 {
+
 }
 
 void Enemy::draw(uint64_t deltatime)
@@ -35,4 +37,13 @@ void Enemy::draw(uint64_t deltatime)
 
 void Enemy::dispose()
 {
+
+}
+
+
+void Enemy::SetPlayers(Player* left, Player* right)
+{
+	// 2体を覚えておく
+	leftFairy = left;
+	rightFairy = right;
 }
