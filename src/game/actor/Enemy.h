@@ -30,6 +30,9 @@ private:
 	Player* leftFairy  = nullptr;
 	Player* rightFairy = nullptr;
 
+	// 近いほうの妖精を返す
+	Player* FindNearestPlayer() const;  
+
 	// モデルの大きさ
 	static constexpr float MODEL_SCALE = 0.4f;
 };

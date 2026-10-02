@@ -1,4 +1,5 @@
 ﻿#include "Enemy.h"
+#include "Player.h"
 #include "system/meshmanager.h"
 #include "system/CStaticMeshRenderer.h"
 #include "system/renderer.h"
@@ -40,10 +41,33 @@ void Enemy::dispose()
 
 }
 
-
 void Enemy::SetPlayers(Player* left, Player* right)
 {
 	// 2体を覚えておく
-	leftFairy = left;
+	leftFairy  = left;
 	rightFairy = right;
+}
+
+Player* Enemy::FindNearestPlayer() const
+{
+	// 2体がそろうまでは選べない
+	if (leftFairy == nullptr || rightFairy == nullptr)
+	{
+		return nullptr;
+	}
+
+	const Vector3 enemyPos = getSRT().pos;
+
+	// 敵から左右の猫への矢印。猫は浮いて上下しているだけなので、高さは見ない
+	Vector3 toLeft  = leftFairy ->getSRT().pos - enemyPos;
+	Vector3 toRight = rightFairy->getSRT().pos - enemyPos;
+	toLeft.y  = 0.0f;
+	toRight.y = 0.0f;
+
+	// 比べるだけなので2乗のままでいい（平方根を省ける）
+	if (toLeft.LengthSquared() <= toRight.LengthSquared())
+	{
+		return leftFairy;
+	}
+	return rightFairy;
 }
