@@ -18,8 +18,8 @@ void FollowCamera::Update(uint64_t deltatime)
 	// 離れているほど強く引き、速いほど強く止める
 	const float acceleration = AZIMUTH_SPRING_CONSTANT * diff - dampening * azimuthVelocity;
 
-	azimuthVelocity += acceleration * deltaSeconds;
-	azimuthRad += azimuthVelocity * deltaSeconds;
+	azimuthVelocity += acceleration    * deltaSeconds;
+	azimuthRad      += azimuthVelocity * deltaSeconds;
 
 	// 度 → ラジアン
 	const float elevationRad = -RADIANS_PER_DEG * ELEVATION_DEG;

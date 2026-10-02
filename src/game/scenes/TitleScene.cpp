@@ -281,16 +281,16 @@ TitleScene::TitleScene()
 
 void TitleScene::init()
 {
-	background  = std::make_unique<CSprite>(SCREEN_WIDTH, SCREEN_HEIGHT, BACKGROUND_PATH);
-	wingLeft      = std::make_unique<CSprite>(WING_LEFT_WIDTH_PX, WING_LEFT_HEIGHT_PX, WING_LEFT_PATH);
-	wingRight     = std::make_unique<CSprite>(WING_RIGHT_WIDTH_PX, WING_RIGHT_HEIGHT_PX, WING_RIGHT_PATH);
-	wingLeftGlow  = std::make_unique<CSprite>(WING_LEFT_WIDTH_PX, WING_LEFT_HEIGHT_PX, WING_LEFT_GLOW_PATH);
-	wingRightGlow = std::make_unique<CSprite>(WING_RIGHT_WIDTH_PX, WING_RIGHT_HEIGHT_PX, WING_RIGHT_GLOW_PATH);
-	eyesClosed  = std::make_unique<CSprite>(EYES_CLOSED_WIDTH_PX, EYES_CLOSED_HEIGHT_PX, EYES_CLOSED_PATH);
-	choiceFrame = std::make_unique<CSprite>(CHOICE_WIDTH_PX, CHOICE_HEIGHT_PX, CHOICE_PATH);
+	background    = std::make_unique<CSprite>(SCREEN_WIDTH,         SCREEN_HEIGHT,         BACKGROUND_PATH);
+	wingLeft      = std::make_unique<CSprite>(WING_LEFT_WIDTH_PX,   WING_LEFT_HEIGHT_PX,   WING_LEFT_PATH);
+	wingRight     = std::make_unique<CSprite>(WING_RIGHT_WIDTH_PX,  WING_RIGHT_HEIGHT_PX,  WING_RIGHT_PATH);
+	wingLeftGlow  = std::make_unique<CSprite>(WING_LEFT_WIDTH_PX,   WING_LEFT_HEIGHT_PX,   WING_LEFT_GLOW_PATH);
+	wingRightGlow = std::make_unique<CSprite>(WING_RIGHT_WIDTH_PX,  WING_RIGHT_HEIGHT_PX,  WING_RIGHT_GLOW_PATH);
+	eyesClosed    = std::make_unique<CSprite>(EYES_CLOSED_WIDTH_PX, EYES_CLOSED_HEIGHT_PX, EYES_CLOSED_PATH);
+	choiceFrame   = std::make_unique<CSprite>(CHOICE_WIDTH_PX,      CHOICE_HEIGHT_PX,      CHOICE_PATH);
 
 	ambientLights.Init(AMBIENT_LIGHTS);
-	wingSparkles.Init(WING_SPARKLES);
+	wingSparkles. Init(WING_SPARKLES);
 
 	// 画面全体の粒は、ボタンの画面と同じ設定を使い回す
 	splashLights.Init(AMBIENT_LIGHTS);

@@ -18,7 +18,7 @@ public:
 	void draw(uint64_t deltatime) override;
 	void dispose() override;
 
-	void SetPlayers(Player* left, Player* right);  // 生成後に呼ぶ（addGameObject は make_unique<T>(this) 固定）
+	void SetPlayers(Player* left, Player* right);          // 生成後に呼ぶ（addGameObject は make_unique<T>(this) 固定）
 
 	static constexpr const char* MESH_KEY = "RingWeapon";  // PlayScene がこの名前でモデルを預ける
 
@@ -32,9 +32,9 @@ private:
 
 	CStaticMeshRenderer* meshRenderer = nullptr;  // 持ち主は MeshManager
 
-	void UpdateMovement(uint64_t deltatime);  // 端に着いたら折り返す
-	Vector3 ComputePosition() const;          // 距離から線の上の座標を出す
+	void UpdateMovement(uint64_t deltatime);      // 端に着いたら折り返す
+	Vector3 ComputePosition() const;              // 距離から線の上の座標を出す
 
 	static constexpr float SPEED_PER_SEC = 10.0f;
-	static constexpr float MODEL_SCALE = 0.2f;  // cylinder.obj（直径2m）を 0.4m の輪にする
+	static constexpr float MODEL_SCALE = 0.2f;    // cylinder.obj（直径2m）を 0.4m の輪にする
 };
