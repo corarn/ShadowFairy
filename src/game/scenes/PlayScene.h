@@ -5,6 +5,8 @@
 #include "game/camera/FollowCamera.h"
 
 class Player;
+class RingWeapon;
+class Enemy;
 
 class PlayScene : public SceneBase
 {
@@ -26,6 +28,10 @@ private:
 	// 操作する2体（持ち主は m_gameobjects）。update でカメラの向きを配るために覚えておく
 	Player* leftFairy  = nullptr;
 	Player* rightFairy = nullptr;
+
+	// 当たり判定で使う（持ち主は m_gameobjects）
+	RingWeapon* ring = nullptr;
+	Enemy* enemy     = nullptr;
 
 	void LoadResources();  // init から1回だけ呼ぶ
 

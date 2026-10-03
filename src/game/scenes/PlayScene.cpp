@@ -86,11 +86,11 @@ void PlayScene::init()
 	camera->Update(0);
 
 	// リングは妖精の後に作る（SetPlayers に渡す2体が要る・更新順が後になり同じフレームの位置を読める）
-	RingWeapon* ring = addGameObject<RingWeapon>(RING_LAYER);
+	ring = addGameObject<RingWeapon>(RING_LAYER);
 	ring->SetPlayers(leftFairy, rightFairy);
 
-	// 敵を作って、猫の奥に置く
-	Enemy* enemy = addGameObject<Enemy>(ENEMY_LAYER);
+	// 敵を作って、妖精の奥に置く
+	enemy = addGameObject<Enemy>(ENEMY_LAYER);
 	enemy->setPosition(Vector3(0.0f, 0.0f, ENEMY_START_Z));
 	enemy->SetPlayers(leftFairy, rightFairy);
 }
