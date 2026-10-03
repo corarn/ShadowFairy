@@ -26,7 +26,7 @@ namespace
 	constexpr int         PLAYER_LAYER = 2;
 
 	// 原点をはさんで左右に置く
-	constexpr float FAIRY_START_OFFSET_X = 2.0f;
+	constexpr float PLAYER_START_OFFSET_X = 2.0f;
 
 	constexpr const char* RING_MODEL_PATH  = "assets/model/obj/cylinder.obj";
 	// .mtl が外部の画像を指すので置き場所がいる
@@ -37,7 +37,7 @@ namespace
 	constexpr const char* ENEMY_MODEL_PATH  = "assets/model/obj/enemy.obj";
 	constexpr const char* ENEMY_TEXTURE_DIR = "assets/model/obj";
 	constexpr int         ENEMY_LAYER       = 1;
-	constexpr float       ENEMY_START_Z     = 5.0f;  // 妖精（z=0）から５ｍ 奥
+	constexpr float       ENEMY_START_Z     = 5.0f;  // プレイヤー（z=0）から５ｍ 奥
 
 	// 地面は一番奥（先に描いて上から塗り重ねる）
 	constexpr int FIELD_LAYER = 0;
@@ -57,42 +57,42 @@ void PlayScene::init()
 	// 地面（生成後に渡す設定がないので返り値は使わない）
 	addGameObject<Field>(FIELD_LAYER);
 
-	// 左手用の妖精（addGameObject の中で init は済んでいる）
-	leftFairy = addGameObject<Player>(PLAYER_LAYER);
-	leftFairy->SetMoveKeys
+	// 左手用のプレイヤー（addGameObject の中で init は済んでいる）
+	leftPlayer = addGameObject<Player>(PLAYER_LAYER);
+	leftPlayer->SetMoveKeys
 	(
 		DIK_W,
 		DIK_S,
 		DIK_A,
 		DIK_D
 	);
-	leftFairy->setPosition(Vector3(-FAIRY_START_OFFSET_X, 0.0f, 0.0f));
+	leftPlayer->setPosition(Vector3(-PLAYER_START_OFFSET_X, 0.0f, 0.0f));
 
-	// 右手用の妖精（違うキーを渡すだけで別々に動く）
-	rightFairy = addGameObject<Player>(PLAYER_LAYER);
-	rightFairy->SetMoveKeys
+	// 右手用のプレイヤー（違うキーを渡すだけで別々に動く）
+	rightPlayer = addGameObject<Player>(PLAYER_LAYER);
+	rightPlayer->SetMoveKeys
 	(
 		DIK_UP,
 		DIK_DOWN,
 		DIK_LEFT,
 		DIK_RIGHT
 	);
-	rightFairy->setPosition(Vector3(FAIRY_START_OFFSET_X, 0.0f, 0.0f));
+	rightPlayer->setPosition(Vector3(PLAYER_START_OFFSET_X, 0.0f, 0.0f));
 
 	// 2体がそろってからカメラを作る（コンストラクタで両方渡すため）
-	camera = std::make_unique<FollowCamera>(leftFairy, rightFairy);
+	camera = std::make_unique<FollowCamera>(leftPlayer, rightPlayer);
 
 	// update より先に draw が呼ばれると、位置と注視点が (0,0,0) で落ちるので先に1回決める
 	camera->Update(0);
 
-	// リングは妖精の後に作る（SetPlayers に渡す2体が要る・更新順が後になり同じフレームの位置を読める）
+	// リングはプレイヤーの後に作る（SetPlayers に渡す2体が要る・更新順が後になり同じフレームの位置を読める）
 	ring = addGameObject<RingWeapon>(RING_LAYER);
-	ring->SetPlayers(leftFairy, rightFairy);
+	ring->SetPlayers(leftPlayer, rightPlayer);
 
-	// 敵を作って、妖精の奥に置く
+	// 敵を作って、プレイヤーの奥に置く
 	enemy = addGameObject<Enemy>(ENEMY_LAYER);
 	enemy->setPosition(Vector3(0.0f, 0.0f, ENEMY_START_Z));
-	enemy->SetPlayers(leftFairy, rightFairy);
+	enemy->SetPlayers(leftPlayer, rightPlayer);
 }
 
 void PlayScene::update(uint64_t deltatime)
@@ -100,16 +100,16 @@ void PlayScene::update(uint64_t deltatime)
 	UpdateGameObjects(deltatime);
 
 	// めり込みを離してからカメラに追わせる
-	SeparatePlayers(leftFairy, rightFairy);
+	SeparatePlayers(leftPlayer, rightPlayer);
 
-	// 妖精の後にカメラ（逆だと1フレーム前の位置を追う）
+	// プレイヤーの後にカメラ（逆だと1フレーム前の位置を追う）
 	camera->Update(deltatime);
 
-	// カメラが決まってから配る（猫は次のフレームで使う＝今見ている画面の向き）
+	// カメラが決まってから配る（プレイヤーは次のフレームで使う＝今見ている画面の向き）
 	const Vector3 screenForward = camera->ComputeScreenForward();
 	const Vector3 screenRight   = camera->ComputeScreenRight();
-	leftFairy ->SetCameraDirections(screenForward, screenRight);
-	rightFairy->SetCameraDirections(screenForward, screenRight);
+	leftPlayer ->SetCameraDirections(screenForward, screenRight);
+	rightPlayer->SetCameraDirections(screenForward, screenRight);
 }
 
 void PlayScene::draw(uint64_t deltatime)

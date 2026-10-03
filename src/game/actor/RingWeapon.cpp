@@ -46,22 +46,22 @@ void RingWeapon::dispose()
 
 void RingWeapon::SetPlayers(Player* left, Player* right)
 {
-	leftFairy  = left;
-	rightFairy = right;
+	leftPlayer  = left;
+	rightPlayer = right;
 }
 
 void RingWeapon::UpdateMovement(uint64_t deltatime)
 {
 	// 両端がないと動かせない（渡し忘れても落ちないように）
-	if (leftFairy == nullptr || rightFairy == nullptr)
+	if (leftPlayer == nullptr || rightPlayer == nullptr)
 	{
 		return;
 	}
 
-	const Vector3 leftPos = leftFairy->getSRT().pos;
-	const Vector3 rightPos = rightFairy->getSRT().pos;
+	const Vector3 leftPos = leftPlayer->getSRT().pos;
+	const Vector3 rightPos = rightPlayer->getSRT().pos;
 
-	// 妖精が動くので毎フレーム計算する
+	// プレイヤーが動くので毎フレーム計算する
 	const float segmentLength = Vector3::Distance(leftPos, rightPos);
 
 	// フレームの長さが変わっても同じ速さにする
@@ -90,13 +90,13 @@ void RingWeapon::UpdateMovement(uint64_t deltatime)
 Vector3 RingWeapon::ComputePosition() const
 {
 	// 両端がないうちは動かない
-	if (leftFairy == nullptr || rightFairy == nullptr)
+	if (leftPlayer == nullptr || rightPlayer == nullptr)
 	{
 		return getSRT().pos;
 	}
 
-	const Vector3 leftPos  = leftFairy->getSRT().pos;
-	const Vector3 rightPos = rightFairy->getSRT().pos;
+	const Vector3 leftPos  = leftPlayer->getSRT().pos;
+	const Vector3 rightPos = rightPlayer->getSRT().pos;
 
 	const float segmentLength = Vector3::Distance(leftPos, rightPos);
 

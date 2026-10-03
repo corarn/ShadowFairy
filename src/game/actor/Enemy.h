@@ -27,8 +27,8 @@ private:
 	CStaticMeshRenderer* meshRenderer = nullptr;
 
 	// 追いかける候補の2体（持ち主はシーン）
-	Player* leftFairy  = nullptr;
-	Player* rightFairy = nullptr;
+	Player* leftPlayer  = nullptr;
+	Player* rightPlayer = nullptr;
 
 	Player* FindNearestPlayer() const;  // 近いほうを選ぶ
 

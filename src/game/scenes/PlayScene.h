@@ -26,8 +26,8 @@ private:
 	std::unique_ptr<FollowCamera> camera;  // 描画の前提を決める側なので、gameobject にせずシーンが持つ
 
 	// 操作する2体（持ち主は m_gameobjects）。update でカメラの向きを配るために覚えておく
-	Player* leftFairy  = nullptr;
-	Player* rightFairy = nullptr;
+	Player* leftPlayer  = nullptr;
+	Player* rightPlayer = nullptr;
 
 	// 当たり判定で使う（持ち主は m_gameobjects）
 	RingWeapon* ring = nullptr;

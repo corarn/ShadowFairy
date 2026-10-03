@@ -4,7 +4,7 @@
 
 class Player;
 
-// 2体の中間点を、角度と距離で追いかけるカメラ（妖精が動くので座標は毎フレーム計算する）
+// 2体の中間点を、角度と距離で追いかけるカメラ（プレイヤーが動くので座標は毎フレーム計算する）
 class FollowCamera : public Camera
 {
 public:
@@ -12,14 +12,14 @@ public:
 
 	void Update(uint64_t deltatime);  // PlayScene の update から毎フレーム呼ぶ
 
-	// 画面の奥と右（地面の上・長さ1）。猫の入力をカメラ基準にするため
+	// 画面の奥と右（地面の上・長さ1）。プレイヤーの入力をカメラ基準にするため
 	Vector3 ComputeScreenForward() const;
 	Vector3 ComputeScreenRight() const;
 
 private:
 	// 追いかける2体（持ち主はシーン）
-	Player* leftFairy  = nullptr;
-	Player* rightFairy = nullptr;
+	Player* leftPlayer  = nullptr;
+	Player* rightPlayer = nullptr;
 
 	float azimuthRad = RADIANS_PER_DEG * AZIMUTH_OFFSET_DEG;  // 今の方位角。2体が重なったらこのまま
 	float azimuthVelocity = 0.0f;                              // ばねなので速度を持ち越す

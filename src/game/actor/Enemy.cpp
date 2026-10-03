@@ -47,32 +47,32 @@ void Enemy::dispose()
 void Enemy::SetPlayers(Player* left, Player* right)
 {
 	// 2体を覚えておく
-	leftFairy  = left;
-	rightFairy = right;
+	leftPlayer  = left;
+	rightPlayer = right;
 }
 
 Player* Enemy::FindNearestPlayer() const
 {
 	// 2体がそろうまでは選べない
-	if (leftFairy == nullptr || rightFairy == nullptr)
+	if (leftPlayer == nullptr || rightPlayer == nullptr)
 	{
 		return nullptr;
 	}
 
 	const Vector3 enemyPos = getSRT().pos;
 
-	// 敵から左右の猫への矢印。猫は浮いて上下しているだけなので、高さは見ない
-	Vector3 toLeft  = leftFairy ->getSRT().pos - enemyPos;
-	Vector3 toRight = rightFairy->getSRT().pos - enemyPos;
+	// 敵から左右のプレイヤーへの矢印。プレイヤーは浮いて上下しているだけなので、高さは見ない
+	Vector3 toLeft  = leftPlayer ->getSRT().pos - enemyPos;
+	Vector3 toRight = rightPlayer->getSRT().pos - enemyPos;
 	toLeft.y  = 0.0f;
 	toRight.y = 0.0f;
 
 	// 比べるだけなので2乗のままでいい（平方根を省ける）
 	if (toLeft.LengthSquared() <= toRight.LengthSquared())
 	{
-		return leftFairy;
+		return leftPlayer;
 	}
-	return rightFairy;
+	return rightPlayer;
 }
 
 void Enemy::LookAtTarget()
@@ -84,7 +84,7 @@ void Enemy::LookAtTarget()
 		return;
 	}
 
-	// 敵から猫への矢印（読み込むと Z が裏返り、enemy.obj は +Z が正面になるので、この向きで角度を出す）
+	// 敵からプレイヤーへの矢印（読み込むと Z が裏返り、enemy.obj は +Z が正面になるので、この向きで角度を出す）
 	Vector3 toTarget = target->getSRT().pos - getSRT().pos;
 	toTarget.y = 0.0f;
 

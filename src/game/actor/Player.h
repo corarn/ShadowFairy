@@ -4,7 +4,7 @@
 
 class CStaticMeshRenderer;
 
-// 猫1体。キーを生成後に渡すので、同じクラスから2体を別々に動かせる
+// プレイヤー1体。キーを生成後に渡すので、同じクラスから2体を別々に動かせる
 class Player : public gameobject
 {
 public:

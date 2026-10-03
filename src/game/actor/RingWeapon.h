@@ -5,7 +5,7 @@ class Player;
 class CStaticMeshRenderer;
 
 // 2体を結ぶ線の上を往復する武器
-// 妖精は往復中も動くので、座標ではなく「左からの距離」と「向き」で持ち、座標は毎フレーム計算する
+// プレイヤーは往復中も動くので、座標ではなく「左からの距離」と「向き」で持ち、座標は毎フレーム計算する
 class RingWeapon : public gameobject
 {
 public:
@@ -22,10 +22,10 @@ public:
 
 private:
 	// 往復の両端（持ち主はシーン）
-	Player* leftFairy  = nullptr;
-	Player* rightFairy = nullptr;
+	Player* leftPlayer  = nullptr;
+	Player* rightPlayer = nullptr;
 
-	float distanceFromLeft = 0.0f;  // 左の妖精からの距離
+	float distanceFromLeft = 0.0f;  // 左のプレイヤーからの距離
 	float direction = 1.0f;         // +1 = 右へ、-1 = 左へ
 
 	CStaticMeshRenderer* meshRenderer = nullptr;  // 持ち主は MeshManager

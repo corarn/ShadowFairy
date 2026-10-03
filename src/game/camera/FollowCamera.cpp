@@ -3,7 +3,7 @@
 #include "game/actor/Player.h"
 
 FollowCamera::FollowCamera(Player* left, Player* right)
-	: leftFairy(left), rightFairy(right)
+	: leftPlayer(left), rightPlayer(right)
 {
 }
 
@@ -47,7 +47,7 @@ Vector3 FollowCamera::ComputeScreenForward() const
 	// カメラ → 注視点が画面の奥
 	Vector3 forward = m_lookat - m_position;
 
-	// 高さは捨てる（残すと猫が地面に潜る）
+	// 高さは捨てる（残すとプレイヤーが地面に潜る）
 	forward.y = 0.0f;
 
 	// 長さ1にする（長さ0でも NaN にならず0が返る）
@@ -66,13 +66,13 @@ Vector3 FollowCamera::ComputeScreenRight() const
 Vector3 FollowCamera::ComputeCenter() const
 {
 	// 2体がそろうまでは今の場所のまま
-	if (leftFairy == nullptr || rightFairy == nullptr)
+	if (leftPlayer == nullptr || rightPlayer == nullptr)
 	{
 		return m_lookat;
 	}
 
-	const Vector3 leftPos  = leftFairy->getSRT().pos;
-	const Vector3 rightPos = rightFairy->getSRT().pos;
+	const Vector3 leftPos  = leftPlayer->getSRT().pos;
+	const Vector3 rightPos = rightPlayer->getSRT().pos;
 
 	// 足して半分 = 真ん中
 	return (leftPos + rightPos) * 0.5f;
@@ -81,13 +81,13 @@ Vector3 FollowCamera::ComputeCenter() const
 float FollowCamera::ComputeAzimuth() const
 {
 	// 2体がそろうまでは今の角度のまま
-	if (leftFairy == nullptr || rightFairy == nullptr)
+	if (leftPlayer == nullptr || rightPlayer == nullptr)
 	{
 		return azimuthRad;
 	}
 
-	const Vector3 leftPos = leftFairy->getSRT().pos;
-	const Vector3 rightPos = rightFairy->getSRT().pos;
+	const Vector3 leftPos = leftPlayer->getSRT().pos;
+	const Vector3 rightPos = rightPlayer->getSRT().pos;
 
 	const float deltaX = rightPos.x - leftPos.x;
 	const float deltaZ = rightPos.z - leftPos.z;
