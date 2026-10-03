@@ -21,6 +21,8 @@ public:
 	// 使うモデルの登録名
 	static constexpr const char* MESH_KEY = "Enemy";
 
+	static constexpr float BODY_RADIUS_M = 0.4f;  // 当たりの大きさ
+
 private:
 
 	// 描画に使うモデル。持ち主は MeshManager
@@ -43,5 +45,4 @@ private:
 
 	// 進む・止まる
 	static constexpr float MOVE_SPEED_PER_SEC = 3.0f;  // 速度
-	static constexpr float BODY_RADIUS_M      = 0.4f;  // 当たりの大きさ
 };
