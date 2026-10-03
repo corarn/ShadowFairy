@@ -18,7 +18,7 @@ public:
 	// 追いかける候補の2体をもらう
 	void SetPlayers(Player* left, Player* right);
 
-	// 使うモデルの登録名。
+	// 使うモデルの登録名
 	static constexpr const char* MESH_KEY = "Enemy";
 
 private:
@@ -30,15 +30,17 @@ private:
 	Player* leftFairy  = nullptr;
 	Player* rightFairy = nullptr;
 
-	float targetAngleRad = 0.0f;  // 向きたい角度
+	Player* FindNearestPlayer() const;  // 近いほうを選ぶ
 
-	Player* FindNearestPlayer() const;  // 近いほうの妖精を返す
-
-	void UpdateTargetAngle();                 // 近いほうの妖精に向く角度を決める
-	void UpdateRotation(uint64_t deltatime);  // 向きたい角度へ少しずつ回る
+	void LookAtTarget();                      // 近いほうにすぐに向く
+	void UpdateMove(uint64_t deltatime);      // 進む
 
 	static constexpr float MODEL_SCALE = 0.4f;
 
-	static constexpr float TURN_SPEED_DEG_PER_SEC = 90.0f;  // 1秒で回れる角度
+	// 振り向き
 	static constexpr float MIN_TARGET_DISTANCE_M  = 0.01f;  // 近いと向きが決まらない
+
+	// 進む・止まる
+	static constexpr float MOVE_SPEED_PER_SEC = 3.0f;  // 速度
+	static constexpr float BODY_RADIUS_M = 0.4f;       // 当たりの大きさ
 };

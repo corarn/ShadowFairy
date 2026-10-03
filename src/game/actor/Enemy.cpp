@@ -1,6 +1,5 @@
 ﻿#include "Enemy.h"
-#include <algorithm>  // std::clamp
-#include <cmath>      // std::atan2
+#include <cmath>      // std::atan2, std::sin, std::cos
 #include "Player.h"
 #include "system/meshmanager.h"
 #include "system/CStaticMeshRenderer.h"
@@ -23,8 +22,8 @@ void Enemy::init()
 
 void Enemy::update(uint64_t deltatime)
 {
-	UpdateTargetAngle();
-	UpdateRotation(deltatime);
+	LookAtTarget();
+	UpdateMove(deltatime);
 }
 
 void Enemy::draw(uint64_t deltatime)
@@ -76,7 +75,7 @@ Player* Enemy::FindNearestPlayer() const
 	return rightFairy;
 }
 
-void Enemy::UpdateTargetAngle()
+void Enemy::LookAtTarget()
 {
 	// 追いかける相手がおらんかったら今のまま
 	Player* target = FindNearestPlayer();
@@ -95,18 +94,29 @@ void Enemy::UpdateTargetAngle()
 		return;
 	}
 
-	targetAngleRad = std::atan2(toTarget.x, toTarget.z);
+	m_srt.rot.y = std::atan2(toTarget.x, toTarget.z);
 }
 
-void Enemy::UpdateRotation(uint64_t deltatime)
+void Enemy::UpdateMove(uint64_t deltatime)
 {
-	// 目標との差を -180〜180度に畳んで、近いほうへ回す（折り返し対策）
-	float diff = targetAngleRad - m_srt.rot.y;
-	while (diff > PI) { diff -= 2.0f * PI; }
-	while (diff < -PI) { diff += 2.0f * PI; }
+	// 追う相手がいなければ止まる
+	Player* target = FindNearestPlayer();
+	if (target == nullptr)
+	{
+		return;
+	}
 
-	// 1秒に回れる角度を超えないように止める（フレームの長さが変わっても同じ速さ）
+	// 体どうしがくっつく距離まで来たら止まる
+	Vector3 toTarget = target->getSRT().pos - getSRT().pos;
+	toTarget.y = 0.0f;
+	const float stopDistance = BODY_RADIUS_M + Player::BODY_RADIUS_M;
+	if (toTarget.LengthSquared() <= stopDistance * stopDistance)
+	{
+		return;
+	}
+
+	// 今向いているほうへ進む（+Z が正面なので、角度 θ の前は (sinθ, 0, cosθ)）
+	const Vector3 forward(std::sin(m_srt.rot.y), 0.0f, std::cos(m_srt.rot.y));
 	const float deltaSeconds = deltatime / MICROSECONDS_PER_SEC;
-	const float maxStepRad   = RADIANS_PER_DEG * TURN_SPEED_DEG_PER_SEC * deltaSeconds;
-	m_srt.rot.y += std::clamp(diff, -maxStepRad, maxStepRad);
+	m_srt.pos += forward * MOVE_SPEED_PER_SEC * deltaSeconds;
 }
