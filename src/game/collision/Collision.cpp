@@ -17,7 +17,7 @@ void SeparatePlayers(Player* left, Player* right)
 	awayFromRight.y = 0.0f;
 
 	const float distance  = awayFromRight.Length();
-	const float radiusSum = Player::BODY_RADIUS_M * 2.0f;
+	const float radiusSum = Player::BODY_RADIUS * 2.0f;
 	const float overlap   = radiusSum - distance;
 
 	if (overlap <= 0.0f)

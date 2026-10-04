@@ -31,11 +31,11 @@ void FollowCamera::Update(uint64_t deltatime)
 	const float elevationRad = -RADIANS_PER_DEG * ELEVATION_DEG;
 
 	// ToCartesian は原点基準なので中間点まで動かす
-	const CPolor3D polar(DISTANCE_FROM_CENTER_M, elevationRad, azimuthRad);
+	const CPolor3D polar(DISTANCE_FROM_CENTER, elevationRad, azimuthRad);
 	m_position = center + polar.ToCartesian();
 
 	// 上方向が視線と平行になるとビュー行列が作れないので、直角に起こした向きを使う
-	const CPolor3D polarUp(DISTANCE_FROM_CENTER_M, elevationRad + RADIANS_PER_DEG * RIGHT_ANGLE_DEG, azimuthRad);
+	const CPolor3D polarUp(DISTANCE_FROM_CENTER, elevationRad + RADIANS_PER_DEG * RIGHT_ANGLE_DEG, azimuthRad);
 	m_up = polarUp.ToCartesian();
 
 	// 書かないと原点を見たままになる
@@ -93,7 +93,7 @@ float FollowCamera::ComputeAzimuth() const
 	const float deltaZ = rightPos.z - leftPos.z;
 
 	// 重なっていると向きが決まらず角度が飛ぶので、今の角度を保つ
-	if (deltaX * deltaX + deltaZ * deltaZ < MIN_SEPARATION_M * MIN_SEPARATION_M)
+	if (deltaX * deltaX + deltaZ * deltaZ < MIN_SEPARATION * MIN_SEPARATION)
 	{
 		return azimuthRad;
 	}

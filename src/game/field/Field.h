@@ -25,8 +25,8 @@ private:
 	CTexture texture;
 
 	// 地面の広さ
-	static constexpr float FIELD_SIZE_X_M = 100.0f;
-	static constexpr float FIELD_SIZE_Z_M = 100.0f;
+	static constexpr float FIELD_SIZE_X = 100.0f;
+	static constexpr float FIELD_SIZE_Z = 100.0f;
 
 	// 格子の分割数（平らなら見た目は変わらない）
 	static constexpr int DIVIDE_X = 10;

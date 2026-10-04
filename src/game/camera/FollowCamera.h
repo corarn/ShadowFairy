@@ -28,11 +28,11 @@ private:
 	float ComputeAzimuth() const;  // 2体を結ぶ線から出す
 
 	// 中間点を見下ろす角度と距離
-	static constexpr float ELEVATION_DEG          = 35.0f;  // Y軸から測る（見下ろし角 = 90 - これ）
-	static constexpr float AZIMUTH_OFFSET_DEG     = 90.0f;
-	static constexpr float DISTANCE_FROM_CENTER_M = 10.0f;
+	static constexpr float ELEVATION_DEG        = 35.0f;  // Y軸から測る（見下ろし角 = 90 - これ）
+	static constexpr float AZIMUTH_OFFSET_DEG   = 90.0f;
+	static constexpr float DISTANCE_FROM_CENTER = 10.0f;
 
 	static constexpr float RIGHT_ANGLE_DEG = 90.0f;           // 上方向は見下ろす向きから直角に起こす
-	static constexpr float MIN_SEPARATION_M = 0.01f;          // これより近いと線の向きが決まらない
+	static constexpr float MIN_SEPARATION = 0.01f;            // これより近いと線の向きが決まらない
 	static constexpr float AZIMUTH_SPRING_CONSTANT = 64.0f;   // 大きいほど早く追いつく
 };

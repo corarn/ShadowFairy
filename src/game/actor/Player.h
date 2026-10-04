@@ -25,7 +25,7 @@ public:
 	static constexpr const char* WING_LEFT_MESH_KEY  = "playerWingLeft";
 	static constexpr const char* WING_RIGHT_MESH_KEY = "playerWingRight";
 
-	static constexpr float BODY_RADIUS_M = 0.33f;  // 当たりの大きさ。キャラの大きさが変わったら見直す
+	static constexpr float BODY_RADIUS = 0.33f;  // 当たりの大きさ。キャラの大きさが変わったら見直す
 
 private:
 	static Hp sharedHp;                       // 2体で1つ（普通のメンバーだと2個できる）
@@ -61,14 +61,14 @@ private:
 	static constexpr float MODEL_PITCH_DEG         = 0.0f;    // 最初から Y が上
 
 	// 浮遊
-	static constexpr float HOVER_CENTER_M    = 0.4f;  // 地面からの高さ
-	static constexpr float HOVER_AMPLITUDE_M = 0.2f;  // 上下の振れ幅
-	static constexpr float HOVER_CYCLE_SEC   = 2.0f;  // 1往復の時間
+	static constexpr float HOVER_CENTER    = 0.4f;  // 地面からの高さ
+	static constexpr float HOVER_AMPLITUDE = 0.2f;  // 上下の振れ幅
+	static constexpr float HOVER_CYCLE_SEC = 2.0f;  // 1往復の時間
 
 	// 左の羽の付け根（右は X だけ反対。左右の差は3mmなので鏡で済ませる）
-	static constexpr float WING_ROOT_X_M = 0.167f;
-	static constexpr float WING_ROOT_Y_M = 0.571f;
-	static constexpr float WING_ROOT_Z_M = -0.067f;  // Maya では +。assimp の左手系変換で反転する
+	static constexpr float WING_ROOT_X = 0.167f;
+	static constexpr float WING_ROOT_Y = 0.571f;
+	static constexpr float WING_ROOT_Z = -0.067f;  // Maya では +。assimp の左手系変換で反転する
 
 	// 羽ばたき（-15度〜50度）
 	static constexpr float FLAP_CYCLE_SEC     = 0.5f;   // 浮遊より速くして、羽で浮いて見せる

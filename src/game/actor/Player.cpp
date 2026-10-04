@@ -128,7 +128,7 @@ void Player::Hover(uint64_t deltatime)
 	// HOVER_CYCLE_SEC で sin が1周する
 	const float angleRad = (2.0f * PI / HOVER_CYCLE_SEC) * elapsedSeconds;
 
-	m_srt.pos.y = HOVER_CENTER_M + HOVER_AMPLITUDE_M * std::sin(angleRad);
+	m_srt.pos.y = HOVER_CENTER + HOVER_AMPLITUDE * std::sin(angleRad);
 }
 
 void Player::DrawWings(const Matrix4x4& bodyMatrix)
@@ -145,12 +145,12 @@ void Player::DrawWings(const Matrix4x4& bodyMatrix)
 	// 付け根で回す → 付け根の位置へ運ぶ → 体と一緒に動かす（右は X と回す向きが逆）
 	Matrix4x4 leftMatrix =
 		Matrix4x4::CreateRotationZ(flapRad) *
-		Matrix4x4::CreateTranslation(WING_ROOT_X_M, WING_ROOT_Y_M, WING_ROOT_Z_M) *
+		Matrix4x4::CreateTranslation(WING_ROOT_X, WING_ROOT_Y, WING_ROOT_Z) *
 		bodyMatrix;
 
 	Matrix4x4 rightMatrix =
 		Matrix4x4::CreateRotationZ(-flapRad) *
-		Matrix4x4::CreateTranslation(-WING_ROOT_X_M, WING_ROOT_Y_M, WING_ROOT_Z_M) *
+		Matrix4x4::CreateTranslation(-WING_ROOT_X, WING_ROOT_Y, WING_ROOT_Z) *
 		bodyMatrix;
 
 	Renderer::SetWorldMatrix(&leftMatrix);

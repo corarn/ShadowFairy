@@ -21,7 +21,7 @@ public:
 	// 使うモデルの登録名
 	static constexpr const char* MESH_KEY = "Enemy";
 
-	static constexpr float BODY_RADIUS_M = 0.4f;  // 当たりの大きさ
+	static constexpr float BODY_RADIUS = 0.4f;  // 当たりの大きさ
 
 private:
 
@@ -41,7 +41,7 @@ private:
 	static constexpr float MODEL_SCALE = 0.4f;
 
 	// 振り向き
-	static constexpr float MIN_TARGET_DISTANCE_M = 0.01f;  // 近いと向きが決まらない
+	static constexpr float MIN_TARGET_DISTANCE = 0.01f;  // 近いと向きが決まらない
 
 	// 進む・止まる
 	static constexpr float MOVE_SPEED_PER_SEC = 3.0f;  // 速度

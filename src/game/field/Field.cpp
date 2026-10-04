@@ -32,7 +32,7 @@ void Field::init()
 	planeMesh.Init
 	(
 		DIVIDE_X, DIVIDE_Z,
-		FIELD_SIZE_X_M, FIELD_SIZE_Z_M,
+		FIELD_SIZE_X, FIELD_SIZE_Z,
 		Color(1, 1, 1, 1),
 		Vector3(0, 1, 0),
 		true

@@ -89,7 +89,7 @@ void Enemy::LookAtTarget()
 	toTarget.y = 0.0f;
 
 	// 重なってるとき向きが決まらず暴れるから、今のまま
-	if (toTarget.LengthSquared() < MIN_TARGET_DISTANCE_M * MIN_TARGET_DISTANCE_M)
+	if (toTarget.LengthSquared() < MIN_TARGET_DISTANCE * MIN_TARGET_DISTANCE)
 	{
 		return;
 	}
@@ -109,7 +109,7 @@ void Enemy::UpdateMove(uint64_t deltatime)
 	// 体どうしがくっつく距離まで来たら止まる
 	Vector3 toTarget = target->getSRT().pos - getSRT().pos;
 	toTarget.y = 0.0f;
-	const float stopDistance = BODY_RADIUS_M + Player::BODY_RADIUS_M;
+	const float stopDistance = BODY_RADIUS + Player::BODY_RADIUS;
 	if (toTarget.LengthSquared() <= stopDistance * stopDistance)
 	{
 		return;
