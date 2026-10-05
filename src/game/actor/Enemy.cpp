@@ -67,8 +67,7 @@ Player* Enemy::FindNearestPlayer() const
 	toLeft.y  = 0.0f;
 	toRight.y = 0.0f;
 
-	// 比べるだけなので2乗のままでいい（平方根を省ける）
-	if (toLeft.LengthSquared() <= toRight.LengthSquared())
+	if (toLeft.Length() <= toRight.Length())
 	{
 		return leftPlayer;
 	}
@@ -89,7 +88,7 @@ void Enemy::LookAtTarget()
 	toTarget.y = 0.0f;
 
 	// 重なってるとき向きが決まらず暴れるから、今のまま
-	if (toTarget.LengthSquared() < MIN_TARGET_DISTANCE * MIN_TARGET_DISTANCE)
+	if (toTarget.Length() < MIN_TARGET_DISTANCE)
 	{
 		return;
 	}
@@ -110,7 +109,7 @@ void Enemy::UpdateMove(uint64_t deltatime)
 	Vector3 toTarget = target->getSRT().pos - getSRT().pos;
 	toTarget.y = 0.0f;
 	const float stopDistance = BODY_RADIUS + Player::BODY_RADIUS;
-	if (toTarget.LengthSquared() <= stopDistance * stopDistance)
+	if (toTarget.Length() <= stopDistance)
 	{
 		return;
 	}
