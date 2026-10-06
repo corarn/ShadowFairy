@@ -20,6 +20,8 @@ public:
 
 	static constexpr const char* MESH_KEY = "RingWeapon";  // PlayScene がこの名前でモデルを預ける
 
+	static constexpr float HIT_RADIUS = 0.2f;              // 当たり判定の大きさ
+
 private:
 	// 往復の両端（持ち主はシーン）
 	Player* leftPlayer  = nullptr;

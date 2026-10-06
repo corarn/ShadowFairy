@@ -1,4 +1,5 @@
-﻿#include "PlayScene.h"
+﻿#include <iostream>
+#include "PlayScene.h"
 #include "system/meshmanager.h"
 #include "system/CStaticMesh.h"
 #include "system/CStaticMeshRenderer.h"
@@ -101,6 +102,12 @@ void PlayScene::update(uint64_t deltatime)
 
 	// めり込みを離してからカメラに追わせる
 	SeparatePlayers(leftPlayer, rightPlayer);
+
+	// ※リングが敵にあたったか確かめるだけ
+	if (IsRingHittingEnemy(ring, enemy))
+	{
+		std::cout << "リングが敵に当たった" << std::endl;
+	}
 
 	// プレイヤーの後にカメラ（逆だと1フレーム前の位置を追う）
 	camera->Update(deltatime);

@@ -1,5 +1,7 @@
 ﻿#include "Collision.h"
 #include "game/actor/Player.h"
+#include "game/actor/RingWeapon.h"
+#include "game/actor/Enemy.h"
 
 void SeparatePlayers(Player* left, Player* right)
 {
@@ -12,7 +14,7 @@ void SeparatePlayers(Player* left, Player* right)
 	const Vector3 leftPos  = left->getSRT().pos;
 	const Vector3 rightPos = right->getSRT().pos;
 
-	// right → left の向き。高さは見ない（浮いているだけで地面の上のゲームなので）
+	// right → left の向き。高さは見ない
 	Vector3 awayFromRight = leftPos - rightPos;
 	awayFromRight.y = 0.0f;
 
@@ -31,4 +33,29 @@ void SeparatePlayers(Player* left, Player* right)
 	const Vector3 halfPush = awayFromRight * (overlap * 0.5f);
 	left->setPosition(leftPos + halfPush);
 	right->setPosition(rightPos - halfPush);
+}
+
+bool IsRingHittingEnemy(RingWeapon* ringWeapon, Enemy* enemy)
+{
+	if (ringWeapon == nullptr || enemy == nullptr)
+	{
+		return false;
+	}
+
+	const Vector3 ringWeaponPos = ringWeapon->getSRT().pos;
+	const Vector3 enemyPos = enemy->getSRT().pos;
+
+	// 敵 → リングの向き。高さは見ない
+	Vector3 enemyToRing = ringWeaponPos - enemyPos;
+	enemyToRing.y = 0.0f;
+
+	const float distance = enemyToRing.Length();
+
+	const float radiusSum = RingWeapon::HIT_RADIUS + Enemy::BODY_RADIUS;
+
+	if (distance <= radiusSum)
+	{
+		return true;
+	}
+	return false;
 }
