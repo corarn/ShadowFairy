@@ -31,7 +31,7 @@ void SeparatePlayers(Player* left, Player* right)
 
 	// 半分ずつ離す。片方だけだと押し合いで必ず片方が勝つ
 	const Vector3 halfPush = awayFromRight * (overlap * 0.5f);
-	left->setPosition(leftPos + halfPush);
+	left ->setPosition(leftPos  + halfPush);
 	right->setPosition(rightPos - halfPush);
 }
 
