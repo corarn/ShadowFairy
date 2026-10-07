@@ -18,6 +18,9 @@ public:
 	// 追いかける候補の2体をもらう
 	void SetPlayers(Player* left, Player* right);
 
+	// リングが今当たっているかを毎フレームもらう
+	void UpdateRingHit(bool isRingHitting);
+
 	// 使うモデルの登録名
 	static constexpr const char* MESH_KEY = "Enemy";
 
@@ -31,6 +34,8 @@ private:
 	// 追いかける候補の2体（持ち主はシーン）
 	Player* leftPlayer  = nullptr;
 	Player* rightPlayer = nullptr;
+
+	bool wasRingHitting = false;  // 1フレーム前の判定。入った瞬間だけダメージにするため
 
 	Player* FindNearestPlayer() const;  // 近いほうを選ぶ
 

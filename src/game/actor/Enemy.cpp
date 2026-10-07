@@ -1,5 +1,6 @@
 ﻿#include "Enemy.h"
 #include <cmath>      // std::atan2, std::sin, std::cos
+#include <iostream> 
 #include "Player.h"
 #include "system/meshmanager.h"
 #include "system/CStaticMeshRenderer.h"
@@ -49,6 +50,16 @@ void Enemy::SetPlayers(Player* left, Player* right)
 	// 2体を覚えておく
 	leftPlayer  = left;
 	rightPlayer = right;
+}
+
+void Enemy::UpdateRingHit(bool isRingHitting)
+{
+	if (isRingHitting && !wasRingHitting)
+	{
+		std::cout << "敵にダメージ" << std::endl;
+	}
+
+	wasRingHitting = isRingHitting;  // 次のフレームの「1フレーム前」になる
 }
 
 Player* Enemy::FindNearestPlayer() const
