@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "gameobject/gameobject.h"
+#include "game/common/Hp.h"
 
 class Player;
 class CStaticMeshRenderer;
@@ -37,6 +38,11 @@ private:
 
 	bool wasRingHitting = false;  // 1フレーム前の判定。入った瞬間だけダメージにするため
 
+	Hp hp;                        // 1体ずつ自分のHP
+
+	// 前にダメージを受けてからの時間（マイクロ秒）。最初の1回は待たずに受けられるようにする
+	uint64_t damageTimer = DAMAGE_INTERVAL_US;
+
 	Player* FindNearestPlayer() const;  // 近いほうを選ぶ
 
 	void LookAtTarget();                      // 近いほうにすぐに向く
@@ -50,4 +56,8 @@ private:
 
 	// 進む・止まる
 	static constexpr float MOVE_SPEED_PER_SEC = 3.0f;  // 速度
+
+	// HP
+	static constexpr int MAX_HP = 30;
+	static constexpr uint64_t DAMAGE_INTERVAL_US = 100000;  // 折り返しで入り直しても2回にしない。ヒットフラッシュと同じ長さ
 };

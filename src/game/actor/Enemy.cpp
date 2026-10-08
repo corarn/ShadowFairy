@@ -1,7 +1,8 @@
 ﻿#include "Enemy.h"
 #include <cmath>      // std::atan2, std::sin, std::cos
-#include <iostream> 
+#include <iostream>   // std::cout
 #include "Player.h"
+#include "RingWeapon.h"
 #include "system/meshmanager.h"
 #include "system/CStaticMeshRenderer.h"
 #include "system/renderer.h"
@@ -9,6 +10,7 @@
 
 Enemy::Enemy(SceneBase* scene)
 	: gameobject(scene)
+	, hp(MAX_HP)
 {
 
 }
@@ -25,6 +27,8 @@ void Enemy::update(uint64_t deltatime)
 {
 	LookAtTarget();
 	UpdateMove(deltatime);
+
+	damageTimer += deltatime;
 }
 
 void Enemy::draw(uint64_t deltatime)
@@ -54,9 +58,16 @@ void Enemy::SetPlayers(Player* left, Player* right)
 
 void Enemy::UpdateRingHit(bool isRingHitting)
 {
-	if (isRingHitting && !wasRingHitting)
+	if (isRingHitting && !wasRingHitting && damageTimer >= DAMAGE_INTERVAL_US)
 	{
+		hp.Damage(RingWeapon::DAMAGE);
+		damageTimer = 0;
 		std::cout << "敵にダメージ" << std::endl;
+
+		if (hp.IsEmpty())
+		{
+			std::cout << "敵を倒した" << std::endl;
+		}
 	}
 
 	wasRingHitting = isRingHitting;  // 次のフレームの「1フレーム前」になる

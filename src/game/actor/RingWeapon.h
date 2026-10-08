@@ -22,6 +22,8 @@ public:
 
 	static constexpr float HIT_RADIUS = 0.2f;              // 当たり判定の大きさ
 
+	static constexpr int DAMAGE = 10;                      // 1回通ったときに減らすHP
+
 private:
 	// 往復の両端（持ち主はシーン）
 	Player* leftPlayer  = nullptr;
