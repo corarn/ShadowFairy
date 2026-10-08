@@ -7,7 +7,7 @@
 #include "game/common/Units.h"
 
 // static メンバーの実体（クラスの中は宣言だけ）
-Hp Player::sharedHp{ SHARED_MAX_HP };
+Hp Player::sharedHp(SHARED_MAX_HP);
 
 Player::Player(SceneBase* scene)
 	: gameobject(scene)
