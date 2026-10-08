@@ -5,6 +5,7 @@
 #include "system/CMaterial.h"
 #include "system/CTexture.h"
  
+// 遊ぶ場所の地面。原点に置いたまま動かない草の板
 class Field : public gameobject
 {
 public:

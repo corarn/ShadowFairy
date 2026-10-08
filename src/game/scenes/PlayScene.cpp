@@ -37,7 +37,7 @@ namespace
 	constexpr const char* ENEMY_MODEL_PATH  = "assets/model/obj/enemy.obj";
 	constexpr const char* ENEMY_TEXTURE_DIR = "assets/model/obj";
 	constexpr int         ENEMY_LAYER       = 1;
-	constexpr float       ENEMY_START_Z     = 5.0f;  // プレイヤー（z=0）から５ｍ 奥
+	constexpr float       ENEMY_START_Z     = 5.0f;  // プレイヤー（z=0）より奥に置く
 
 	// 地面は一番奥（先に描いて上から塗り重ねる）
 	constexpr int FIELD_LAYER = 0;

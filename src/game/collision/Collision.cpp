@@ -37,6 +37,7 @@ void SeparatePlayers(Player* left, Player* right)
 
 bool IsRingHittingEnemy(RingWeapon* ringWeapon, Enemy* enemy)
 {
+	// どちらかがまだいなければ、当たっていないことにする
 	if (ringWeapon == nullptr || enemy == nullptr)
 	{
 		return false;

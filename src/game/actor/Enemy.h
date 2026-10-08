@@ -5,6 +5,7 @@
 class Player;
 class CStaticMeshRenderer;
 
+// 追いかけてくる敵。近いほうのプレイヤーへ向いて進み、リングが通ると HP が減る
 class Enemy : public gameobject
 {
 public:

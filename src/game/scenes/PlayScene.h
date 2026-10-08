@@ -8,6 +8,7 @@ class Player;
 class RingWeapon;
 class Enemy;
 
+// 遊ぶ画面。2体のプレイヤー・リング・敵・地面を作り、当たり判定とカメラを呼ぶ順番を決める
 class PlayScene : public SceneBase
 {
 public:

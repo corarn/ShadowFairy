@@ -28,11 +28,13 @@ void Enemy::update(uint64_t deltatime)
 	LookAtTarget();
 	UpdateMove(deltatime);
 
+	// 前にダメージを受けてからの時間を進める
 	damageTimer += deltatime;
 }
 
 void Enemy::draw(uint64_t deltatime)
 {
+	// 借りそこねたら描かない（落ちるより原因を追いやすい）
 	if (meshRenderer == nullptr)
 	{
 		return;
@@ -58,6 +60,7 @@ void Enemy::SetPlayers(Player* left, Player* right)
 
 void Enemy::UpdateRingHit(bool isRingHitting)
 {
+	// 入った瞬間だけ（今は当たっている・1フレーム前は当たっていない）。折り返しで入り直したぶんは無敵時間ではじく
 	if (isRingHitting && !wasRingHitting && damageTimer >= DAMAGE_INTERVAL_US)
 	{
 		hp.Damage(RingWeapon::DAMAGE);
