@@ -162,6 +162,7 @@
     <ClInclude Include="src\main.h" />
     <ClInclude Include="src\system\AimOrientation.h" />
     <ClInclude Include="src\system\AssimpPerse.h" />
+    <ClInclude Include="src\system\AudioEngine.h" />
     <ClInclude Include="src\system\BoneCombMatrix.h" />
     <ClInclude Include="src\system\BoxDrawer.h" />
     <ClInclude Include="src\system\C3DShape.h" />
@@ -241,6 +242,7 @@
     <ClCompile Include="src\game\common\Hp.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\system\AssimpPerse.cpp" />
+    <ClCompile Include="src\system\AudioEngine.cpp" />
     <ClCompile Include="src\system\BoneCombMatrix.cpp" />
     <ClCompile Include="src\system\BoxDrawer.cpp" />
     <ClCompile Include="src\system\C3DShape.cpp" />

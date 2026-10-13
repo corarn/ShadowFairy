@@ -9,6 +9,7 @@
 #include "game/actor/Enemy.h"
 #include "game/field/Field.h"
 #include "game/collision/Collision.h"
+#include "system/AudioEngine.h"
 
 namespace
 {
@@ -50,6 +51,9 @@ PlayScene::PlayScene()
 void PlayScene::init()
 {
 	LoadResources();
+
+	// ゲームの曲
+	AudioEngine::PlayBgm(L"game.wav");
 
 	// もう一度遊んだとき、前のプレイの減った HP で始まらないように
 	Player::RefillSharedHp();

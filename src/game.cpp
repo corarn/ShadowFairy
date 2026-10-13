@@ -7,11 +7,15 @@
 #include	"system/scenemanager.h"
 #include	"fpscontrol.h"
 #include	"system/inputmanager.h"
+#include	"system/AudioEngine.h"
 
 void gameinit() 
 {
 	// レンダラの初期化    
 	Renderer::Init();
+
+	// サウンドの初期化
+	AudioEngine::Init();
 
 	// DirectInputの初期化
 	CDirectInput::GetInstance().Init(Application::GetHInstance(), 
@@ -37,6 +41,9 @@ void gameupdate(uint64_t deltatime)
 
 		// シーンマネージャの更新
 	SceneManager::Update(deltatime);
+
+	// サウンドの更新（毎フレーム必須）
+	AudioEngine::Update();
 }
 
 void gamedraw(uint64_t deltatime) 
@@ -61,6 +68,9 @@ void gamedispose()
 
 	// シーンマネージャの終了処理
 	SceneManager::Dispose();
+
+	// サウンドの終了処理（シーンが使い終わってから）
+	AudioEngine::Dispose();
 
 	// レンダラの終了処理
 	Renderer::Dispose();

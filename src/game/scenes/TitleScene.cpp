@@ -8,6 +8,7 @@
 #include "system/scenemanager.h"
 #include "system/Inputmanager.h"    // DIK_UP などのキー定数
 #include "game/common/Units.h"
+#include "system/AudioEngine.h"
 
 namespace
 {
@@ -311,6 +312,9 @@ void TitleScene::init()
 	introSubtitle = std::make_unique<CSprite>(INTRO_SUBTITLE_WIDTH_PX, INTRO_SUBTITLE_HEIGHT_PX, INTRO_SUBTITLE_PATH);
 	splash        = std::make_unique<CSprite>(SCREEN_WIDTH, SCREEN_HEIGHT, SPLASH_PATH);
 	pressAnyKey   = std::make_unique<CSprite>(PRESS_ANY_KEY_WIDTH_PX, PRESS_ANY_KEY_HEIGHT_PX, PRESS_ANY_KEY_PATH);
+
+	// タイトルの曲
+	AudioEngine::PlayBgm(L"title.wav");
 }
 
 void TitleScene::update(uint64_t deltatime)
