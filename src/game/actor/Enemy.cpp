@@ -80,6 +80,7 @@ void Enemy::UpdateRingHit(bool isRingHitting)
 		{
 			std::cout << "敵を倒した" << std::endl;
 			state = EnemyState::Dying;
+			Destroy();  // 消す印。実際は次のフレームで消える
 		}
 	}
 

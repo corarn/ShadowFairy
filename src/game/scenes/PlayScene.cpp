@@ -107,8 +107,17 @@ void PlayScene::update(uint64_t deltatime)
 	SeparatePlayers(leftPlayer, rightPlayer);
 
 	// 審判に聞いて、答えを敵に渡す
-	const bool isRingHitting = IsRingHittingEnemy(ring, enemy);
-	enemy->UpdateRingHit(isRingHitting);
+	if (enemy != nullptr)
+	{
+		const bool isRingHitting = IsRingHittingEnemy(ring, enemy);
+		enemy->UpdateRingHit(isRingHitting);
+
+		// 倒されたら住所を忘れる。次のフレームで本棚から消えるので、持ったままだと落ちる
+		if (enemy->isDestroyed())
+		{
+			enemy = nullptr;
+		}
+	}
 
 	// プレイヤーの後にカメラ（逆だと1フレーム前の位置を追う）
 	camera->Update(deltatime);
