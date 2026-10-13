@@ -1,5 +1,7 @@
 ﻿#include "FollowCamera.h"
-#include <cmath>  // std::sqrt, std::atan2
+#include <cmath>      // std::sqrt, std::atan2
+#include <algorithm>  // std::clamp, std::min
+#include <limits>     // std::numeric_limits
 #include "game/actor/Player.h"
 
 FollowCamera::FollowCamera(Player* left, Player* right)
@@ -27,15 +29,27 @@ void FollowCamera::Update(uint64_t deltatime)
 	azimuthVelocity += acceleration    * deltaSeconds;
 	azimuthRad      += azimuthVelocity * deltaSeconds;
 
+		// 画面の端に近づいたら引き、余裕があれば寄る（間は動かさない）
+	const float edgeDistance = ComputeEdgeDistance();
+	if (edgeDistance < ZOOM_OUT_EDGE)
+	{
+		distance += ZOOM_SPEED_PER_SEC * deltaSeconds;
+	}
+	else if (edgeDistance > ZOOM_IN_EDGE)
+	{
+		distance -= ZOOM_SPEED_PER_SEC * deltaSeconds;
+	}
+	distance = std::clamp(distance, MIN_DISTANCE, MAX_DISTANCE);
+
 	// 度 → ラジアン
 	const float elevationRad = -RADIANS_PER_DEG * ELEVATION_DEG;
 
 	// ToCartesian は原点基準なので中間点まで動かす
-	const CPolor3D polar(DISTANCE_FROM_CENTER, elevationRad, azimuthRad);
+	const CPolor3D polar(distance, elevationRad, azimuthRad);
 	m_position = center + polar.ToCartesian();
 
 	// 上方向が視線と平行になるとビュー行列が作れないので、直角に起こした向きを使う
-	const CPolor3D polarUp(DISTANCE_FROM_CENTER, elevationRad + RADIANS_PER_DEG * RIGHT_ANGLE_DEG, azimuthRad);
+	const CPolor3D polarUp(distance, elevationRad + RADIANS_PER_DEG * RIGHT_ANGLE_DEG, azimuthRad);
 	m_up = polarUp.ToCartesian();
 
 	// 書かないと原点を見たままになる
@@ -100,4 +114,49 @@ float FollowCamera::ComputeAzimuth() const
 	
 	// 方位角は +X から +Z へ測る（atan2(z, x)）。そこから直角ずらして回り込む
 	return std::atan2(deltaZ, deltaX) + RADIANS_PER_DEG * AZIMUTH_OFFSET_DEG;
+}
+
+float FollowCamera::ComputeEdgeDistance() const
+{
+	// 2体がそろうまでは引きも寄りもしない
+	if (leftPlayer == nullptr || rightPlayer == nullptr)
+	{
+		return ZOOM_IN_EDGE;
+	}
+
+	// 前のフレームに映した範囲（ビュー × プロジェクション）
+	const Matrix4x4 viewProj = m_viewmtx * m_projmtx;
+
+	// 行列から左・右・下・上の面を取り出す（GM31 GetPlanefromProjectionmatrix）。x,y,z,w = 平面の式の a,b,c,d
+	const Vector4 planes[SIDE_PLANE_COUNT] =
+	{
+		Vector4(viewProj._14 + viewProj._11, viewProj._24 + viewProj._21, viewProj._34 + viewProj._31, viewProj._44 + viewProj._41),  // 左
+		Vector4(viewProj._14 - viewProj._11, viewProj._24 - viewProj._21, viewProj._34 - viewProj._31, viewProj._44 - viewProj._41),  // 右
+		Vector4(viewProj._14 + viewProj._12, viewProj._24 + viewProj._22, viewProj._34 + viewProj._32, viewProj._44 + viewProj._42),  // 下
+		Vector4(viewProj._14 - viewProj._12, viewProj._24 - viewProj._22, viewProj._34 - viewProj._32, viewProj._44 - viewProj._42),  // 上
+	};
+
+	const Vector3 positions[] = { leftPlayer->getSRT().pos, rightPlayer->getSRT().pos };
+
+	float nearest = std::numeric_limits<float>::max();
+	for (const Vector4& plane : planes)
+	{
+		// 法線の長さで割ると、平面の式の答えがそのまま距離（m）になる
+		const float normalLength = std::sqrt(plane.x * plane.x + plane.y * plane.y + plane.z * plane.z);
+
+		// まだ一度も描いていないと行列が空で、面が作れない
+		if (normalLength < MIN_NORMAL_LENGTH)
+		{
+			return ZOOM_IN_EDGE;
+		}
+
+		for (const Vector3& pos : positions)
+		{
+			// 内側なら＋、外なら−の距離（GM11 平面と点の距離）。体の半径ぶん内側で測る
+			const float signedDistance = (plane.x * pos.x + plane.y * pos.y + plane.z * pos.z + plane.w) / normalLength - Player::BODY_RADIUS;
+			nearest = std::min(nearest, signedDistance);
+		}
+	}
+
+	return nearest;
 }

@@ -29,6 +29,13 @@ public:
 	static constexpr float BODY_RADIUS = 0.4f;  // 当たりの大きさ
 
 private:
+	// 敵の状態
+	enum class EnemyState
+	{
+		Alive,
+		Dying,
+		NUM_OF_TYPE
+	};
 
 	// 描画に使うモデル。持ち主は MeshManager
 	CStaticMeshRenderer* meshRenderer = nullptr;
@@ -40,6 +47,8 @@ private:
 	bool wasRingHitting = false;  // 1フレーム前の判定。入った瞬間だけダメージにするため
 
 	Hp hp;                        // 1体ずつ自分のHP
+
+	EnemyState state = EnemyState::Alive;  // 今の状態。同時に一つだけ
 
 	// 前にダメージを受けてからの時間（マイクロ秒）。最初の1回は待たずに受けられるようにする
 	uint64_t damageTimer = DAMAGE_INTERVAL_US;

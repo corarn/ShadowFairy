@@ -25,8 +25,17 @@ void Enemy::init()
 
 void Enemy::update(uint64_t deltatime)
 {
-	LookAtTarget();
-	UpdateMove(deltatime);
+	switch (state)
+	{
+	case EnemyState::Alive:
+		LookAtTarget();
+		UpdateMove(deltatime);
+		break;
+
+	case EnemyState::Dying:
+		// ノックバック
+		break;
+	}
 
 	// 前にダメージを受けてからの時間を進める
 	damageTimer += deltatime;
@@ -70,6 +79,7 @@ void Enemy::UpdateRingHit(bool isRingHitting)
 		if (hp.IsEmpty())
 		{
 			std::cout << "敵を倒した" << std::endl;
+			state = EnemyState::Dying;
 		}
 	}
 
