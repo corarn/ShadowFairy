@@ -89,7 +89,9 @@ Vector3 FollowCamera::ComputeCenter() const
 	const Vector3 rightPos = rightPlayer->getSRT().pos;
 
 	// 足して半分 = 真ん中
-	return (leftPos + rightPos) * 0.5f;
+	Vector3 center = (leftPos + rightPos) * 0.5f;  // 2人の真ん中
+	center.y = 0.0f;                               // 高さを見ない（ホバリングでカメラが揺れたから揺れないように
+	return center;
 }
 
 float FollowCamera::ComputeAzimuth() const
