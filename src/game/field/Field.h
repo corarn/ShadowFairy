@@ -21,5 +21,6 @@ private:
 	static constexpr const char* MODEL_PATH  = "assets/model/stage model/stagemodel.fbx";
 	static constexpr const char* TEXTURE_DIR = "assets/model/stage model";
 
-	static constexpr int STAGE_SCALE = 100;
+	static constexpr float STAGE_SCALE        = 65.0f;
+	static constexpr float STAGE_FLOOR_HEIGHT = 0.1f;  // モデルの中での床の高さ。この分だけ下げて床を y=0 に合わせる
 }; 

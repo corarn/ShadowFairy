@@ -10,9 +10,9 @@ Field::Field(SceneBase* scene)
 void Field::init()
 {
 	// 地面は原点から動かない
-	m_srt.pos   = Vector3(0.0f, 0.0f, 0.0f);
+	m_srt.pos   = Vector3(0.0f, -15.0f, 0.0f);  // ここでstageの高さ決める
 	m_srt.rot   = Vector3(0.0f, 0.0f, 0.0f);
-	m_srt.scale = Vector3(1.0f, 1.0f, 1.0f);
+	m_srt.scale = Vector3(STAGE_SCALE, STAGE_SCALE, STAGE_SCALE);
 
 	// モデルを読んで、GPU に描かせる道具を作る（PlayScene::RegisterModel と同じ）
 	stageMesh.Load(MODEL_PATH, TEXTURE_DIR);
