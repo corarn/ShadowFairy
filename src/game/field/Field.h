@@ -1,11 +1,8 @@
 ﻿#pragma once
 #include "gameobject/gameobject.h"
-#include "system/CPlaneMesh.h"
-#include "system/CMeshRenderer.h"
-#include "system/CMaterial.h"
-#include "system/CTexture.h"
- 
-// 遊ぶ場所の地面。原点に置いたまま動かない草の板
+#include "system/CStaticMesh.h"
+#include "system/CStaticMeshRenderer.h"
+
 class Field : public gameobject
 {
 public:
@@ -18,20 +15,11 @@ public:
 
 private:
 	// 地面は Field しか使わないので、MeshManager に預けず自分で持つ
-	CPlaneMesh planeMesh;
-	CMeshRenderer planeRenderer;
+	CStaticMesh stageMesh;
+	CStaticMeshRenderer stageRenderer;
 
-	// CMeshRenderer::Draw() はマテリアルもテクスチャも設定しないので自分で渡す
-	CMaterial material;
-	CTexture texture;
+	static constexpr const char* MODEL_PATH  = "assets/model/stage model/stagemodel.fbx";
+	static constexpr const char* TEXTURE_DIR = "assets/model/stage model";
 
-	// 地面の広さ
-	static constexpr float FIELD_SIZE_X = 100.0f;
-	static constexpr float FIELD_SIZE_Z = 100.0f;
-
-	// 格子の分割数（平らなら見た目は変わらない）
-	static constexpr int DIVIDE_X = 10;
-	static constexpr int DIVIDE_Z = 10;
-
-	static constexpr const char* TEXTURE_PATH = "assets/texture/Grass01.jpg";
-};
+	static constexpr int STAGE_SCALE = 100;
+}; 
