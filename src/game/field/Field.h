@@ -22,5 +22,5 @@ private:
 	static constexpr const char* TEXTURE_DIR = "assets/model/stage model";
 
 	static constexpr float STAGE_SCALE        = 65.0f;
-	static constexpr float STAGE_FLOOR_HEIGHT = 0.1f;  // モデルの中での床の高さ。この分だけ下げて床を y=0 に合わせる
+	static constexpr float STAGE_FLOOR_HEIGHT = 0.23f;  // モデルの中での床の高さ。この分だけ下げて床を y=0 に合わせる
 }; 
