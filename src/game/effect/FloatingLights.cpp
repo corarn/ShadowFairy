@@ -34,32 +34,32 @@ namespace
 
 void FloatingLights::Init(const Settings& lightSettings)
 {
-	settings = lightSettings;
-	lights.resize(settings.count);
-	instances.resize(settings.count);
+	m_settings = lightSettings;
+	m_lights.resize(m_settings.m_count);
+	m_instances.resize(m_settings.m_count);
 
-	const bool loaded = texture.Load(LIGHT_DOT_PATH);
+	const bool loaded = m_texture.Load(LIGHT_DOT_PATH);
 	assert(loaded);
 
 	CreateGpuResources();
 
-	for (Light& light : lights)
+	for (Light& light : m_lights)
 	{
 		Respawn(light);
 
 		// 最初だけ年齢をばらばらにする（そろって現れて消えないように）
-		light.ageSec = RandomRange(0.0f, light.lifeSec);
+		light.m_ageSec = RandomRange(0.0f, light.m_lifeSec);
 	}
 }
 
 void FloatingLights::Update(float deltaSeconds)
 {
-	for (Light& light : lights)
+	for (Light& light : m_lights)
 	{
-		light.ageSec += deltaSeconds;
-		light.y      -= light.riseSpeedPxPerSec * deltaSeconds;
+		light.m_ageSec += deltaSeconds;
+		light.m_y      -= light.m_riseSpeedPxPerSec * deltaSeconds;
 
-		if (light.ageSec >= light.lifeSec)
+		if (light.m_ageSec >= light.m_lifeSec)
 		{
 			Respawn(light);
 		}
@@ -68,56 +68,56 @@ void FloatingLights::Update(float deltaSeconds)
 
 void FloatingLights::Draw(float opacity)
 {
-	if (lights.empty())
+	if (m_lights.empty())
 	{
 		return;
 	}
 
 	// ① 全部の粒の描く情報を並べる
-	for (size_t index = 0; index < lights.size(); ++index)
+	for (size_t index = 0; index < m_lights.size(); ++index)
 	{
-		const Light& light = lights[index];
+		const Light& light = m_lights[index];
 
 		// 一生を 0〜1 にして sin の山1つ（ふわっと現れて、ふわっと消える）
-		const float lifeProgress = light.ageSec / light.lifeSec;
-		const float alpha        = light.peakAlpha * std::sin(PI * lifeProgress) * opacity;
+		const float lifeProgress = light.m_ageSec / light.m_lifeSec;
+		const float alpha        = light.m_peakAlpha * std::sin(PI * lifeProgress) * opacity;
 
 		// 左右の揺れ = 中心 + 振れ幅 × sin
-		const float x = light.centerX + light.swayAmplitudePx * std::sin((2.0f * PI / light.swayCycleSec) * light.ageSec);
+		const float x = light.m_centerX + light.m_swayAmplitudePx * std::sin((2.0f * PI / light.m_swayCycleSec) * light.m_ageSec);
 
-		InstanceData& instance = instances[index];
-		instance.centerX = x;
-		instance.centerY = light.y;
-		instance.sizePx  = light.sizePx;
-		instance.padding = 0.0f;
-		instance.color   = Color(light.color.x, light.color.y, light.color.z, alpha);
+		InstanceData& instance = m_instances[index];
+		instance.m_centerX = x;
+		instance.m_centerY = light.m_y;
+		instance.m_sizePx  = light.m_sizePx;
+		instance.m_padding = 0.0f;
+		instance.m_color   = Color(light.m_color.x, light.m_color.y, light.m_color.z, alpha);
 	}
 
 	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
 
 	// ② GPU へまとめて1回で送る（WRITE_DISCARD = 前の中身を待たずに書ける）
 	D3D11_MAPPED_SUBRESOURCE mapped{};
-	if (FAILED(context->Map(instanceBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped)))
+	if (FAILED(context->Map(m_instanceBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped)))
 	{
 		return;
 	}
-	std::memcpy(mapped.pData, instances.data(), sizeof(InstanceData) * instances.size());
-	context->Unmap(instanceBuffer.Get(), 0);
+	std::memcpy(mapped.pData, m_instances.data(), sizeof(InstanceData) * m_instances.size());
+	context->Unmap(m_instanceBuffer.Get(), 0);
 
 	// ③ 描く準備（頂点バッファを使わないので入力レイアウトも要らない）
 	context->IASetInputLayout(nullptr);
 	context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
-	context->VSSetShader(vertexShader.Get(), nullptr, 0);
+	context->VSSetShader(m_vertexShader.Get(), nullptr, 0);
 	context->GSSetShader(nullptr, nullptr, 0);
-	context->PSSetShader(pixelShader.Get(), nullptr, 0);
-	context->VSSetShaderResources(0, 1, instanceView.GetAddressOf());
-	texture.SetGPU();
+	context->PSSetShader(m_pixelShader.Get(), nullptr, 0);
+	context->VSSetShaderResources(0, 1, m_instanceView.GetAddressOf());
+	m_texture.SetGPU();
 
 	// 加算合成（重なるほど明るく光って見える）
 	Renderer::SetBlendState(BS_ADDITIVE);
 
 	// ④ 四角形を粒の数だけ、1回の命令で描く
-	context->DrawInstanced(QUAD_VERTEX_COUNT, static_cast<UINT>(instances.size()), 0, 0);
+	context->DrawInstanced(QUAD_VERTEX_COUNT, static_cast<UINT>(m_instances.size()), 0, 0);
 
 	// ほかの絵に残らないよう、粒の情報をはずす
 	ID3D11ShaderResourceView* nullView = nullptr;
@@ -130,10 +130,10 @@ void FloatingLights::Draw(float opacity)
 void FloatingLights::Dispose()
 {
 	// ComPtr は消えるときに自動で手放すが、ここで早めに手放す
-	instanceView.Reset();
-	instanceBuffer.Reset();
-	pixelShader.Reset();
-	vertexShader.Reset();
+	m_instanceView.Reset();
+	m_instanceBuffer.Reset();
+	m_pixelShader.Reset();
+	m_vertexShader.Reset();
 }
 
 void FloatingLights::Respawn(Light& light)
@@ -141,17 +141,17 @@ void FloatingLights::Respawn(Light& light)
 	// 楕円の中にむらなく散らす（半径は平方根をとらないと中心に集まる）
 	const float angleRad    = RandomRange(0.0f, 2.0f * PI);
 	const float radiusRatio = std::sqrt(RandomRange(0.0f, 1.0f));
-	light.centerX = settings.spawnCenterX + settings.spawnRadiusX * radiusRatio * std::cos(angleRad);
-	light.y       = settings.spawnCenterY + settings.spawnRadiusY * radiusRatio * std::sin(angleRad);
+	light.m_centerX = m_settings.m_spawnCenterX + m_settings.m_spawnRadiusX * radiusRatio * std::cos(angleRad);
+	light.m_y       = m_settings.m_spawnCenterY + m_settings.m_spawnRadiusY * radiusRatio * std::sin(angleRad);
 
-	light.riseSpeedPxPerSec = RandomRange(settings.minRiseSpeedPxPerSec, settings.maxRiseSpeedPxPerSec);
-	light.swayAmplitudePx   = RandomRange(settings.minSwayAmplitudePx, settings.maxSwayAmplitudePx);
-	light.swayCycleSec      = RandomRange(settings.minSwayCycleSec, settings.maxSwayCycleSec);
-	light.sizePx            = RandomRange(settings.minSizePx, settings.maxSizePx);
-	light.peakAlpha         = RandomRange(settings.minPeakAlpha, settings.maxPeakAlpha);
-	light.lifeSec           = RandomRange(settings.minLifeSec, settings.maxLifeSec);
-	light.ageSec            = 0.0f;
-	light.color             = LIGHT_COLORS[RandomEngine::tls().uniformInt(0, LIGHT_COLOR_COUNT - 1)];
+	light.m_riseSpeedPxPerSec = RandomRange(m_settings.m_minRiseSpeedPxPerSec, m_settings.m_maxRiseSpeedPxPerSec);
+	light.m_swayAmplitudePx   = RandomRange(m_settings.m_minSwayAmplitudePx, m_settings.m_maxSwayAmplitudePx);
+	light.m_swayCycleSec      = RandomRange(m_settings.m_minSwayCycleSec, m_settings.m_maxSwayCycleSec);
+	light.m_sizePx            = RandomRange(m_settings.m_minSizePx, m_settings.m_maxSizePx);
+	light.m_peakAlpha         = RandomRange(m_settings.m_minPeakAlpha, m_settings.m_maxPeakAlpha);
+	light.m_lifeSec           = RandomRange(m_settings.m_minLifeSec, m_settings.m_maxLifeSec);
+	light.m_ageSec            = 0.0f;
+	light.m_color             = LIGHT_COLORS[RandomEngine::tls().uniformInt(0, LIGHT_COLOR_COUNT - 1)];
 }
 
 void FloatingLights::CreateGpuResources()
@@ -164,32 +164,32 @@ void FloatingLights::CreateGpuResources()
 	ID3DBlob* blob             = nullptr;
 	HRESULT hr = CompileShader(VERTEX_SHADER_PATH, "main", "vs_5_0", &shaderObject, shaderObjectSize, &blob);
 	assert(SUCCEEDED(hr));
-	hr = device->CreateVertexShader(shaderObject, shaderObjectSize, nullptr, vertexShader.GetAddressOf());
+	hr = device->CreateVertexShader(shaderObject, shaderObjectSize, nullptr, m_vertexShader.GetAddressOf());
 	assert(SUCCEEDED(hr));
 	if (blob != nullptr)
 	{
 		blob->Release();
 	}
 
-	const bool created = CreatePixelShader(device, PIXEL_SHADER_PATH, "main", "ps_5_0", pixelShader.GetAddressOf());
+	const bool created = CreatePixelShader(device, PIXEL_SHADER_PATH, "main", "ps_5_0", m_pixelShader.GetAddressOf());
 	assert(created);
 
 	// 粒の情報のバッファ（シェーダーは StructuredBuffer で読む。毎フレーム書くので DYNAMIC）
 	D3D11_BUFFER_DESC bufferDesc{};
-	bufferDesc.ByteWidth           = static_cast<UINT>(sizeof(InstanceData) * lights.size());
+	bufferDesc.ByteWidth           = static_cast<UINT>(sizeof(InstanceData) * m_lights.size());
 	bufferDesc.Usage               = D3D11_USAGE_DYNAMIC;
 	bufferDesc.BindFlags           = D3D11_BIND_SHADER_RESOURCE;
 	bufferDesc.CPUAccessFlags      = D3D11_CPU_ACCESS_WRITE;
 	bufferDesc.MiscFlags           = D3D11_RESOURCE_MISC_BUFFER_STRUCTURED;
 	bufferDesc.StructureByteStride = sizeof(InstanceData);
-	hr = device->CreateBuffer(&bufferDesc, nullptr, instanceBuffer.GetAddressOf());
+	hr = device->CreateBuffer(&bufferDesc, nullptr, m_instanceBuffer.GetAddressOf());
 	assert(SUCCEEDED(hr));
 
 	D3D11_SHADER_RESOURCE_VIEW_DESC viewDesc{};
 	viewDesc.Format              = DXGI_FORMAT_UNKNOWN;
 	viewDesc.ViewDimension       = D3D11_SRV_DIMENSION_BUFFER;
 	viewDesc.Buffer.FirstElement = 0;
-	viewDesc.Buffer.NumElements  = static_cast<UINT>(lights.size());
-	hr = device->CreateShaderResourceView(instanceBuffer.Get(), &viewDesc, instanceView.GetAddressOf());
+	viewDesc.Buffer.NumElements  = static_cast<UINT>(m_lights.size());
+	hr = device->CreateShaderResourceView(m_instanceBuffer.Get(), &viewDesc, m_instanceView.GetAddressOf());
 	assert(SUCCEEDED(hr));
 }

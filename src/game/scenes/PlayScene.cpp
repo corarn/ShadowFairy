@@ -62,41 +62,41 @@ void PlayScene::init()
 	addGameObject<Field>(FIELD_LAYER);
 
 	// 左手用のプレイヤー（addGameObject の中で init は済んでいる）
-	leftPlayer = addGameObject<Player>(PLAYER_LAYER);
-	leftPlayer->SetMoveKeys
+	m_leftPlayer = addGameObject<Player>(PLAYER_LAYER);
+	m_leftPlayer->SetMoveKeys
 	(
 		DIK_W,
 		DIK_S,
 		DIK_A,
 		DIK_D
 	);
-	leftPlayer->setPosition(Vector3(-PLAYER_START_OFFSET_X, 0.0f, 0.0f));
+	m_leftPlayer->setPosition(Vector3(-PLAYER_START_OFFSET_X, 0.0f, 0.0f));
 
 	// 右手用のプレイヤー（違うキーを渡すだけで別々に動く）
-	rightPlayer = addGameObject<Player>(PLAYER_LAYER);
-	rightPlayer->SetMoveKeys
+	m_rightPlayer = addGameObject<Player>(PLAYER_LAYER);
+	m_rightPlayer->SetMoveKeys
 	(
 		DIK_UP,
 		DIK_DOWN,
 		DIK_LEFT,
 		DIK_RIGHT
 	);
-	rightPlayer->setPosition(Vector3(PLAYER_START_OFFSET_X, 0.0f, 0.0f));
+	m_rightPlayer->setPosition(Vector3(PLAYER_START_OFFSET_X, 0.0f, 0.0f));
 
 	// 2体がそろってからカメラを作る（コンストラクタで両方渡すため）
-	camera = std::make_unique<FollowCamera>(leftPlayer, rightPlayer);
+	m_camera = std::make_unique<FollowCamera>(m_leftPlayer, m_rightPlayer);
 
 	// update より先に draw が呼ばれると、位置と注視点が (0,0,0) で落ちるので先に1回決める
-	camera->Update(0);
+	m_camera->Update(0);
 
 	// リングはプレイヤーの後に作る（SetPlayers に渡す2体が要る・更新順が後になり同じフレームの位置を読める）
-	ring = addGameObject<RingWeapon>(RING_LAYER);
-	ring->SetPlayers(leftPlayer, rightPlayer);
+	m_ring = addGameObject<RingWeapon>(RING_LAYER);
+	m_ring->SetPlayers(m_leftPlayer, m_rightPlayer);
 
 	// 敵を作って、プレイヤーの奥に置く
-	enemy = addGameObject<Enemy>(ENEMY_LAYER);
-	enemy->setPosition(Vector3(0.0f, 0.0f, ENEMY_START_Z));
-	enemy->SetPlayers(leftPlayer, rightPlayer);
+	m_enemy = addGameObject<Enemy>(ENEMY_LAYER);
+	m_enemy->setPosition(Vector3(0.0f, 0.0f, ENEMY_START_Z));
+	m_enemy->SetPlayers(m_leftPlayer, m_rightPlayer);
 }
 
 void PlayScene::update(uint64_t deltatime)
@@ -104,35 +104,35 @@ void PlayScene::update(uint64_t deltatime)
 	UpdateGameObjects(deltatime);
 
 	// めり込みを離してからカメラに追わせる
-	SeparatePlayers(leftPlayer, rightPlayer);
+	SeparatePlayers(m_leftPlayer, m_rightPlayer);
 
 	// 審判に聞いて、答えを敵に渡す
-	if (enemy != nullptr)
+	if (m_enemy != nullptr)
 	{
-		const bool isRingHitting = IsRingHittingEnemy(ring, enemy);
-		enemy->UpdateRingHit(isRingHitting);
+		const bool isRingHitting = IsRingHittingEnemy(m_ring, m_enemy);
+		m_enemy->UpdateRingHit(isRingHitting);
 
 		// 倒されたら住所を忘れる。次のフレームで本棚から消えるので、持ったままだと落ちる
-		if (enemy->isDestroyed())
+		if (m_enemy->isDestroyed())
 		{
-			enemy = nullptr;
+			m_enemy = nullptr;
 		}
 	}
 
 	// プレイヤーの後にカメラ（逆だと1フレーム前の位置を追う）
-	camera->Update(deltatime);
+	m_camera->Update(deltatime);
 
 	// カメラが決まってから配る（プレイヤーは次のフレームで使う＝今見ている画面の向き）
-	const Vector3 screenForward = camera->ComputeScreenForward();
-	const Vector3 screenRight   = camera->ComputeScreenRight();
-	leftPlayer ->SetCameraDirections(screenForward, screenRight);
-	rightPlayer->SetCameraDirections(screenForward, screenRight);
+	const Vector3 screenForward = m_camera->ComputeScreenForward();
+	const Vector3 screenRight   = m_camera->ComputeScreenRight();
+	m_leftPlayer ->SetCameraDirections(screenForward, screenRight);
+	m_rightPlayer->SetCameraDirections(screenForward, screenRight);
 }
 
 void PlayScene::draw(uint64_t deltatime)
 {
 	// ビュー行列と射影行列を GPU へ（これより前に描かない）
-	camera->Draw();
+	m_camera->Draw();
 
 	// 全部このシェーダーで描く（オブジェクトごとに言い直さない）
 	ShaderManager::getShader<CShader>(SHADER_3D_KEY)->SetGPU();

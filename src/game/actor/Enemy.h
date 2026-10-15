@@ -38,20 +38,20 @@ private:
 	};
 
 	// 描画に使うモデル。持ち主は MeshManager
-	CStaticMeshRenderer* meshRenderer = nullptr;
+	CStaticMeshRenderer* m_meshRenderer = nullptr;
 
 	// 追いかける候補の2体（持ち主はシーン）
-	Player* leftPlayer  = nullptr;
-	Player* rightPlayer = nullptr;
+	Player* m_leftPlayer  = nullptr;
+	Player* m_rightPlayer = nullptr;
 
-	bool wasRingHitting = false;  // 1フレーム前の判定。入った瞬間だけダメージにするため
+	bool m_wasRingHitting = false;  // 1フレーム前の判定。入った瞬間だけダメージにするため
 
-	Hp hp;                        // 1体ずつ自分のHP
+	Hp m_hp; // 1体ずつ自分のHP
 
-	EnemyState state = EnemyState::Alive;  // 今の状態。同時に一つだけ
+	EnemyState m_state = EnemyState::Alive;  // 今の状態。同時に一つだけ
 
 	// 前にダメージを受けてからの時間（マイクロ秒）。最初の1回は待たずに受けられるようにする
-	uint64_t damageTimer = DAMAGE_INTERVAL_US;
+	uint64_t m_damageTimer = DAMAGE_INTERVAL_US;
 
 	Player* FindNearestPlayer() const;  // 近いほうを選ぶ
 

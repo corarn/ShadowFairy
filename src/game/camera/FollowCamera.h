@@ -18,13 +18,13 @@ public:
 
 private:
 	// 追いかける2体（持ち主はシーン）
-	Player* leftPlayer  = nullptr;
-	Player* rightPlayer = nullptr;
+	Player* m_leftPlayer  = nullptr;
+	Player* m_rightPlayer = nullptr;
 
-	float azimuthRad      = RADIANS_PER_DEG * AZIMUTH_OFFSET_DEG;  // 今の方位角。2体が重なったらこのまま
-	float azimuthVelocity = 0.0f;                                  // ばねなので速度を持ち越す
+	float m_azimuthRad      = RADIANS_PER_DEG * AZIMUTH_OFFSET_DEG;  // 今の方位角。2体が重なったらこのまま
+	float m_azimuthVelocity = 0.0f;                                  // ばねなので速度を持ち越す
 	
-	float distance = MIN_DISTANCE;  // 今の距離。画面の端に近づいたら伸ばす
+	float m_distance = MIN_DISTANCE;  // 今の距離。画面の端に近づいたら伸ばす
 
 	Vector3 ComputeCenter() const;
 	float ComputeAzimuth() const;       // 2体を結ぶ線から出す

@@ -26,13 +26,13 @@ public:
 
 private:
 	// 往復の両端（持ち主はシーン）
-	Player* leftPlayer  = nullptr;
-	Player* rightPlayer = nullptr;
+	Player* m_leftPlayer  = nullptr;
+	Player* m_rightPlayer = nullptr;
 
-	float distanceFromLeft = 0.0f;  // 左のプレイヤーからの距離
-	float direction = 1.0f;         // +1 = 右へ、-1 = 左へ
+	float m_distanceFromLeft = 0.0f;  // 左のプレイヤーからの距離
+	float m_direction = 1.0f;         // +1 = 右へ、-1 = 左へ
 
-	CStaticMeshRenderer* meshRenderer = nullptr;  // 持ち主は MeshManager
+	CStaticMeshRenderer* m_meshRenderer = nullptr;  // 持ち主は MeshManager
 
 	void UpdateMovement(uint64_t deltatime);      // 端に着いたら折り返す
 	Vector3 ComputePosition() const;              // 距離から線の上の座標を出す

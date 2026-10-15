@@ -14,8 +14,8 @@ void Field::init()
 	m_srt.scale = Vector3(STAGE_SCALE, STAGE_SCALE, STAGE_SCALE);
 
 	// モデルを読んで、GPU に描かせる道具を作る（PlayScene::RegisterModel と同じ）
-	stageMesh.Load(MODEL_PATH, TEXTURE_DIR);
-	stageRenderer.Init(stageMesh);
+	m_stageMesh.Load(MODEL_PATH, TEXTURE_DIR);
+	m_stageRenderer.Init(m_stageMesh);
 }
 
 void Field::update(uint64_t deltatime)
@@ -29,7 +29,7 @@ void Field::draw(uint64_t deltatime)
 	Renderer::SetWorldMatrix(&worldMatrix);
 
 	// マテリアルとテクスチャは CStaticMeshRenderer が自分で設定（敵と同じ）
-	stageRenderer.Draw();
+	m_stageRenderer.Draw();
 }
 
 void Field::dispose()

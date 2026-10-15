@@ -15,8 +15,8 @@ public:
 
 private:
 	// 地面は Field しか使わないので、MeshManager に預けず自分で持つ
-	CStaticMesh stageMesh;
-	CStaticMeshRenderer stageRenderer;
+	CStaticMesh m_stageMesh;
+	CStaticMeshRenderer m_stageRenderer;
 
 	static constexpr const char* MODEL_PATH  = "assets/model/stage model/stagemodel.fbx";
 	static constexpr const char* TEXTURE_DIR = "assets/model/stage model";

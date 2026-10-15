@@ -24,15 +24,15 @@ public:
 	void dispose() override;
 
 private:
-	std::unique_ptr<FollowCamera> camera;  // 描画の前提を決める側なので、gameobject にせずシーンが持つ
+	std::unique_ptr<FollowCamera> m_camera;  // 描画の前提を決める側なので、gameobject にせずシーンが持つ
 
 	// 操作する2体（持ち主は m_gameobjects）。update でカメラの向きを配るために覚えておく
-	Player* leftPlayer  = nullptr;
-	Player* rightPlayer = nullptr;
+	Player* m_leftPlayer  = nullptr;
+	Player* m_rightPlayer = nullptr;
 
 	// 当たり判定で使う（持ち主は m_gameobjects）
-	RingWeapon* ring = nullptr;
-	Enemy* enemy     = nullptr;
+	RingWeapon* m_ring = nullptr;
+	Enemy* m_enemy     = nullptr;
 
 	void LoadResources();  // init から1回だけ呼ぶ
 

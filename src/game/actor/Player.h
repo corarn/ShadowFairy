@@ -28,27 +28,27 @@ public:
 	static constexpr float BODY_RADIUS = 0.33f;  // 当たりの大きさ。キャラの大きさが変わったら見直す
 
 private:
-	static Hp sharedHp;                       // 2体で1つ（普通のメンバーだと2個できる）
+	static Hp m_sharedHp;                       // 2体で1つ（普通のメンバーだと2個できる）
 
 	// 操作に使うキー
-	int upKey    = 0;
-	int downKey  = 0;
-	int leftKey  = 0;
-	int rightKey = 0;
+	int m_upKey    = 0;
+	int m_downKey  = 0;
+	int m_leftKey  = 0;
+	int m_rightKey = 0;
 
 	// 描画に使うモデル（持ち主は MeshManager）
-	CStaticMeshRenderer* meshRenderer      = nullptr;
-	CStaticMeshRenderer* wingLeftRenderer  = nullptr;
-	CStaticMeshRenderer* wingRightRenderer = nullptr;
+	CStaticMeshRenderer* m_meshRenderer      = nullptr;
+	CStaticMeshRenderer* m_wingLeftRenderer  = nullptr;
+	CStaticMeshRenderer* m_wingRightRenderer = nullptr;
 
-	float elapsedSeconds = 0.0f;  // 浮遊と羽ばたきの sin のもと
+	float m_elapsedSeconds = 0.0f;  // 浮遊と羽ばたきの sin のもと
 
 	// 画面の奥と右のワールドでの向き。初期値は開始時のカメラ（-Z から +Z を見る）
-	Vector3 screenForward = Vector3(0.0f, 0.0f, 1.0f);
-	Vector3 screenRight   = Vector3(1.0f, 0.0f, 0.0f);
+	Vector3 m_screenForward = Vector3(0.0f, 0.0f, 1.0f);
+	Vector3 m_screenRight   = Vector3(1.0f, 0.0f, 0.0f);
 
 	void Move(uint64_t deltatime);
-	void Hover(uint64_t deltatime);                // 上下に揺らして浮いて見せる
+	void Hover(uint64_t deltatime);               // 上下に揺らして浮いて見せる
 	void DrawWings(const Matrix4x4& bodyMatrix);  // 羽を付け根で回して体にくっつける
 
 	static constexpr int SHARED_MAX_HP = 10;  // 2D版と同じ。遊んでから調整

@@ -10,7 +10,7 @@
 
 Enemy::Enemy(SceneBase* scene)
 	: gameobject(scene)
-	, hp(MAX_HP)
+	, m_hp(MAX_HP)
 {
 
 }
@@ -18,14 +18,14 @@ Enemy::Enemy(SceneBase* scene)
 void Enemy::init()
 {
 	// PlayScene が MeshManager に預けたモデルを借りる
-	meshRenderer = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
+	m_meshRenderer = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
 
 	m_srt.scale = Vector3(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
 }
 
 void Enemy::update(uint64_t deltatime)
 {
-	switch (state)
+	switch (m_state)
 	{
 	case EnemyState::Alive:
 		LookAtTarget();
@@ -38,13 +38,13 @@ void Enemy::update(uint64_t deltatime)
 	}
 
 	// 前にダメージを受けてからの時間を進める
-	damageTimer += deltatime;
+	m_damageTimer += deltatime;
 }
 
 void Enemy::draw(uint64_t deltatime)
 {
 	// 借りそこねたら描かない（落ちるより原因を追いやすい）
-	if (meshRenderer == nullptr)
+	if (m_meshRenderer == nullptr)
 	{
 		return;
 	}
@@ -52,7 +52,7 @@ void Enemy::draw(uint64_t deltatime)
 	Matrix4x4 worldMatrix = m_srt.GetMatrix();
 
 	Renderer::SetWorldMatrix(&worldMatrix);  // 自分がどこにいるかをGPUへ
-	meshRenderer->Draw();
+	m_meshRenderer->Draw();
 }
 
 void Enemy::dispose()
@@ -63,34 +63,34 @@ void Enemy::dispose()
 void Enemy::SetPlayers(Player* left, Player* right)
 {
 	// 2体を覚えておく
-	leftPlayer  = left;
-	rightPlayer = right;
+	m_leftPlayer  = left;
+	m_rightPlayer = right;
 }
 
 void Enemy::UpdateRingHit(bool isRingHitting)
 {
 	// 入った瞬間だけ（今は当たっている・1フレーム前は当たっていない）。折り返しで入り直したぶんは無敵時間ではじく
-	if (isRingHitting && !wasRingHitting && damageTimer >= DAMAGE_INTERVAL_US)
+	if (isRingHitting && !m_wasRingHitting && m_damageTimer >= DAMAGE_INTERVAL_US)
 	{
-		hp.Damage(RingWeapon::DAMAGE);
-		damageTimer = 0;
+		m_hp.Damage(RingWeapon::DAMAGE);
+		m_damageTimer = 0;
 		std::cout << "敵にダメージ" << std::endl;
 
-		if (hp.IsEmpty())
+		if (m_hp.IsEmpty())
 		{
 			std::cout << "敵を倒した" << std::endl;
-			state = EnemyState::Dying;
+			m_state = EnemyState::Dying;
 			Destroy();  // 消す印。実際は次のフレームで消える
 		}
 	}
 
-	wasRingHitting = isRingHitting;  // 次のフレームの「1フレーム前」になる
+	m_wasRingHitting = isRingHitting;  // 次のフレームの「1フレーム前」になる
 }
 
 Player* Enemy::FindNearestPlayer() const
 {
 	// 2体がそろうまでは選べない
-	if (leftPlayer == nullptr || rightPlayer == nullptr)
+	if (m_leftPlayer == nullptr || m_rightPlayer == nullptr)
 	{
 		return nullptr;
 	}
@@ -98,16 +98,16 @@ Player* Enemy::FindNearestPlayer() const
 	const Vector3 enemyPos = getSRT().pos;
 
 	// 敵から左右のプレイヤーへの矢印。プレイヤーは浮いて上下しているだけなので、高さは見ない
-	Vector3 toLeft  = leftPlayer ->getSRT().pos - enemyPos;
-	Vector3 toRight = rightPlayer->getSRT().pos - enemyPos;
+	Vector3 toLeft  = m_leftPlayer ->getSRT().pos - enemyPos;
+	Vector3 toRight = m_rightPlayer->getSRT().pos - enemyPos;
 	toLeft.y  = 0.0f;
 	toRight.y = 0.0f;
 
 	if (toLeft.Length() <= toRight.Length())
 	{
-		return leftPlayer;
+		return m_leftPlayer;
 	}
-	return rightPlayer;
+	return m_rightPlayer;
 }
 
 void Enemy::LookAtTarget()

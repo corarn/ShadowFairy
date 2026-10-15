@@ -7,7 +7,7 @@
 #include "game/common/Units.h"
 
 // static メンバーの実体（クラスの中は宣言だけ）
-Hp Player::sharedHp(SHARED_MAX_HP);
+Hp Player::m_sharedHp(SHARED_MAX_HP);
 
 Player::Player(SceneBase* scene)
 	: gameobject(scene)
@@ -17,9 +17,9 @@ Player::Player(SceneBase* scene)
 void Player::init()
 {
 	// PlayScene が MeshManager に預けたモデルを借りる
-	meshRenderer      = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
-	wingLeftRenderer  = MeshManager::getRenderer<CStaticMeshRenderer>(WING_LEFT_MESH_KEY);
-	wingRightRenderer = MeshManager::getRenderer<CStaticMeshRenderer>(WING_RIGHT_MESH_KEY);
+	m_meshRenderer      = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
+	m_wingLeftRenderer  = MeshManager::getRenderer<CStaticMeshRenderer>(WING_LEFT_MESH_KEY);
+	m_wingRightRenderer = MeshManager::getRenderer<CStaticMeshRenderer>(WING_RIGHT_MESH_KEY);
 
 	m_srt.scale = Vector3(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
 	m_srt.rot.x = RADIANS_PER_DEG * MODEL_PITCH_DEG;
@@ -34,7 +34,7 @@ void Player::update(uint64_t deltatime)
 void Player::draw(uint64_t deltatime)
 {
 	// 借りそこねたら描かない（落ちるより原因を追いやすい）
-	if (meshRenderer == nullptr)
+	if (m_meshRenderer == nullptr)
 	{
 		return;
 	}
@@ -42,7 +42,7 @@ void Player::draw(uint64_t deltatime)
 	Matrix4x4 worldMatrix = m_srt.GetMatrix();
 
 	Renderer::SetWorldMatrix(&worldMatrix);   // 自分がどこにいるかをGPUへ
-	meshRenderer->Draw();
+	m_meshRenderer->Draw();
 
 	DrawWings(worldMatrix);
 }
@@ -53,21 +53,21 @@ void Player::dispose()
 
 void Player::SetMoveKeys(int up, int down, int left, int right)
 {
-	upKey    = up;
-	downKey  = down;
-	leftKey  = left;
-	rightKey = right;
+	m_upKey    = up;
+	m_downKey  = down;
+	m_leftKey  = left;
+	m_rightKey = right;
 }
 
 void Player::SetCameraDirections(const Vector3& forward, const Vector3& right)
 {
-	screenForward = forward;
-	screenRight   = right;
+	m_screenForward = forward;
+	m_screenRight   = right;
 }
 
 void Player::RefillSharedHp()
 {
-	sharedHp.Refill();
+	m_sharedHp.Refill();
 }
 
 void Player::Move(uint64_t deltatime)
@@ -78,19 +78,19 @@ void Player::Move(uint64_t deltatime)
 	float stepsForward = 0.0f;
 	float stepsRight   = 0.0f;
 
-	if (input.IsKeyPressed(upKey))
+	if (input.IsKeyPressed(m_upKey))
 	{
 		stepsForward += 1.0f;
 	}
-	if (input.IsKeyPressed(downKey))
+	if (input.IsKeyPressed(m_downKey))
 	{
 		stepsForward -= 1.0f;
 	}
-	if (input.IsKeyPressed(leftKey))
+	if (input.IsKeyPressed(m_leftKey))
 	{
 		stepsRight -= 1.0f;
 	}
-	if (input.IsKeyPressed(rightKey))
+	if (input.IsKeyPressed(m_rightKey))
 	{
 		stepsRight += 1.0f;
 	}
@@ -107,8 +107,8 @@ void Player::Move(uint64_t deltatime)
 	stepsRight   /= length;
 
 	// 画面の向きをワールドの向きに直す
-	const float worldX = stepsForward * screenForward.x + stepsRight * screenRight.x;
-	const float worldZ = stepsForward * screenForward.z + stepsRight * screenRight.z;
+	const float worldX = stepsForward * m_screenForward.x + stepsRight * m_screenRight.x;
+	const float worldZ = stepsForward * m_screenForward.z + stepsRight * m_screenRight.z;
 
 	// 進む方向へ体を向ける
 	m_srt.rot.y = std::atan2(worldX, worldZ) + RADIANS_PER_DEG * MODEL_FACING_OFFSET_DEG;
@@ -123,23 +123,23 @@ void Player::Move(uint64_t deltatime)
 
 void Player::Hover(uint64_t deltatime)
 {
-	elapsedSeconds += deltatime / MICROSECONDS_PER_SEC;
+	m_elapsedSeconds += deltatime / MICROSECONDS_PER_SEC;
 
 	// HOVER_CYCLE_SEC で sin が1周する
-	const float angleRad = (2.0f * PI / HOVER_CYCLE_SEC) * elapsedSeconds;
+	const float angleRad = (2.0f * PI / HOVER_CYCLE_SEC) * m_elapsedSeconds;
 
 	m_srt.pos.y = HOVER_CENTER + HOVER_AMPLITUDE * std::sin(angleRad);
 }
 
 void Player::DrawWings(const Matrix4x4& bodyMatrix)
 {
-	if (wingLeftRenderer == nullptr || wingRightRenderer == nullptr)
+	if (m_wingLeftRenderer == nullptr || m_wingRightRenderer == nullptr)
 	{
 		return;
 	}
 
 	// FLAP_CYCLE_SEC で sin が1周する
-	const float flapPhaseRad = (2.0f * PI / FLAP_CYCLE_SEC) * elapsedSeconds;
+	const float flapPhaseRad = (2.0f * PI / FLAP_CYCLE_SEC) * m_elapsedSeconds;
 	const float flapRad      = RADIANS_PER_DEG * (FLAP_CENTER_DEG + FLAP_AMPLITUDE_DEG * std::sin(flapPhaseRad));
 
 	// 付け根で回す → 付け根の位置へ運ぶ → 体と一緒に動かす（右は X と回す向きが逆）
@@ -154,8 +154,8 @@ void Player::DrawWings(const Matrix4x4& bodyMatrix)
 		bodyMatrix;
 
 	Renderer::SetWorldMatrix(&leftMatrix);
-	wingLeftRenderer->Draw();
+	m_wingLeftRenderer->Draw();
 
 	Renderer::SetWorldMatrix(&rightMatrix);
-	wingRightRenderer->Draw();
+	m_wingRightRenderer->Draw();
 }

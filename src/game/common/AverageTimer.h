@@ -15,11 +15,11 @@ public:
 	void EndFrame();  // フレームの終わりに1回呼ぶ
 
 private:
-	const char* label;
-	int sampleFrames;
+	const char* m_label;
+	int m_sampleFrames;
 
-	std::chrono::steady_clock::time_point startTime;
+	std::chrono::steady_clock::time_point m_startTime;
 
-	uint64_t totalMicroseconds = 0;  // deltatime と同じくマイクロ秒の整数
-	int frameCount = 0;
+	uint64_t m_totalMicroseconds = 0;  // deltatime と同じくマイクロ秒の整数
+	int m_frameCount = 0;
 };
