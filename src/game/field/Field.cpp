@@ -1,5 +1,4 @@
 ﻿#include "Field.h"
-#include <iostream>   // std::cout
 #include "system/renderer.h"
 
 Field::Field(SceneBase* scene)
