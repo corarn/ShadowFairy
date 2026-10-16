@@ -34,9 +34,9 @@ namespace
 	constexpr const char* RING_TEXTURE_DIR = "assets/model/obj";
 	constexpr int         RING_LAYER       = 2;
 
-	// 仮の敵。後で差し替える
-	constexpr const char* ENEMY_MODEL_PATH  = "assets/model/obj/enemy.obj";
-	constexpr const char* ENEMY_TEXTURE_DIR = "assets/model/obj";
+	// 敵モデル
+	constexpr const char* ENEMY_MODEL_PATH  = "assets/model/enemy01_model/enemy01.fbx";
+	constexpr const char* ENEMY_TEXTURE_DIR = "assets/model/enemy01_model";
 	constexpr int         ENEMY_LAYER       = 1;
 	constexpr float       ENEMY_START_Z     = 5.0f;  // プレイヤー（z=0）より奥に置く
 
@@ -219,7 +219,7 @@ void PlayScene::RegisterModel(const char* meshKey, const char* modelPath, const 
 	// モデルのデータ本体
 	auto mesh = std::make_unique<CStaticMesh>();
 	mesh->Load(modelPath, textureDir);
-
+	
 	// GPU に描かせる道具
 	auto meshRenderer = std::make_unique<CStaticMeshRenderer>();
 	meshRenderer->Init(*mesh);

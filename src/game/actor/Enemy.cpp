@@ -18,9 +18,10 @@ Enemy::Enemy(SceneBase* scene)
 void Enemy::init()
 {
 	// PlayScene が MeshManager に預けたモデルを借りる
-	m_meshRenderer = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
+	m_meshRenderer  = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
 
 	m_srt.scale = Vector3(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
+	m_srt.rot.x = RADIANS_PER_DEG * MODEL_PITCH_DEG;
 }
 
 void Enemy::update(uint64_t deltatime)
@@ -48,11 +49,13 @@ void Enemy::draw(uint64_t deltatime)
 	{
 		return;
 	}
+	// 見た目だけ回す。m_srt は進む向きにも使うので、コピーを回す
+	SRT drawSrt = m_srt;                                         // コピーを作る
+	drawSrt.rot.y += RADIANS_PER_DEG * MODEL_FACING_OFFSET_DEG;  // コピーだけ 180° 回す
 
-	Matrix4x4 worldMatrix = m_srt.GetMatrix();
-
-	Renderer::SetWorldMatrix(&worldMatrix);  // 自分がどこにいるかをGPUへ
-	m_meshRenderer->Draw();
+	Matrix4x4 worldMatrix = drawSrt.GetMatrix();                 // コピーから行列を作る
+	Renderer::SetWorldMatrix(&worldMatrix);                      // それをGPUへ
+	m_meshRenderer->Draw();                                      // 描く
 }
 
 void Enemy::dispose()
@@ -119,7 +122,7 @@ void Enemy::LookAtTarget()
 		return;
 	}
 
-	// 敵からプレイヤーへの矢印（読み込むと Z が裏返り、enemy.obj は +Z が正面になるので、この向きで角度を出す）
+	// 敵からプレイヤーへの矢印
 	Vector3 toTarget = target->getSRT().pos - getSRT().pos;
 	toTarget.y = 0.0f;
 
