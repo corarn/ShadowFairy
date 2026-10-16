@@ -51,7 +51,7 @@ private:
 	void Hover(uint64_t deltatime);               // 上下に揺らして浮いて見せる
 	void DrawWings(const Matrix4x4& bodyMatrix);  // 羽を付け根で回して体にくっつける
 
-	static constexpr int SHARED_MAX_HP = 10;  // 2D版と同じ。遊んでから調整
+	static constexpr int SHARED_MAX_HP = 10;
 
 	static constexpr float MOVE_SPEED_PER_SEC = 6.0f;
 
