@@ -3,6 +3,7 @@
 #include "system/SceneClassFactory.h"
 #include "gameobject/gameobject.h"
 #include "game/camera/FollowCamera.h"
+#include "game/actor/EnemySpawner.h"
 
 class Player;
 class RingWeapon;
@@ -32,8 +33,9 @@ private:
 
 	// 当たり判定で使う（持ち主は m_gameobjects）
 	RingWeapon* m_ring = nullptr;
-	Enemy* m_enemy     = nullptr;
 
+	std::unique_ptr<EnemySpawner> m_enemySpawner;  // 敵を出す係
+	
 	void LoadResources();  // init から1回だけ呼ぶ
 
 	void UpdateGameObjects(uint64_t deltatime);

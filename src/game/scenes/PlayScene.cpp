@@ -7,6 +7,7 @@
 #include "game/actor/Player.h"
 #include "game/actor/RingWeapon.h"
 #include "game/actor/Enemy.h"
+#include "game/actor/EnemySpawner.h"
 #include "game/field/Field.h"
 #include "game/collision/Collision.h"
 #include "system/AudioEngine.h"
@@ -37,8 +38,6 @@ namespace
 	// 敵モデル
 	constexpr const char* ENEMY_MODEL_PATH  = "assets/model/enemy01_model/enemy01.fbx";
 	constexpr const char* ENEMY_TEXTURE_DIR = "assets/model/enemy01_model";
-	constexpr int         ENEMY_LAYER       = 1;
-	constexpr float       ENEMY_START_Z     = 5.0f;  // プレイヤー（z=0）より奥に置く
 
 	// 地面は一番奥（先に描いて上から塗り重ねる）
 	constexpr int FIELD_LAYER = 0;
@@ -93,10 +92,8 @@ void PlayScene::init()
 	m_ring = addGameObject<RingWeapon>(RING_LAYER);
 	m_ring->SetPlayers(m_leftPlayer, m_rightPlayer);
 
-	// 敵を作って、プレイヤーの奥に置く
-	m_enemy = addGameObject<Enemy>(ENEMY_LAYER);
-	m_enemy->setPosition(Vector3(0.0f, 0.0f, ENEMY_START_Z));
-	m_enemy->SetPlayers(m_leftPlayer, m_rightPlayer);
+	// 敵を出す係（敵そのものは update で出す）
+	m_enemySpawner = std::make_unique<EnemySpawner>(this, m_leftPlayer, m_rightPlayer);
 }
 
 void PlayScene::update(uint64_t deltatime)
@@ -106,18 +103,15 @@ void PlayScene::update(uint64_t deltatime)
 	// めり込みを離してからカメラに追わせる
 	SeparatePlayers(m_leftPlayer, m_rightPlayer);
 
-	// 審判に聞いて、答えを敵に渡す
-	if (m_enemy != nullptr)
+	// 審判に聞いて、答えを敵に渡す（倒れた敵には Destroy の印が付く）
+	for (Enemy* enemy : m_enemySpawner->GetEnemies())
 	{
-		const bool isRingHitting = IsRingHittingEnemy(m_ring, m_enemy);
-		m_enemy->UpdateRingHit(isRingHitting);
-
-		// 倒されたら住所を忘れる。次のフレームで本棚から消えるので、持ったままだと落ちる
-		if (m_enemy->isDestroyed())
-		{
-			m_enemy = nullptr;
-		}
+		const bool isRingHitting = IsRingHittingEnemy(m_ring, enemy);
+		enemy->UpdateRingHit(isRingHitting);
 	}
+
+	// 倒れた敵を忘れて、足りないぶんを出す
+	m_enemySpawner->Update();
 
 	// プレイヤーの後にカメラ（逆だと1フレーム前の位置を追う）
 	m_camera->Update(deltatime);

@@ -148,6 +148,7 @@
     <ClInclude Include="src\game.h" />
     <ClInclude Include="src\gameobject\gameobject.h" />
     <ClInclude Include="src\game\actor\Enemy.h" />
+    <ClInclude Include="src\game\actor\EnemySpawner.h" />
     <ClInclude Include="src\game\actor\Player.h" />
     <ClInclude Include="src\game\actor\RingWeapon.h" />
     <ClInclude Include="src\game\camera\FollowCamera.h" />
@@ -230,6 +231,7 @@
     <ClCompile Include="src\Application.cpp" />
     <ClCompile Include="src\game.cpp" />
     <ClCompile Include="src\game\actor\Enemy.cpp" />
+    <ClCompile Include="src\game\actor\EnemySpawner.cpp" />
     <ClCompile Include="src\game\actor\Player.cpp" />
     <ClCompile Include="src\game\actor\RingWeapon.cpp" />
     <ClCompile Include="src\game\camera\FollowCamera.cpp" />
