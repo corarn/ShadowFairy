@@ -70,6 +70,11 @@ void Player::RefillSharedHp()
 	m_sharedHp.Refill();
 }
 
+bool Player::IsSharedHpEmpty()
+{
+	return m_sharedHp.IsEmpty();  // 空かどうかはHPが知ってる
+}
+
 void Player::Move(uint64_t deltatime)
 {
 	CInputManager& input = CInputManager::GetInstance();
