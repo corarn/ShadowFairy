@@ -37,6 +37,12 @@ const std::vector<Enemy*>& EnemySpawner::GetEnemies() const
 	return m_enemies;
 }
 
+bool EnemySpawner::IsAllDefeated() const
+{
+	// 出す残りがあるうち・広場に敵がいるうちはクリアではない
+	return m_remainingSpawnCount == 0 && m_enemies.empty();
+}
+
 void EnemySpawner::ForgetDefeatedEnemies()
 {
 	// 次のフレームで本棚から消えるので、住所を持ったままだと落ちる

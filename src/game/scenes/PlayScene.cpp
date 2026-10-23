@@ -11,6 +11,8 @@
 #include "game/field/Field.h"
 #include "game/collision/Collision.h"
 #include "system/AudioEngine.h"
+#include "system/scenemanager.h"   // SceneManager::SetCurrentScene
+#include <iostream>                // std::cout
 
 namespace
 {
@@ -112,6 +114,14 @@ void PlayScene::update(uint64_t deltatime)
 
 	// 倒れた敵を忘れて、足りないぶんを出す
 	m_enemySpawner->Update();
+
+	// 全部倒したらクリア（リザルト画面ができるまでは、仮でタイトルに戻す）
+	if (m_enemySpawner->IsAllDefeated())
+	{
+		std::cout << "クリア" << std::endl;
+		SceneManager::SetCurrentScene("TitleScene");
+		return;  // このシーンはもう画面に出ないので、この先（カメラ）は回さない
+	}
 
 	// プレイヤーの後にカメラ（逆だと1フレーム前の位置を追う）
 	m_camera->Update(deltatime);

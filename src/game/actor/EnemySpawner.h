@@ -15,12 +15,13 @@ public:
 	void Update();  // 倒れた敵を忘れて、足りないぶんを出す
 
 	const std::vector<Enemy*>& GetEnemies() const;  // 今いる敵（当たり判定で使う）
+	bool IsAllDefeated() const;  // 全部出しきって、全部倒したか（クリアの条件）
 
 private:
 	SceneBase* m_scene = nullptr;  // 敵を作るのはシーン（addGameObject）
 
 	// 敵に渡す、追いかける候補の2体（持ち主はシーン）
-	Player* m_leftPlayer = nullptr;
+	Player* m_leftPlayer  = nullptr;
 	Player* m_rightPlayer = nullptr;
 
 	std::vector<Enemy*> m_enemies;  // 今いる敵（持ち主はシーン）
