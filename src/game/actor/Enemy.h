@@ -37,6 +37,15 @@ private:
 		NUM_OF_TYPE
 	};
 
+	// 生きているあいだに何をしているか。倒れたら見ない
+	enum class EnemyAI
+	{
+		Chase,     // 追跡
+		Windup,    // 予兆
+		Active,    // 当たり判定が出ている
+		Cooldown,  // すき
+	};
+
 	// 描画に使うモデル。持ち主は MeshManager
 	CStaticMeshRenderer* m_meshRenderer  = nullptr;
 
