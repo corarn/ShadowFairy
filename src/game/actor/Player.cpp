@@ -75,6 +75,11 @@ bool Player::IsSharedHpEmpty()
 	return m_sharedHp.IsEmpty();  // 空かどうかはHPが知ってる
 }
 
+void Player::DamageSharedHp(int amount)
+{
+	m_sharedHp.Damage(amount);   // HPを0より下にしない処理は Hp::Damage の中にある
+}
+
 void Player::Move(uint64_t deltatime)
 {
 	CInputManager& input = CInputManager::GetInstance();

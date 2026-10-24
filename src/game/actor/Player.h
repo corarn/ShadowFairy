@@ -18,8 +18,9 @@ public:
 	void SetMoveKeys(int up, int down, int left, int right);                 // 生成後に PlayScene が呼ぶ
 	void SetCameraDirections(const Vector3& forward, const Vector3& right);  // カメラが回っても「画面の奥」へ進むため
 
-	static void RefillSharedHp();   // PlayScene::init で呼ぶ（static は前のプレイの値が残る）
-	static bool IsSharedHpEmpty();  // PlaySceneがゲームオーバーにするか決める
+	static void RefillSharedHp();            // PlayScene::init で呼ぶ（static は前のプレイの値が残る）
+	static bool IsSharedHpEmpty();           // PlaySceneがゲームオーバーにするか決める
+	static void DamageSharedHp(int amount);  // 攻撃が当たった時に、攻撃した側が呼ぶ
 
 	// モデルの登録名（羽は羽ばたくので体と別）
 	static constexpr const char* MESH_KEY            = "player";
