@@ -62,6 +62,10 @@ private:
 	// 前にダメージを受けてからの時間（マイクロ秒）。最初の1回は待たずに受けられるようにする
 	uint64_t m_damageTimer = DAMAGE_INTERVAL_US;
 
+	// 攻撃段階
+	EnemyAI m_attackPhase                   = EnemyAI::Chase;  // 同時に一つだけ。m_state とは別に回る
+	uint64_t m_attackPhaseTimerMicroseconds = 0;              // 段階が変わるたびに0から数えなおす
+
 	Player* FindNearestPlayer() const;  // 近いほうを選ぶ
 
 	void LookAtTarget();                      // 近いほうにすぐに向く
