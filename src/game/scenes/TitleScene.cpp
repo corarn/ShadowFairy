@@ -8,6 +8,7 @@
 #include "system/scenemanager.h"
 #include "system/Inputmanager.h"    // DIK_UP などのキー定数
 #include "game/common/Units.h"
+#include "game/common/KeyInput.h"
 #include "system/AudioEngine.h"
 
 namespace
@@ -34,9 +35,6 @@ namespace
 
 	constexpr const char* SPLASH_PATH        = "assets/texture/Title/Title_cat.png";
 	constexpr const char* PRESS_ANY_KEY_PATH = "assets/texture/Title/Press_Any_Key.png";
-
-	// DirectInput が見分けるキーの数（DIK_ の番号は 0〜255）
-	constexpr int KEYBOARD_KEY_COUNT = 256;
 
 	// ボタンの番号。LABEL_PATHS の並びと必ず一致させる
 	constexpr int START_BUTTON    = 0;
@@ -258,21 +256,6 @@ namespace
 		material.Diffuse       = Color(1.0f, 1.0f, 1.0f, alpha);
 		material.TextureEnable = TRUE;
 		sprite.ModifyMtrl(material);
-	}
-
-	// どのキーでもいいので全部見る
-	bool IsAnyKeyTriggered()
-	{
-		CInputManager& input = CInputManager::GetInstance();
-
-		for (int key = 0; key < KEYBOARD_KEY_COUNT; ++key)
-		{
-			if (input.IsKeyTriggered(key))
-			{
-				return true;
-			}
-		}
-		return false;
 	}
 }
 
