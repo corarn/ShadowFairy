@@ -7,6 +7,7 @@
 #include "system/CStaticMeshRenderer.h"
 #include "system/renderer.h"
 #include "game/common/Units.h"
+#include "game/collision/Collision.h"
 
 Enemy::Enemy(SceneBase* scene)
 	: gameobject(scene)
@@ -29,8 +30,7 @@ void Enemy::update(uint64_t deltatime)
 	switch (m_state)
 	{
 	case EnemyState::Alive:
-		LookAtTarget();
-		UpdateMove(deltatime);
+		UpdateAttackPhase(deltatime);
 		break;
 
 	case EnemyState::Dying:
@@ -157,4 +157,67 @@ void Enemy::UpdateMove(uint64_t deltatime)
 	const Vector3 forward(std::sin(m_srt.rot.y), 0.0f, std::cos(m_srt.rot.y));
 	const float deltaSeconds = deltatime / MICROSECONDS_PER_SEC;
 	m_srt.pos += forward * MOVE_SPEED_PER_SEC * deltaSeconds;
+}
+
+void Enemy::UpdateAttackPhase(uint64_t deltatime)
+{
+	m_attackPhaseTimerMicroseconds += deltatime;
+
+	switch (m_attackPhase)
+	{
+	case EnemyAI::Chase:
+		LookAtTarget();
+		UpdateMove(deltatime);
+		if (IsOverlappingAnyPlayer())
+		{
+			ChangeAttackPhase(EnemyAI::Windup);
+		}
+		break;
+
+	case EnemyAI::Windup:
+		// 止まって溜める
+		if (m_attackPhaseTimerMicroseconds >= WINDUP_DURATION_US)
+		{
+			ChangeAttackPhase(EnemyAI::Active);
+		}
+		break;
+
+	case EnemyAI::Active:
+		// 当たり判定が出ているあいだに入ってきても当たる。1回の攻撃で１回だけ
+		if (!m_isAttackLanded && IsOverlappingAnyPlayer())
+		{
+			Player::DamageSharedHp(ATTACK_DAMAGE);
+			m_isAttackLanded = true;
+			std::cout << "プレイヤーにダメージ" << std::endl;
+		}
+		if (m_attackPhaseTimerMicroseconds >= ACTIVE_DURATION_US)
+		{
+			ChangeAttackPhase(EnemyAI::Cooldown);
+		}
+		break;
+
+	case EnemyAI::Cooldown:
+		if (m_attackPhaseTimerMicroseconds >= COOLDOWN_DURATION_US)
+		{
+			ChangeAttackPhase(EnemyAI::Chase);
+		}
+		break;
+	}
+}
+
+void Enemy::ChangeAttackPhase(EnemyAI nextPhase)
+{
+	m_attackPhase = nextPhase;
+	m_attackPhaseTimerMicroseconds = 0;
+	m_isAttackLanded = false;
+
+	// 0=Chase 1=Windup 2=Active 3=Cooldown
+	std::cout << "攻撃の段階：" << static_cast<int>(nextPhase) << std::endl;
+}
+
+bool Enemy::IsOverlappingAnyPlayer()
+{
+	const bool isOverlappingLeft  = IsEnemyOverlappingPlayer(this, m_leftPlayer);
+	const bool isOverlappingRight = IsEnemyOverlappingPlayer(this, m_rightPlayer);
+	return isOverlappingLeft || isOverlappingRight;
 }

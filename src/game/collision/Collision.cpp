@@ -60,3 +60,29 @@ bool IsRingHittingEnemy(RingWeapon* ringWeapon, Enemy* enemy)
 	}
 	return false;
 }
+
+
+bool IsEnemyOverlappingPlayer(Enemy* enemy, Player* player)
+{
+	// どちらかがまだいなければ、重なっていないことにする
+	if (enemy == nullptr || player == nullptr)
+	{
+		return false;
+	}
+
+	const Vector3 enemyPos  = enemy->getSRT().pos;
+	const Vector3 playerPos = player->getSRT().pos;
+
+	// 敵 → プレイヤーの向き。プレイヤーは浮いているので高さは見ない
+	Vector3 enemyToPlayer = playerPos - enemyPos;
+	enemyToPlayer.y = 0.0f;
+
+	const float distance  = enemyToPlayer.Length();
+	const float radiusSum = Enemy::BODY_RADIUS + Player::BODY_RADIUS;
+
+	if (distance <= radiusSum)
+	{
+		return true;
+	}
+	return false;
+}
