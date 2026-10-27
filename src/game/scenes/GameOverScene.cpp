@@ -1,0 +1,57 @@
+﻿#include "GameOverScene.h"
+#include "main.h"                   // SCREEN_WIDTH
+#include "system/renderer.h"
+#include "system/scenemanager.h"
+#include "game/common/KeyInput.h"
+
+namespace
+{
+	// 大きさは画像ファイルと同じ
+	constexpr const char* GAME_OVER_TEXT_PATH        = "assets/texture/Result/GAME_OVER.png";
+	constexpr int         GAME_OVER_TEXT_WIDTH_PX    = 1024;
+	constexpr int         GAME_OVER_TEXT_HEIGHT_PX   = 256;
+	constexpr float       GAME_OVER_TEXT_CENTER_Y_PX = 300.0f;
+
+	// 位置はタイトルの Press Any Key と同じ
+	constexpr const char* PRESS_SPACE_PATH        = "assets/texture/Result/Press_Space.png";
+	constexpr int         PRESS_SPACE_WIDTH_PX    = 480;
+	constexpr int         PRESS_SPACE_HEIGHT_PX   = 96;
+	constexpr float       PRESS_SPACE_CENTER_Y_PX = 630.0f;
+}
+
+GameOverScene::GameOverScene()
+{
+}
+
+void GameOverScene::init()
+{
+	m_gameOverText = std::make_unique<CSprite>(GAME_OVER_TEXT_WIDTH_PX, GAME_OVER_TEXT_HEIGHT_PX, GAME_OVER_TEXT_PATH);
+	m_pressSpace   = std::make_unique<CSprite>(PRESS_SPACE_WIDTH_PX, PRESS_SPACE_HEIGHT_PX, PRESS_SPACE_PATH);
+}
+
+void GameOverScene::update(uint64_t /*deltatime*/)
+{
+	if (IsDecideKeyTriggered())
+	{
+		SceneManager::SetCurrentScene("TitleScene");
+	}
+}
+
+void GameOverScene::draw(uint64_t /*deltatime*/)
+{
+	// 2D座標（左上が (0,0)）
+	Renderer::SetWorldViewProjection2D();
+
+	const Vector3 scale   (1.0f, 1.0f, 1.0f);
+	const Vector3 rotation(0.0f, 0.0f, 0.0f);
+
+	m_gameOverText->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, GAME_OVER_TEXT_CENTER_Y_PX, 0.0f));
+	m_pressSpace  ->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, PRESS_SPACE_CENTER_Y_PX, 0.0f));
+}
+
+void GameOverScene::dispose()
+{
+	// unique_ptr は CSprite だけ消すので、GPU の画像は Dispose で手放す
+	m_gameOverText->Dispose();
+	m_pressSpace  ->Dispose();
+}

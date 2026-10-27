@@ -5,7 +5,6 @@
 #include "gameobject/gameobject.h"  // 使わんけど、SceneBase が消えるときに中身が要る
 #include "system/CSprite.h"
 
-// クリア画面
 class ClearScene : public SceneBase
 {
 public:

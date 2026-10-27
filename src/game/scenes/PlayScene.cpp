@@ -126,7 +126,7 @@ void PlayScene::update(uint64_t deltatime)
 	if (Player::IsSharedHpEmpty())
 	{
 		std::cout << "ゲームオーバー" << std::endl;
-		SceneManager::SetCurrentScene("TitleScene");
+		SceneManager::SetCurrentScene("GameOverScene");
 		return;  // このシーンはもう画面に出ないので、この先（カメラ）は回さない
 	}
 
