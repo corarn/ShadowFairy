@@ -65,7 +65,7 @@ private:
 	// 攻撃段階
 	EnemyAI  m_attackPhase                  = EnemyAI::Chase;  // 同時に一つだけ。m_state とは別に回る
 	uint64_t m_attackPhaseTimerMicroseconds = 0;               // 段階が変わるたびに0から数えなおす
-	bool     m_isAttackLanded              = false;           // 今の攻撃でもう減らしたか。1回の攻撃で1回だけにする
+	bool     m_isAttackLanded               = false;           // 今の攻撃でもう減らしたか。1回の攻撃で1回だけにする
 
 	Player* FindNearestPlayer() const;  // 近いほうを選ぶ
 
