@@ -424,7 +424,7 @@ void TitleScene::MoveSelection()
 
 void TitleScene::Decide()
 {
-	if (!CInputManager::GetInstance().IsKeyTriggered(DIK_RETURN))
+	if (!IsDecideKeyTriggered())
 	{
 		return;
 	}

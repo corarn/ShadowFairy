@@ -155,6 +155,7 @@
     <ClInclude Include="src\game\collision\Collision.h" />
     <ClInclude Include="src\game\common\KeyInput.h" />
     <ClInclude Include="src\game\field\Field.h" />
+    <ClInclude Include="src\game\scenes\ClearScene.h" />
     <ClInclude Include="src\game\scenes\PlayScene.h" />
     <ClInclude Include="src\game\scenes\TitleScene.h" />
     <ClInclude Include="src\game\effect\FloatingLights.h" />
@@ -239,6 +240,7 @@
     <ClCompile Include="src\game\collision\Collision.cpp" />
     <ClCompile Include="src\game\common\KeyInput.cpp" />
     <ClCompile Include="src\game\field\Field.cpp" />
+    <ClCompile Include="src\game\scenes\ClearScene.cpp" />
     <ClCompile Include="src\game\scenes\PlayScene.cpp" />
     <ClCompile Include="src\game\scenes\TitleScene.cpp" />
     <ClCompile Include="src\game\effect\FloatingLights.cpp" />

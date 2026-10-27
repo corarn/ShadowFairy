@@ -115,11 +115,11 @@ void PlayScene::update(uint64_t deltatime)
 	// 倒れた敵を忘れて、足りないぶんを出す
 	m_enemySpawner->Update();
 
-	// 全部倒したらクリア（リザルト画面ができるまでは、仮でタイトルに戻す）
+	// 全部倒したらクリア
 	if (m_enemySpawner->IsAllDefeated())
 	{
 		std::cout << "クリア" << std::endl;
-		SceneManager::SetCurrentScene("TitleScene");
+		SceneManager::SetCurrentScene("ClearScene");
 		return;  // このシーンはもう画面に出ないので、この先（カメラ）は回さない
 	}
 	// 体力が0になったらゲームオーバー
