@@ -122,6 +122,13 @@ void PlayScene::update(uint64_t deltatime)
 		SceneManager::SetCurrentScene("TitleScene");
 		return;  // このシーンはもう画面に出ないので、この先（カメラ）は回さない
 	}
+	// 体力が0になったらゲームオーバー
+	if (Player::IsSharedHpEmpty())
+	{
+		std::cout << "ゲームオーバー" << std::endl;
+		SceneManager::SetCurrentScene("TitleScene");
+		return;  // このシーンはもう画面に出ないので、この先（カメラ）は回さない
+	}
 
 	// プレイヤーの後にカメラ（逆だと1フレーム前の位置を追う）
 	m_camera->Update(deltatime);
