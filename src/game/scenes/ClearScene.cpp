@@ -23,13 +23,13 @@ ClearScene::ClearScene()
 {
 }
 
-void ClearScene::init()
+void ClearScene::Init()
 {
 	m_clearText  = std::make_unique<CSprite>(CLEAR_TEXT_WIDTH_PX, CLEAR_TEXT_HEIGHT_PX, CLEAR_TEXT_PATH);
 	m_pressSpace = std::make_unique<CSprite>(PRESS_SPACE_WIDTH_PX, PRESS_SPACE_HEIGHT_PX, PRESS_SPACE_PATH);
 }
 
-void ClearScene::update(uint64_t /*deltatime*/)
+void ClearScene::Update(uint64_t /*deltaTimeUs*/)
 {
 	if (IsDecideKeyTriggered())
 	{
@@ -37,21 +37,21 @@ void ClearScene::update(uint64_t /*deltatime*/)
 	}
 }
 
-void ClearScene::draw(uint64_t /*deltatime*/)
+void ClearScene::Draw(uint64_t /*deltaTimeUs*/)
 {
 	// 2D座標（左上が (0,0)）
 	Renderer::SetWorldViewProjection2D();
 
-	const Vector3 scale   (1.0f, 1.0f, 1.0f);
+	const Vector3 scale(1.0f, 1.0f, 1.0f);
 	const Vector3 rotation(0.0f, 0.0f, 0.0f);
 
-	m_clearText ->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, CLEAR_TEXT_CENTER_Y_PX, 0.0f));
+	m_clearText->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, CLEAR_TEXT_CENTER_Y_PX, 0.0f));
 	m_pressSpace->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, PRESS_SPACE_CENTER_Y_PX, 0.0f));
 }
 
-void ClearScene::dispose()
+void ClearScene::Dispose()
 {
 	// unique_ptr は CSprite だけ消すので、GPU の画像は Dispose で手放す
-	m_clearText ->Dispose();
+	m_clearText->Dispose();
 	m_pressSpace->Dispose();
 }

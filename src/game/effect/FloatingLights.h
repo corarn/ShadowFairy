@@ -37,7 +37,7 @@ public:
 	};
 
 	void Init(const Settings& lightSettings);
-	void Update(float deltaSeconds);
+	void Update(float deltaTimeSec);
 	void Draw(float opacity = 1.0f);  // opacity は全部の粒に掛ける濃さ（下の絵と一緒に消すとき用）
 	void Dispose();
 

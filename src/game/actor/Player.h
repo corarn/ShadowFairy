@@ -5,15 +5,15 @@
 class CStaticMeshRenderer;
 
 // プレイヤー1体。キーを生成後に渡すので、同じクラスから2体を別々に動かせる
-class Player : public gameobject
+class Player : public GameObject
 {
 public:
-	explicit Player(SceneBase* scene);  // 親に SceneBase* を渡すのは gameobject の決まり
+	explicit Player(SceneBase* scene);  // 親に SceneBase* を渡すのは GameObject の決まり
 
-	void init() override;
-	void update(uint64_t deltatime) override;
-	void draw(uint64_t deltatime) override;
-	void dispose() override;
+	void Init() override;
+	void Update(uint64_t deltaTimeUs) override;
+	void Draw(uint64_t deltaTimeUs) override;
+	void Dispose() override;
 	
 	void SetMoveKeys(int up, int down, int left, int right);                 // 生成後に PlayScene が呼ぶ
 	void SetCameraDirections(const Vector3& forward, const Vector3& right);  // カメラが回っても「画面の奥」へ進むため
@@ -43,14 +43,14 @@ private:
 	CStaticMeshRenderer* m_wingLeftRenderer  = nullptr;
 	CStaticMeshRenderer* m_wingRightRenderer = nullptr;
 
-	float m_elapsedSeconds = 0.0f;  // 浮遊と羽ばたきの sin のもと
+	float m_elapsedSec = 0.0f;  // 浮遊と羽ばたきの sin のもと
 
 	// 画面の奥と右のワールドでの向き。初期値は開始時のカメラ（-Z から +Z を見る）
 	Vector3 m_screenForward = Vector3(0.0f, 0.0f, 1.0f);
 	Vector3 m_screenRight   = Vector3(1.0f, 0.0f, 0.0f);
 
-	void Move(uint64_t deltatime);
-	void Hover(uint64_t deltatime);               // 上下に揺らして浮いて見せる
+	void Move(uint64_t deltaTimeUs);
+	void Hover(uint64_t deltaTimeUs);               // 上下に揺らして浮いて見せる
 	void DrawWings(const Matrix4x4& bodyMatrix);  // 羽を付け根で回して体にくっつける
 
 	static constexpr int SHARED_MAX_HP = 10;

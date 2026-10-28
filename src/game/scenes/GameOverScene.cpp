@@ -23,13 +23,13 @@ GameOverScene::GameOverScene()
 {
 }
 
-void GameOverScene::init()
+void GameOverScene::Init()
 {
 	m_gameOverText = std::make_unique<CSprite>(GAME_OVER_TEXT_WIDTH_PX, GAME_OVER_TEXT_HEIGHT_PX, GAME_OVER_TEXT_PATH);
 	m_pressSpace   = std::make_unique<CSprite>(PRESS_SPACE_WIDTH_PX, PRESS_SPACE_HEIGHT_PX, PRESS_SPACE_PATH);
 }
 
-void GameOverScene::update(uint64_t /*deltatime*/)
+void GameOverScene::Update(uint64_t /*deltaTimeUs*/)
 {
 	if (IsDecideKeyTriggered())
 	{
@@ -37,21 +37,21 @@ void GameOverScene::update(uint64_t /*deltatime*/)
 	}
 }
 
-void GameOverScene::draw(uint64_t /*deltatime*/)
+void GameOverScene::Draw(uint64_t /*deltaTimeUs*/)
 {
 	// 2D座標（左上が (0,0)）
 	Renderer::SetWorldViewProjection2D();
 
-	const Vector3 scale   (1.0f, 1.0f, 1.0f);
+	const Vector3 scale(1.0f, 1.0f, 1.0f);
 	const Vector3 rotation(0.0f, 0.0f, 0.0f);
 
 	m_gameOverText->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, GAME_OVER_TEXT_CENTER_Y_PX, 0.0f));
-	m_pressSpace  ->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, PRESS_SPACE_CENTER_Y_PX, 0.0f));
+	m_pressSpace->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, PRESS_SPACE_CENTER_Y_PX, 0.0f));
 }
 
-void GameOverScene::dispose()
+void GameOverScene::Dispose()
 {
 	// unique_ptr は CSprite だけ消すので、GPU の画像は Dispose で手放す
 	m_gameOverText->Dispose();
-	m_pressSpace  ->Dispose();
+	m_pressSpace->Dispose();
 }

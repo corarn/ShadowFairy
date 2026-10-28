@@ -19,13 +19,13 @@ public:
 
 	explicit PlayScene();  // 引数を足したときの暗黙の型変換を防ぐ
 
-	void init() override;
-	void update(uint64_t deltatime) override;
-	void draw(uint64_t deltatime) override;
-	void dispose() override;
+	void Init() override;
+	void Update(uint64_t deltaTimeUs) override;
+	void Draw(uint64_t deltaTimeUs) override;
+	void Dispose() override;
 
 private:
-	std::unique_ptr<FollowCamera> m_camera;  // 描画の前提を決める側なので、gameobject にせずシーンが持つ
+	std::unique_ptr<FollowCamera> m_camera;  // 描画の前提を決める側なので、GameObject にせずシーンが持つ
 
 	// 操作する2体（持ち主は m_gameobjects）。update でカメラの向きを配るために覚えておく
 	Player* m_leftPlayer  = nullptr;
@@ -38,11 +38,16 @@ private:
 	
 	void LoadResources();  // init から1回だけ呼ぶ
 
-	void UpdateGameObjects(uint64_t deltatime);
+	void UpdateGameObjects(uint64_t deltaTimeUs);
 
-	void DrawGameObjects(uint64_t deltatime);
+	void DrawGameObjects(uint64_t deltaTimeUs);
 
-	void RegisterModel(const char* meshKey, const char* modelPath, const char* textureDir);  // モデル1つの読み込みと登録
+	void RegisterModel   // モデル1つの読み込みと登録
+	(
+		const char* meshKey,
+		const char* modelPath,
+		const char* textureDir
+	);  
 };
 
 REGISTER_CLASS(PlayScene)

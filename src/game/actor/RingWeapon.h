@@ -6,15 +6,15 @@ class CStaticMeshRenderer;
 
 // 2体を結ぶ線の上を往復する武器
 // プレイヤーは往復中も動くので、座標ではなく「左からの距離」と「向き」で持ち、座標は毎フレーム計算する
-class RingWeapon : public gameobject
+class RingWeapon : public GameObject
 {
 public:
-	explicit RingWeapon(SceneBase* scene);  // 親に SceneBase* を渡すのは gameobject の決まり
+	explicit RingWeapon(SceneBase* scene);  // 親に SceneBase* を渡すのは GameObject の決まり
 
-	void init() override;
-	void update(uint64_t deltatime) override;
-	void draw(uint64_t deltatime) override;
-	void dispose() override;
+	void Init() override;
+	void Update(uint64_t deltaTimeUs) override;
+	void Draw(uint64_t deltaTimeUs) override;
+	void Dispose() override;
 
 	void SetPlayers(Player* left, Player* right);          // 生成後に呼ぶ（addGameObject は make_unique<T>(this) 固定）
 
@@ -34,7 +34,7 @@ private:
 
 	CStaticMeshRenderer* m_meshRenderer = nullptr;  // 持ち主は MeshManager
 
-	void UpdateMovement(uint64_t deltatime);      // 端に着いたら折り返す
+	void UpdateMovement(uint64_t deltaTimeUs);      // 端に着いたら折り返す
 	Vector3 ComputePosition() const;              // 距離から線の上の座標を出す
 
 	static constexpr float SPEED_PER_SEC = 10.0f;

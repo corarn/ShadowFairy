@@ -7,11 +7,11 @@
 #include "game/common/Units.h"
 
 RingWeapon::RingWeapon(SceneBase* scene)
-	: gameobject(scene)
+	: GameObject(scene)
 {
 }
 
-void RingWeapon::init()
+void RingWeapon::Init()
 {
 	// PlayScene が MeshManager に預けたモデルを借りる
 	m_meshRenderer = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
@@ -20,13 +20,13 @@ void RingWeapon::init()
 	m_srt.scale = Vector3(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
 }
 
-void RingWeapon::update(uint64_t deltatime)
+void RingWeapon::Update(uint64_t deltaTimeUs)
 {
-	UpdateMovement(deltatime);
-	setPosition(ComputePosition());
+	UpdateMovement(deltaTimeUs);
+	SetPosition(ComputePosition());
 }
 
-void RingWeapon::draw(uint64_t deltatime)
+void RingWeapon::Draw(uint64_t deltaTimeUs)
 {
 	// 借りそこねたら描かない（落ちるより原因を追いやすい）
 	if (m_meshRenderer == nullptr)
@@ -40,7 +40,7 @@ void RingWeapon::draw(uint64_t deltatime)
 	m_meshRenderer->Draw();
 }
 
-void RingWeapon::dispose()
+void RingWeapon::Dispose()
 {
 }
 
@@ -50,7 +50,7 @@ void RingWeapon::SetPlayers(Player* left, Player* right)
 	m_rightPlayer = right;
 }
 
-void RingWeapon::UpdateMovement(uint64_t deltatime)
+void RingWeapon::UpdateMovement(uint64_t deltaTimeUs)
 {
 	// 両端がないと動かせない（渡し忘れても落ちないように）
 	if (m_leftPlayer == nullptr || m_rightPlayer == nullptr)
@@ -58,15 +58,15 @@ void RingWeapon::UpdateMovement(uint64_t deltatime)
 		return;
 	}
 
-	const Vector3 leftPos = m_leftPlayer->getSRT().pos;
-	const Vector3 rightPos = m_rightPlayer->getSRT().pos;
+	const Vector3 leftPos = m_leftPlayer->GetSRT().pos;
+	const Vector3 rightPos = m_rightPlayer->GetSRT().pos;
 
 	// プレイヤーが動くので毎フレーム計算する
 	const float segmentLength = Vector3::Distance(leftPos, rightPos);
 
 	// フレームの長さが変わっても同じ速さにする
-	const float deltaSeconds = deltatime / MICROSECONDS_PER_SEC;
-	m_distanceFromLeft += m_direction * SPEED_PER_SEC * deltaSeconds;
+	const float deltaTimeSec = deltaTimeUs / MICROSECONDS_PER_SEC;
+	m_distanceFromLeft += m_direction * SPEED_PER_SEC * deltaTimeSec;
 
 	if (m_direction > 0.0f && m_distanceFromLeft >= segmentLength)
 	{
@@ -92,11 +92,11 @@ Vector3 RingWeapon::ComputePosition() const
 	// 両端がないうちは動かない
 	if (m_leftPlayer == nullptr || m_rightPlayer == nullptr)
 	{
-		return getSRT().pos;
+		return GetSRT().pos;
 	}
 
-	const Vector3 leftPos  = m_leftPlayer->getSRT().pos;
-	const Vector3 rightPos = m_rightPlayer->getSRT().pos;
+	const Vector3 leftPos  = m_leftPlayer->GetSRT().pos;
+	const Vector3 rightPos = m_rightPlayer->GetSRT().pos;
 
 	const float segmentLength = Vector3::Distance(leftPos, rightPos);
 

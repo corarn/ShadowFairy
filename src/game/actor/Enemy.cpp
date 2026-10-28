@@ -10,13 +10,13 @@
 #include "game/collision/Collision.h"
 
 Enemy::Enemy(SceneBase* scene)
-	: gameobject(scene)
+	: GameObject(scene)
 	, m_hp(MAX_HP)
 {
 
 }
 
-void Enemy::init()
+void Enemy::Init()
 {
 	// PlayScene が MeshManager に預けたモデルを借りる
 	m_meshRenderer  = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
@@ -25,12 +25,12 @@ void Enemy::init()
 	m_srt.rot.x = RADIANS_PER_DEG * MODEL_PITCH_DEG;
 }
 
-void Enemy::update(uint64_t deltatime)
+void Enemy::Update(uint64_t deltaTimeUs)
 {
 	switch (m_state)
 	{
 	case EnemyState::Alive:
-		UpdateAttackPhase(deltatime);
+		UpdateAttackPhase(deltaTimeUs);
 		break;
 
 	case EnemyState::Dying:
@@ -39,10 +39,10 @@ void Enemy::update(uint64_t deltatime)
 	}
 
 	// 前にダメージを受けてからの時間を進める
-	m_damageTimer += deltatime;
+	m_damageTimerUs += deltaTimeUs;
 }
 
-void Enemy::draw(uint64_t deltatime)
+void Enemy::Draw(uint64_t deltaTimeUs)
 {
 	// 借りそこねたら描かない（落ちるより原因を追いやすい）
 	if (m_meshRenderer == nullptr)
@@ -58,7 +58,7 @@ void Enemy::draw(uint64_t deltatime)
 	m_meshRenderer->Draw();                                      // 描く
 }
 
-void Enemy::dispose()
+void Enemy::Dispose()
 {
 
 }
@@ -73,10 +73,10 @@ void Enemy::SetPlayers(Player* left, Player* right)
 void Enemy::UpdateRingHit(bool isRingHitting)
 {
 	// 入った瞬間だけ（今は当たっている・1フレーム前は当たっていない）。折り返しで入り直したぶんは無敵時間ではじく
-	if (isRingHitting && !m_wasRingHitting && m_damageTimer >= DAMAGE_INTERVAL_US)
+	if (isRingHitting && !m_wasRingHitting && m_damageTimerUs >= DAMAGE_INTERVAL_US)
 	{
 		m_hp.Damage(RingWeapon::DAMAGE);
-		m_damageTimer = 0;
+		m_damageTimerUs = 0;
 		std::cout << "敵にダメージ" << std::endl;
 
 		if (m_hp.IsEmpty())
@@ -98,11 +98,11 @@ Player* Enemy::FindNearestPlayer() const
 		return nullptr;
 	}
 
-	const Vector3 enemyPos = getSRT().pos;
+	const Vector3 enemyPos = GetSRT().pos;
 
 	// 敵から左右のプレイヤーへの矢印。プレイヤーは浮いて上下しているだけなので、高さは見ない
-	Vector3 toLeft  = m_leftPlayer ->getSRT().pos - enemyPos;
-	Vector3 toRight = m_rightPlayer->getSRT().pos - enemyPos;
+	Vector3 toLeft  = m_leftPlayer->GetSRT().pos - enemyPos;
+	Vector3 toRight = m_rightPlayer->GetSRT().pos - enemyPos;
 	toLeft.y  = 0.0f;
 	toRight.y = 0.0f;
 
@@ -123,7 +123,7 @@ void Enemy::LookAtTarget()
 	}
 
 	// 敵からプレイヤーへの矢印
-	Vector3 toTarget = target->getSRT().pos - getSRT().pos;
+	Vector3 toTarget = target->GetSRT().pos - GetSRT().pos;
 	toTarget.y = 0.0f;
 
 	// 重なってるとき向きが決まらず暴れるから、今のまま
@@ -135,7 +135,7 @@ void Enemy::LookAtTarget()
 	m_srt.rot.y = std::atan2(toTarget.x, toTarget.z);
 }
 
-void Enemy::UpdateMove(uint64_t deltatime)
+void Enemy::UpdateMove(uint64_t deltaTimeUs)
 {
 	// 追う相手がいなければ止まる
 	Player* target = FindNearestPlayer();
@@ -145,7 +145,7 @@ void Enemy::UpdateMove(uint64_t deltatime)
 	}
 
 	// 体どうしがくっつく距離まで来たら止まる
-	Vector3 toTarget = target->getSRT().pos - getSRT().pos;
+	Vector3 toTarget = target->GetSRT().pos - GetSRT().pos;
 	toTarget.y = 0.0f;
 	const float stopDistance = BODY_RADIUS + Player::BODY_RADIUS;
 	if (toTarget.Length() <= stopDistance)
@@ -155,19 +155,19 @@ void Enemy::UpdateMove(uint64_t deltatime)
 
 	// 今向いているほうへ進む（+Z が正面なので、角度 θ の前は (sinθ, 0, cosθ)）
 	const Vector3 forward(std::sin(m_srt.rot.y), 0.0f, std::cos(m_srt.rot.y));
-	const float deltaSeconds = deltatime / MICROSECONDS_PER_SEC;
-	m_srt.pos += forward * MOVE_SPEED_PER_SEC * deltaSeconds;
+	const float deltaTimeSec = deltaTimeUs / MICROSECONDS_PER_SEC;
+	m_srt.pos += forward * MOVE_SPEED_PER_SEC * deltaTimeSec;
 }
 
-void Enemy::UpdateAttackPhase(uint64_t deltatime)
+void Enemy::UpdateAttackPhase(uint64_t deltaTimeUs)
 {
-	m_attackPhaseTimerMicroseconds += deltatime;
+	m_attackPhaseTimerUs += deltaTimeUs;
 
 	switch (m_attackPhase)
 	{
 	case EnemyAI::Chase:
 		LookAtTarget();
-		UpdateMove(deltatime);
+		UpdateMove(deltaTimeUs);
 		if (IsOverlappingAnyPlayer())
 		{
 			ChangeAttackPhase(EnemyAI::Windup);
@@ -176,7 +176,7 @@ void Enemy::UpdateAttackPhase(uint64_t deltatime)
 
 	case EnemyAI::Windup:
 		// 止まって溜める
-		if (m_attackPhaseTimerMicroseconds >= WINDUP_DURATION_US)
+		if (m_attackPhaseTimerUs >= WINDUP_DURATION_US)
 		{
 			ChangeAttackPhase(EnemyAI::Active);
 		}
@@ -190,14 +190,14 @@ void Enemy::UpdateAttackPhase(uint64_t deltatime)
 			m_isAttackLanded = true;
 			std::cout << "プレイヤーにダメージ" << std::endl;
 		}
-		if (m_attackPhaseTimerMicroseconds >= ACTIVE_DURATION_US)
+		if (m_attackPhaseTimerUs >= ACTIVE_DURATION_US)
 		{
 			ChangeAttackPhase(EnemyAI::Cooldown);
 		}
 		break;
 
 	case EnemyAI::Cooldown:
-		if (m_attackPhaseTimerMicroseconds >= COOLDOWN_DURATION_US)
+		if (m_attackPhaseTimerUs >= COOLDOWN_DURATION_US)
 		{
 			ChangeAttackPhase(EnemyAI::Chase);
 		}
@@ -208,7 +208,7 @@ void Enemy::UpdateAttackPhase(uint64_t deltatime)
 void Enemy::ChangeAttackPhase(EnemyAI nextPhase)
 {
 	m_attackPhase = nextPhase;
-	m_attackPhaseTimerMicroseconds = 0;
+	m_attackPhaseTimerUs = 0;
 	m_isAttackLanded = false;
 
 	// 0=Chase 1=Windup 2=Active 3=Cooldown

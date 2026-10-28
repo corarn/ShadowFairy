@@ -1,21 +1,22 @@
 ﻿#pragma once
 #include "gameobject/gameobject.h"
 #include "game/common/Hp.h"
+#include "game/common/Units.h"
 
 class Player;
 class CStaticMeshRenderer;
 
 // 追いかけてくる敵。近いほうのプレイヤーへ向いて進み、リングが通ると HP が減る
-class Enemy : public gameobject
+class Enemy : public GameObject
 {
 public:
-	// シーンから生成される。親に SceneBase* を渡すのは gameobject の決まり
+	// シーンから生成される。親に SceneBase* を渡すのは GameObject の決まり
 	explicit Enemy(SceneBase* scene);
 
-	void init() override;
-	void update(uint64_t deltatime) override;
-	void draw(uint64_t deltatime) override;
-	void dispose() override;
+	void Init() override;
+	void Update(uint64_t deltaTimeUs) override;
+	void Draw(uint64_t deltaTimeUs) override;
+	void Dispose() override;
 
 	// 追いかける候補の2体をもらう
 	void SetPlayers(Player* left, Player* right);
@@ -60,18 +61,18 @@ private:
 	EnemyState m_state = EnemyState::Alive;  // 今の状態。同時に一つだけ
 
 	// 前にダメージを受けてからの時間（マイクロ秒）。最初の1回は待たずに受けられるようにする
-	uint64_t m_damageTimer = DAMAGE_INTERVAL_US;
+	uint64_t m_damageTimerUs = DAMAGE_INTERVAL_US;
 
 	// 攻撃段階
 	EnemyAI  m_attackPhase                  = EnemyAI::Chase;  // 同時に一つだけ。m_state とは別に回る
-	uint64_t m_attackPhaseTimerMicroseconds = 0;               // 段階が変わるたびに0から数えなおす
+	uint64_t m_attackPhaseTimerUs = 0;               // 段階が変わるたびに0から数えなおす
 	bool     m_isAttackLanded               = false;           // 今の攻撃でもう減らしたか。1回の攻撃で1回だけにする
 
 	Player* FindNearestPlayer() const;  // 近いほうを選ぶ
 
 	void LookAtTarget();                         // 近いほうにすぐに向く
-	void UpdateMove(uint64_t deltatime);         // 進む
-	void UpdateAttackPhase(uint64_t deltatime);  // 生きているあいだだけ呼ぶ
+	void UpdateMove(uint64_t deltaTimeUs);         // 進む
+	void UpdateAttackPhase(uint64_t deltaTimeUs);  // 生きているあいだだけ呼ぶ
 	void ChangeAttackPhase(EnemyAI nextPhase);   // 段階を変えて、時間を0から数え直す
 	bool IsOverlappingAnyPlayer();               // 2体のどちらかに重なっているか
 
@@ -88,12 +89,12 @@ private:
 
 	// HP
 	static constexpr int MAX_HP = 30;
-	static constexpr uint64_t DAMAGE_INTERVAL_US = 100000;  // 折り返しで入り直しても2回にしない。ヒットフラッシュと同じ長さ
+	static constexpr uint64_t DAMAGE_INTERVAL_US = 100 * MICROSECONDS_PER_MILLISECOND;  // 折り返しで入り直しても2回にしない。ヒットフラッシュと同じ長さ
 
 
 	// 攻撃の段階の長さ（数字は仮。遊んでから調整する）
-	static constexpr uint64_t WINDUP_DURATION_US   = 1000000;  // 予兆。このあいだに離れれば避けられる
-	static constexpr uint64_t ACTIVE_DURATION_US   = 200000;   // 当たり判定が出ている
-	static constexpr uint64_t COOLDOWN_DURATION_US = 500000;   // すき。倒しやすくする
-	static constexpr int      ATTACK_DAMAGE        = 1;        // 共有HPから減らす量
+	static constexpr uint64_t WINDUP_DURATION_US   = 1000 * MICROSECONDS_PER_MILLISECOND;  // 予兆。このあいだに離れれば避けられる
+	static constexpr uint64_t ACTIVE_DURATION_US   = 200 * MICROSECONDS_PER_MILLISECOND;   // 当たり判定が出ている
+	static constexpr uint64_t COOLDOWN_DURATION_US = 500 * MICROSECONDS_PER_MILLISECOND;   // すき。倒しやすくする
+	static constexpr int      ATTACK_DAMAGE        = 1;                                    // 共有HPから減らす量
 };

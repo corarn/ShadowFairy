@@ -11,8 +11,8 @@ void SeparatePlayers(Player* left, Player* right)
 		return;
 	}
 
-	const Vector3 leftPos  = left->getSRT().pos;
-	const Vector3 rightPos = right->getSRT().pos;
+	const Vector3 leftPos  = left->GetSRT().pos;
+	const Vector3 rightPos = right->GetSRT().pos;
 
 	// right → left の向き。高さは見ない
 	Vector3 awayFromRight = leftPos - rightPos;
@@ -31,8 +31,8 @@ void SeparatePlayers(Player* left, Player* right)
 
 	// 半分ずつ離す。片方だけだと押し合いで必ず片方が勝つ
 	const Vector3 halfPush = awayFromRight * (overlap * 0.5f);
-	left ->setPosition(leftPos  + halfPush);
-	right->setPosition(rightPos - halfPush);
+	left->SetPosition(leftPos + halfPush);
+	right->SetPosition(rightPos - halfPush);
 }
 
 bool IsRingHittingEnemy(RingWeapon* ringWeapon, Enemy* enemy)
@@ -43,8 +43,8 @@ bool IsRingHittingEnemy(RingWeapon* ringWeapon, Enemy* enemy)
 		return false;
 	}
 
-	const Vector3 ringWeaponPos = ringWeapon->getSRT().pos;
-	const Vector3 enemyPos = enemy->getSRT().pos;
+	const Vector3 ringWeaponPos = ringWeapon->GetSRT().pos;
+	const Vector3 enemyPos = enemy->GetSRT().pos;
 
 	// 敵 → リングの向き。高さは見ない
 	Vector3 enemyToRing = ringWeaponPos - enemyPos;
@@ -70,8 +70,8 @@ bool IsEnemyOverlappingPlayer(Enemy* enemy, Player* player)
 		return false;
 	}
 
-	const Vector3 enemyPos  = enemy->getSRT().pos;
-	const Vector3 playerPos = player->getSRT().pos;
+	const Vector3 enemyPos  = enemy->GetSRT().pos;
+	const Vector3 playerPos = player->GetSRT().pos;
 
 	// 敵 → プレイヤーの向き。プレイヤーは浮いているので高さは見ない
 	Vector3 enemyToPlayer = playerPos - enemyPos;

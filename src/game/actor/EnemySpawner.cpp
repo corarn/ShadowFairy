@@ -12,7 +12,7 @@ namespace
 	// RandomEngine は double で返すので float に直す
 	float RandomRange(float min, float max)
 	{
-		return static_cast<float>(RandomEngine::tls().uniformReal(min, max));
+		return static_cast<float>(RandomEngine::Tls().UniformReal(min, max));
 	}
 }
 
@@ -49,14 +49,14 @@ void EnemySpawner::ForgetDefeatedEnemies()
 	std::erase_if(m_enemies,
 		[](const Enemy* enemy)
 		{
-			return enemy->isDestroyed();
+			return enemy->IsDestroyed();
 		});
 }
 
 void EnemySpawner::SpawnEnemy()
 {
-	Enemy* enemy = m_scene->addGameObject<Enemy>(ENEMY_LAYER);
-	enemy->setPosition(ComputeSpawnPosition());
+	Enemy* enemy = m_scene->AddGameObject<Enemy>(ENEMY_LAYER);
+	enemy->SetPosition(ComputeSpawnPosition());
 	enemy->SetPlayers(m_leftPlayer, m_rightPlayer);
 
 	m_enemies.push_back(enemy);

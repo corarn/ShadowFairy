@@ -9,11 +9,11 @@ FollowCamera::FollowCamera(Player* left, Player* right)
 {
 }
 
-void FollowCamera::Update(uint64_t deltatime)
+void FollowCamera::Update(uint64_t deltaTimeUs)
 {
 	const Vector3 center = ComputeCenter();
 
-	const float deltaSeconds = deltatime / MICROSECONDS_PER_SEC;
+	const float deltaTimeSec = deltaTimeUs / MICROSECONDS_PER_SEC;
 
 	// 目標との差を -180〜180度に畳んで、近いほうへ回す
 	float diff = ComputeAzimuth() - m_azimuthRad;
@@ -26,18 +26,18 @@ void FollowCamera::Update(uint64_t deltatime)
 	// 離れているほど強く引き、速いほど強く止める
 	const float acceleration = AZIMUTH_SPRING_CONSTANT * diff - dampening * m_azimuthVelocity;
 
-	m_azimuthVelocity += acceleration    * deltaSeconds;
-	m_azimuthRad      += m_azimuthVelocity * deltaSeconds;
+	m_azimuthVelocity += acceleration    * deltaTimeSec;
+	m_azimuthRad      += m_azimuthVelocity * deltaTimeSec;
 
 		// 画面の端に近づいたら引き、余裕があれば寄る（間は動かさない）
 	const float edgeDistance = ComputeEdgeDistance();
 	if (edgeDistance < ZOOM_OUT_EDGE)
 	{
-		m_distance += ZOOM_SPEED_PER_SEC * deltaSeconds;
+		m_distance += ZOOM_SPEED_PER_SEC * deltaTimeSec;
 	}
 	else if (edgeDistance > ZOOM_IN_EDGE)
 	{
-		m_distance -= ZOOM_SPEED_PER_SEC * deltaSeconds;
+		m_distance -= ZOOM_SPEED_PER_SEC * deltaTimeSec;
 	}
 	m_distance = std::clamp(m_distance, MIN_DISTANCE, MAX_DISTANCE);
 
@@ -85,8 +85,8 @@ Vector3 FollowCamera::ComputeCenter() const
 		return m_lookat;
 	}
 
-	const Vector3 leftPos  = m_leftPlayer->getSRT().pos;
-	const Vector3 rightPos = m_rightPlayer->getSRT().pos;
+	const Vector3 leftPos  = m_leftPlayer->GetSRT().pos;
+	const Vector3 rightPos = m_rightPlayer->GetSRT().pos;
 
 	// 足して半分 = 真ん中
 	Vector3 center = (leftPos + rightPos) * 0.5f;  // 2人の真ん中
@@ -102,8 +102,8 @@ float FollowCamera::ComputeAzimuth() const
 		return m_azimuthRad;
 	}
 
-	const Vector3 leftPos = m_leftPlayer->getSRT().pos;
-	const Vector3 rightPos = m_rightPlayer->getSRT().pos;
+	const Vector3 leftPos = m_leftPlayer->GetSRT().pos;
+	const Vector3 rightPos = m_rightPlayer->GetSRT().pos;
 
 	const float deltaX = rightPos.x - leftPos.x;
 	const float deltaZ = rightPos.z - leftPos.z;
@@ -138,7 +138,7 @@ float FollowCamera::ComputeEdgeDistance() const
 		Vector4(viewProj._14 - viewProj._12, viewProj._24 - viewProj._22, viewProj._34 - viewProj._32, viewProj._44 - viewProj._42),  // 上
 	};
 
-	const Vector3 positions[] = { m_leftPlayer->getSRT().pos, m_rightPlayer->getSRT().pos };
+	const Vector3 positions[] = { m_leftPlayer->GetSRT().pos, m_rightPlayer->GetSRT().pos };
 
 	float nearest = std::numeric_limits<float>::max();
 	for (const Vector4& plane : planes)

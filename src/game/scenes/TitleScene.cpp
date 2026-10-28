@@ -220,21 +220,21 @@ namespace
 	}
 
 	// startSec から durationSec かけての進み具合（0〜1 に止める）
-	float Progress(float seconds, float startSec, float durationSec)
+	float Progress(float elapsedSec, float startSec, float durationSec)
 	{
-		return std::clamp((seconds - startSec) / durationSec, 0.0f, 1.0f);
+		return std::clamp((elapsedSec - startSec) / durationSec, 0.0f, 1.0f);
 	}
 
 	// 濃さを 1 → 0 にする
-	float FadeOutAlpha(float seconds, float startSec, float durationSec)
+	float FadeOutAlpha(float elapsedSec, float startSec, float durationSec)
 	{
-		return 1.0f - Progress(seconds, startSec, durationSec);
+		return 1.0f - Progress(elapsedSec, startSec, durationSec);
 	}
 
 	// 濃さを 0 → 1 にする
-	float FadeInAlpha(float seconds, float startSec, float durationSec)
+	float FadeInAlpha(float elapsedSec, float startSec, float durationSec)
 	{
-		return Progress(seconds, startSec, durationSec);
+		return Progress(elapsedSec, startSec, durationSec);
 	}
 
 	// 切り抜いた絵を背景と同じ縮め方で元の場所に重ねる（widthRatio は横幅の倍率、はばたき用）
@@ -263,7 +263,7 @@ TitleScene::TitleScene()
 {
 }
 
-void TitleScene::init()
+void TitleScene::Init()
 {
 	m_background    = std::make_unique<CSprite>(SCREEN_WIDTH,         SCREEN_HEIGHT,         BACKGROUND_PATH);
 	m_wingLeft      = std::make_unique<CSprite>(WING_LEFT_WIDTH_PX,   WING_LEFT_HEIGHT_PX,   WING_LEFT_PATH);
@@ -300,21 +300,21 @@ void TitleScene::init()
 	AudioEngine::PlayBgm(L"title.wav");
 }
 
-void TitleScene::update(uint64_t deltatime)
+void TitleScene::Update(uint64_t deltaTimeUs)
 {
-	const float deltaSeconds = deltatime / MICROSECONDS_PER_SEC;
+	const float deltaTimeSec = deltaTimeUs / MICROSECONDS_PER_SEC;
 
-	m_elapsedSeconds += deltaSeconds;
+	m_elapsedSec += deltaTimeSec;
 
 	// 見えた瞬間にもう漂っているよう、前から動かしておく
-	m_ambientLights.Update(deltaSeconds);
-	m_wingSparkles.Update(deltaSeconds);
+	m_ambientLights.Update(deltaTimeSec);
+	m_wingSparkles.Update(deltaTimeSec);
 
 	// 最初の絵が消えたら動かさない
-	if (m_introSeconds < SPLASH_FADE_SEC)
+	if (m_introSec < SPLASH_FADE_SEC)
 	{
-		m_splashLights.Update(deltaSeconds);
-		m_splashWingSparkles.Update(deltaSeconds);
+		m_splashLights.Update(deltaTimeSec);
+		m_splashWingSparkles.Update(deltaTimeSec);
 	}
 
 	if (!m_hasPressedAnyKey)
@@ -323,7 +323,7 @@ void TitleScene::update(uint64_t deltatime)
 		return;
 	}
 
-	m_introSeconds += deltaSeconds;
+	m_introSec += deltaTimeSec;
 
 	if (!IsIntroFinished())
 	{
@@ -334,12 +334,12 @@ void TitleScene::update(uint64_t deltatime)
 	Decide();
 }
 
-void TitleScene::draw(uint64_t /*deltatime*/)
+void TitleScene::Draw(uint64_t /*deltaTimeUs*/)
 {
 	// 2D座標（左上が (0,0)）
 	Renderer::SetWorldViewProjection2D();
 
-	const Vector3 scale   (1.0f, 1.0f, 1.0f);
+	const Vector3 scale(1.0f, 1.0f, 1.0f);
 	const Vector3 rotation(0.0f, 0.0f, 0.0f);
 
 	m_background->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f, 0.0f));
@@ -370,7 +370,7 @@ void TitleScene::draw(uint64_t /*deltatime*/)
 	m_lightsDrawTimer.EndFrame();
 }
 
-void TitleScene::dispose()
+void TitleScene::Dispose()
 {
 	// unique_ptr は CSprite だけ消すので、GPU の画像は Dispose で手放す
 	m_background->Dispose();
@@ -449,8 +449,8 @@ void TitleScene::Decide()
 void TitleScene::DrawWings()
 {
 	// どちらも光る枠と同じ「中心 + 振れ幅 × sin」
-	const float flapRatio = WING_FLAP_SCALE_CENTER + WING_FLAP_SCALE_AMPLITUDE * std::sin((2.0f * PI / WING_FLAP_CYCLE_SEC) * m_elapsedSeconds);
-	const float glowAlpha = WINGS_GLOW_ALPHA_CENTER + WINGS_GLOW_ALPHA_AMPLITUDE * std::sin((2.0f * PI / WINGS_GLOW_CYCLE_SEC) * m_elapsedSeconds);
+	const float flapRatio = WING_FLAP_SCALE_CENTER + WING_FLAP_SCALE_AMPLITUDE * std::sin((2.0f * PI / WING_FLAP_CYCLE_SEC) * m_elapsedSec);
+	const float glowAlpha = WINGS_GLOW_ALPHA_CENTER + WINGS_GLOW_ALPHA_AMPLITUDE * std::sin((2.0f * PI / WINGS_GLOW_CYCLE_SEC) * m_elapsedSec);
 
 	DrawMenuPatch(*m_wingLeft,  WING_LEFT_LEFT_PX,  WING_LEFT_TOP_PX,  WING_LEFT_WIDTH_PX,  WING_LEFT_HEIGHT_PX,  flapRatio);
 	DrawMenuPatch(*m_wingRight, WING_RIGHT_LEFT_PX, WING_RIGHT_TOP_PX, WING_RIGHT_WIDTH_PX, WING_RIGHT_HEIGHT_PX, flapRatio);
@@ -465,8 +465,8 @@ void TitleScene::DrawWings()
 void TitleScene::DrawEyesBlink()
 {
 	// 区切りの中の何秒目か（最後の EYES_CLOSED_SEC だけ閉じる）
-	const float secondsInInterval = std::fmod(m_elapsedSeconds, EYES_BLINK_INTERVAL_SEC);
-	if (secondsInInterval < EYES_BLINK_INTERVAL_SEC - EYES_CLOSED_SEC)
+	const float elapsedInIntervalSec = std::fmod(m_elapsedSec, EYES_BLINK_INTERVAL_SEC);
+	if (elapsedInIntervalSec < EYES_BLINK_INTERVAL_SEC - EYES_CLOSED_SEC)
 	{
 		return;
 	}
@@ -477,7 +477,7 @@ void TitleScene::DrawEyesBlink()
 void TitleScene::DrawChoiceFrame()
 {
 	// GLOW_CYCLE_SEC で sin が1周（濃さと大きさに同じ値＝1つの呼吸に見える）
-	const float wave = std::sin((2.0f * PI / GLOW_CYCLE_SEC) * m_elapsedSeconds);
+	const float wave = std::sin((2.0f * PI / GLOW_CYCLE_SEC) * m_elapsedSec);
 
 	const float glowAlpha = GLOW_ALPHA_CENTER + GLOW_ALPHA_AMPLITUDE * wave;
 	const float glowScale = GLOW_SCALE_CENTER + GLOW_SCALE_AMPLITUDE * wave;
@@ -498,10 +498,10 @@ void TitleScene::DrawIntro()
 	}
 
 	// ①②が終わったら消え始める（③）
-	SetSpriteAlpha(*m_intro, FadeOutAlpha(m_introSeconds, SPLASH_FADE_SEC + INTRO_HOLD_SEC, CROSSFADE_SEC));
+	SetSpriteAlpha(*m_intro, FadeOutAlpha(m_introSec, SPLASH_FADE_SEC + INTRO_HOLD_SEC, CROSSFADE_SEC));
 
 	// 残りの割合を2乗して、だんだんゆっくり止める（そのままだと最後にカクッと止まる）
-	const float remaining = 1.0f - Progress(m_introSeconds, 0.0f, INTRO_ZOOM_SEC);
+	const float remaining = 1.0f - Progress(m_introSec, 0.0f, INTRO_ZOOM_SEC);
 	const float zoom      = 1.0f + (INTRO_ZOOM_START_SCALE - 1.0f) * remaining * remaining;
 
 	const Vector3 scale(zoom, zoom, 1.0f);
@@ -518,9 +518,9 @@ void TitleScene::DrawIntroText()
 	}
 
 	// 出てくる濃さ × 消えていく濃さ
-	const float fadeOut       = FadeOutAlpha(m_introSeconds, INTRO_TEXT_FADE_OUT_START_SEC, INTRO_TEXT_FADE_OUT_SEC);
-	const float logoAlpha     = FadeInAlpha(m_introSeconds, INTRO_LOGO_FADE_IN_START_SEC, INTRO_TEXT_FADE_IN_SEC) * fadeOut;
-	const float subtitleAlpha = FadeInAlpha(m_introSeconds, INTRO_SUBTITLE_FADE_IN_START_SEC, INTRO_TEXT_FADE_IN_SEC) * fadeOut;
+	const float fadeOut       = FadeOutAlpha(m_introSec, INTRO_TEXT_FADE_OUT_START_SEC, INTRO_TEXT_FADE_OUT_SEC);
+	const float logoAlpha     = FadeInAlpha(m_introSec, INTRO_LOGO_FADE_IN_START_SEC, INTRO_TEXT_FADE_IN_SEC) * fadeOut;
+	const float subtitleAlpha = FadeInAlpha(m_introSec, INTRO_SUBTITLE_FADE_IN_START_SEC, INTRO_TEXT_FADE_IN_SEC) * fadeOut;
 
 	SetSpriteAlpha(*m_introLogo, logoAlpha);
 	SetSpriteAlpha(*m_introSubtitle, subtitleAlpha);
@@ -533,8 +533,8 @@ void TitleScene::DrawIntroText()
 
 void TitleScene::DrawSplash()
 {
-	// キーを押すまで m_introSeconds は 0 なので、くっきりのまま
-	const float alpha = FadeOutAlpha(m_introSeconds, 0.0f, SPLASH_FADE_SEC);
+	// キーを押すまで m_introSec は 0 なので、くっきりのまま
+	const float alpha = FadeOutAlpha(m_introSec, 0.0f, SPLASH_FADE_SEC);
 
 	// 消えきったら描かない
 	if (alpha <= 0.0f)
@@ -543,7 +543,7 @@ void TitleScene::DrawSplash()
 	}
 
 	// 点滅（中心 + 振れ幅 × sin）
-	const float blinkAlpha = BLINK_ALPHA_CENTER + BLINK_ALPHA_AMPLITUDE * std::sin((2.0f * PI / BLINK_CYCLE_SEC) * m_elapsedSeconds);
+	const float blinkAlpha = BLINK_ALPHA_CENTER + BLINK_ALPHA_AMPLITUDE * std::sin((2.0f * PI / BLINK_CYCLE_SEC) * m_elapsedSec);
 
 	SetSpriteAlpha(*m_splash, alpha);
 
@@ -565,5 +565,5 @@ void TitleScene::DrawSplash()
 
 bool TitleScene::IsIntroFinished() const
 {
-	return m_hasPressedAnyKey && m_introSeconds >= SPLASH_FADE_SEC + INTRO_HOLD_SEC + CROSSFADE_SEC;
+	return m_hasPressedAnyKey && m_introSec >= SPLASH_FADE_SEC + INTRO_HOLD_SEC + CROSSFADE_SEC;
 }

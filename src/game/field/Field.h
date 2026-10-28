@@ -3,15 +3,15 @@
 #include "system/CStaticMesh.h"
 #include "system/CStaticMeshRenderer.h"
 
-class Field : public gameobject
+class Field : public GameObject
 {
 public:
 	explicit Field(SceneBase* scene);
 
-	void init() override;
-	void update(uint64_t deltatime) override;
-	void draw(uint64_t deltatime) override;
-	void dispose() override;
+	void Init() override;
+	void Update(uint64_t deltaTimeUs) override;
+	void Draw(uint64_t deltaTimeUs) override;
+	void Dispose() override;
 
 	// 戦う広場（魔法陣のまわり）。敵を出す範囲に使う。ステージを変えたら測り直す
 	static constexpr float ARENA_CENTER_X = -1.6f;  // 魔法陣の中心

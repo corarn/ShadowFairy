@@ -28,7 +28,7 @@ namespace
 	// RandomEngine は double で返すので float に直す
 	float RandomRange(float min, float max)
 	{
-		return static_cast<float>(RandomEngine::tls().uniformReal(min, max));
+		return static_cast<float>(RandomEngine::Tls().UniformReal(min, max));
 	}
 }
 
@@ -52,12 +52,12 @@ void FloatingLights::Init(const Settings& lightSettings)
 	}
 }
 
-void FloatingLights::Update(float deltaSeconds)
+void FloatingLights::Update(float deltaTimeSec)
 {
 	for (Light& light : m_lights)
 	{
-		light.m_ageSec += deltaSeconds;
-		light.m_y      -= light.m_riseSpeedPxPerSec * deltaSeconds;
+		light.m_ageSec += deltaTimeSec;
+		light.m_y      -= light.m_riseSpeedPxPerSec * deltaTimeSec;
 
 		if (light.m_ageSec >= light.m_lifeSec)
 		{
@@ -151,7 +151,7 @@ void FloatingLights::Respawn(Light& light)
 	light.m_peakAlpha         = RandomRange(m_settings.m_minPeakAlpha, m_settings.m_maxPeakAlpha);
 	light.m_lifeSec           = RandomRange(m_settings.m_minLifeSec, m_settings.m_maxLifeSec);
 	light.m_ageSec            = 0.0f;
-	light.m_color             = LIGHT_COLORS[RandomEngine::tls().uniformInt(0, LIGHT_COLOR_COUNT - 1)];
+	light.m_color             = LIGHT_COLORS[RandomEngine::Tls().UniformInt(0, LIGHT_COLOR_COUNT - 1)];
 }
 
 void FloatingLights::CreateGpuResources()

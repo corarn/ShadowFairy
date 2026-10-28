@@ -20,14 +20,14 @@ namespace
 	constexpr const char* SHADER_3D_KEY = "Shader3D";
 
 	// 羽なし体
-	constexpr const char* PLAYER_MODEL_PATH = "assets/model/ShadowFairy_R5/ShadowFairy_R5_Body.fbx";
+	constexpr const char* PLAYER_MODEL_PATH            = "assets/model/ShadowFairy_R5/ShadowFairy_R5_Body.fbx";
 	// 羽は付け根が原点なので、回すと付け根が軸になる
 	constexpr const char* PLAYER_WING_LEFT_MODEL_PATH  = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingL.fbx";
 	constexpr const char* PLAYER_WING_RIGHT_MODEL_PATH = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingR.fbx";
 	// テクスチャは FBX に埋め込み済み
-	constexpr const char* PLAYER_TEXTURE_DIR = "";
+	constexpr const char* PLAYER_TEXTURE_DIR           = "";
 	// レイヤー：0=背景 1=敵 2=プレイヤー 3=UI
-	constexpr int         PLAYER_LAYER = 2;
+	constexpr int         PLAYER_LAYER                 = 2;
 
 	// 原点をはさんで左右に置く
 	constexpr float PLAYER_START_OFFSET_X = 2.0f;
@@ -49,7 +49,7 @@ PlayScene::PlayScene()
 {
 }
 
-void PlayScene::init()
+void PlayScene::Init()
 {
 	LoadResources();
 
@@ -60,10 +60,10 @@ void PlayScene::init()
 	Player::RefillSharedHp();
 
 	// 地面（生成後に渡す設定がないので返り値は使わない）
-	addGameObject<Field>(FIELD_LAYER);
+	AddGameObject<Field>(FIELD_LAYER);
 
 	// 左手用のプレイヤー（addGameObject の中で init は済んでいる）
-	m_leftPlayer = addGameObject<Player>(PLAYER_LAYER);
+	m_leftPlayer = AddGameObject<Player>(PLAYER_LAYER);
 	m_leftPlayer->SetMoveKeys
 	(
 		DIK_W,
@@ -71,10 +71,10 @@ void PlayScene::init()
 		DIK_A,
 		DIK_D
 	);
-	m_leftPlayer->setPosition(Vector3(-PLAYER_START_OFFSET_X, 0.0f, 0.0f));
+	m_leftPlayer->SetPosition(Vector3(-PLAYER_START_OFFSET_X, 0.0f, 0.0f));
 
 	// 右手用のプレイヤー（違うキーを渡すだけで別々に動く）
-	m_rightPlayer = addGameObject<Player>(PLAYER_LAYER);
+	m_rightPlayer = AddGameObject<Player>(PLAYER_LAYER);
 	m_rightPlayer->SetMoveKeys
 	(
 		DIK_UP,
@@ -82,7 +82,7 @@ void PlayScene::init()
 		DIK_LEFT,
 		DIK_RIGHT
 	);
-	m_rightPlayer->setPosition(Vector3(PLAYER_START_OFFSET_X, 0.0f, 0.0f));
+	m_rightPlayer->SetPosition(Vector3(PLAYER_START_OFFSET_X, 0.0f, 0.0f));
 
 	// 2体がそろってからカメラを作る（コンストラクタで両方渡すため）
 	m_camera = std::make_unique<FollowCamera>(m_leftPlayer, m_rightPlayer);
@@ -91,16 +91,16 @@ void PlayScene::init()
 	m_camera->Update(0);
 
 	// リングはプレイヤーの後に作る（SetPlayers に渡す2体が要る・更新順が後になり同じフレームの位置を読める）
-	m_ring = addGameObject<RingWeapon>(RING_LAYER);
+	m_ring = AddGameObject<RingWeapon>(RING_LAYER);
 	m_ring->SetPlayers(m_leftPlayer, m_rightPlayer);
 
 	// 敵を出す係（敵そのものは update で出す）
 	m_enemySpawner = std::make_unique<EnemySpawner>(this, m_leftPlayer, m_rightPlayer);
 }
 
-void PlayScene::update(uint64_t deltatime)
+void PlayScene::Update(uint64_t deltaTimeUs)
 {
-	UpdateGameObjects(deltatime);
+	UpdateGameObjects(deltaTimeUs);
 
 	// めり込みを離してからカメラに追わせる
 	SeparatePlayers(m_leftPlayer, m_rightPlayer);
@@ -131,16 +131,16 @@ void PlayScene::update(uint64_t deltatime)
 	}
 
 	// プレイヤーの後にカメラ（逆だと1フレーム前の位置を追う）
-	m_camera->Update(deltatime);
+	m_camera->Update(deltaTimeUs);
 
 	// カメラが決まってから配る（プレイヤーは次のフレームで使う＝今見ている画面の向き）
 	const Vector3 screenForward = m_camera->ComputeScreenForward();
 	const Vector3 screenRight   = m_camera->ComputeScreenRight();
-	m_leftPlayer ->SetCameraDirections(screenForward, screenRight);
+	m_leftPlayer->SetCameraDirections(screenForward, screenRight);
 	m_rightPlayer->SetCameraDirections(screenForward, screenRight);
 }
 
-void PlayScene::draw(uint64_t deltatime)
+void PlayScene::Draw(uint64_t deltaTimeUs)
 {
 	// ビュー行列と射影行列を GPU へ（これより前に描かない）
 	m_camera->Draw();
@@ -148,10 +148,10 @@ void PlayScene::draw(uint64_t deltatime)
 	// 全部このシェーダーで描く（オブジェクトごとに言い直さない）
 	ShaderManager::getShader<CShader>(SHADER_3D_KEY)->SetGPU();
 
-	DrawGameObjects(deltatime);
+	DrawGameObjects(deltaTimeUs);
 }
 
-void PlayScene::dispose()
+void PlayScene::Dispose()
 {
 }
 
@@ -170,16 +170,16 @@ void PlayScene::LoadResources()
 	RegisterModel(Enemy::MESH_KEY,             ENEMY_MODEL_PATH,             ENEMY_TEXTURE_DIR);
 }
 
-void PlayScene::UpdateGameObjects(uint64_t deltatime)
+void PlayScene::UpdateGameObjects(uint64_t deltaTimeUs)
 {
 	// 生きているものだけ更新
 	for (auto& objectList : m_gameobjects)  // objectList = ObjectList (vector 1本)
 	{
-		for (auto& object : objectList)     // object = unique_ptr<gameobject>
+		for (auto& object : objectList)     // object = unique_ptr<GameObject>
 		{
-			if (object && !object->isDestroyed())
+			if (object && !object->IsDestroyed())
 			{
-				object->update(deltatime);
+				object->Update(deltaTimeUs);
 			}
 		}
 	}
@@ -188,9 +188,9 @@ void PlayScene::UpdateGameObjects(uint64_t deltatime)
 	for (auto& objectList : m_gameobjects)
 	{
 		std::erase_if(objectList,
-			[](const std::unique_ptr<gameobject>& object)
+			[](const std::unique_ptr<GameObject>& object)
 			{
-				return object == nullptr || object->isDestroyed();
+				return object == nullptr || object->IsDestroyed();
 			});
 	}
 	
@@ -207,19 +207,19 @@ void PlayScene::UpdateGameObjects(uint64_t deltatime)
 	}
 }
 
-void PlayScene::DrawGameObjects(uint64_t deltatime)
+void PlayScene::DrawGameObjects(uint64_t deltaTimeUs)
 {
 	// 奥のレイヤーから描いて手前で上書きする
 	for (auto& objectList : m_gameobjects)
 	{
 		for (auto& object : objectList)
 		{
-			if (!object || object->isDestroyed())
+			if (!object || object->IsDestroyed())
 			{
 				continue;
 			}
 
-			object->draw(deltatime);
+			object->Draw(deltaTimeUs);
 		}
 	}
 }

@@ -2,11 +2,11 @@
 #include "system/renderer.h"
 
 Field::Field(SceneBase* scene)
-	: gameobject(scene)
+	: GameObject(scene)
 {
 }
 
-void Field::init()
+void Field::Init()
 {
 	// 床が y=0 に来るように下げる（プレイヤーも敵も y=0 を地面として動いている）
 	m_srt.pos   = Vector3(0.0f, -STAGE_FLOOR_HEIGHT * STAGE_SCALE, 0.0f);
@@ -18,12 +18,12 @@ void Field::init()
 	m_stageRenderer.Init(m_stageMesh);
 }
 
-void Field::update(uint64_t deltatime)
+void Field::Update(uint64_t deltaTimeUs)
 {
 	// 地面は動かない
 }
 
-void Field::draw(uint64_t deltatime)
+void Field::Draw(uint64_t deltaTimeUs)
 {
 	Matrix4x4 worldMatrix = m_srt.GetMatrix();
 	Renderer::SetWorldMatrix(&worldMatrix);
@@ -32,6 +32,6 @@ void Field::draw(uint64_t deltatime)
 	m_stageRenderer.Draw();
 }
 
-void Field::dispose()
+void Field::Dispose()
 {
 }

@@ -10,7 +10,7 @@ class FollowCamera : public Camera
 public:
 	explicit FollowCamera(Player* left, Player* right);  // PlayScene が直接作るのでここで受け取れる
 
-	void Update(uint64_t deltatime);  // PlayScene の update から毎フレーム呼ぶ
+	void Update(uint64_t deltaTimeUs);  // PlayScene の update から毎フレーム呼ぶ
 
 	// 画面の奥と右（地面の上・長さ1）。プレイヤーの入力をカメラ基準にするため
 	Vector3 ComputeScreenForward() const;

@@ -17,10 +17,10 @@ public:
 
 	explicit TitleScene();
 
-	void init() override;
-	void update(uint64_t deltatime) override;
-	void draw(uint64_t deltatime) override;
-	void dispose() override;
+	void Init() override;
+	void Update(uint64_t deltaTimeUs) override;
+	void Draw(uint64_t deltaTimeUs) override;
+	void Dispose() override;
 
 	static constexpr int BUTTON_COUNT = 4;  // m_labels の大きさに使うので先に書く
 
@@ -61,9 +61,9 @@ private:
 	std::unique_ptr<CSprite> m_splash;
 	std::unique_ptr<CSprite> m_pressAnyKey;
 
-	float m_elapsedSeconds   = 0.0f;   // 光る枠の sin に使う
+	float m_elapsedSec   = 0.0f;   // 光る枠の sin に使う
 	bool  m_hasPressedAnyKey = false;
-	float m_introSeconds     = 0.0f;   // キーを押してからの秒。切り替えのタイミングは全部これ
+	float m_introSec     = 0.0f;   // キーを押してからの秒。切り替えのタイミングは全部これ
 
 	// update から呼ぶ
 	void WaitForAnyKey();

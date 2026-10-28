@@ -8,7 +8,7 @@
 #include <utility>
 
 // ‘O•ûéŒ¾
-class gameobject;
+class GameObject;
 
 // ƒV[ƒ“ƒCƒ“ƒ^ƒtƒF[ƒX
 class IScene // ƒV[ƒ“‚ğ–¼æ‚é‚È‚ç init update draw dispose ‚Ì4‚Â‚Íâ‘Î‚É—pˆÓ‚µ‚ëv‚Æ‚¢‚¤Œ_–ñ‘‚Å‚·B’†gƒ[ƒ‚Ì–ñ‘©–‚¾‚¯‚ÌƒNƒ‰ƒXB
@@ -16,10 +16,10 @@ class IScene // ƒV[ƒ“‚ğ–¼æ‚é‚È‚ç init update draw dispose ‚Ì4‚Â‚Íâ‘Î‚É—pˆÓ‚µ‚
 public:
 	IScene() = default;
 	virtual ~IScene() = default;
-	virtual void init() = 0;
-	virtual void update(uint64_t delta) = 0;  // ‚±‚ÌŠÖ”‚Í’†g‚ğ‘‚©‚È‚¢BŒp³‚µ‚½q‚ª•K‚¸‘‚¯B‘‚©‚È‚©‚Á‚½‚çƒRƒ“ƒpƒCƒ‹ƒGƒ‰[‚É‚·‚é‚¼I
-	virtual void draw(uint64_t delta) = 0;
-	virtual void dispose() = 0;
+	virtual void Init() = 0;
+	virtual void Update(uint64_t delta) = 0;  // ‚±‚ÌŠÖ”‚Í’†g‚ğ‘‚©‚È‚¢BŒp³‚µ‚½q‚ª•K‚¸‘‚¯B‘‚©‚È‚©‚Á‚½‚çƒRƒ“ƒpƒCƒ‹ƒGƒ‰[‚É‚·‚é‚¼I
+	virtual void Draw(uint64_t delta) = 0;
+	virtual void Dispose() = 0;
 };
 
 class SceneBase : public IScene 
@@ -28,7 +28,7 @@ public:
 	static constexpr uint32_t LAYERMAX = 4;  // ‚½‚¾‚Ì’è”BuƒŒƒCƒ„[‚Í4–‡vB”wŒiE“GEƒvƒŒƒCƒ„[EUI ‚İ‚½‚¢‚É•`‰æ‡‚Å•ª‚¯‚é‘z’è
 
 protected:
-	using ObjectList = std::vector<std::unique_ptr<gameobject>>;  // gameobject 1ŒÂ‚ğu‚¿å‚Í©•ª‚¾‚¯v‚Æ‚µ‚Ä•ø‚¦‚éƒ|ƒCƒ“ƒ^B‚¿å‚ªÁ‚¦‚½‚ç’†g‚à©“®‚Å delete ‚³‚ê‚é
+	using ObjectList = std::vector<std::unique_ptr<GameObject>>;  // GameObject 1ŒÂ‚ğu‚¿å‚Í©•ª‚¾‚¯v‚Æ‚µ‚Ä•ø‚¦‚éƒ|ƒCƒ“ƒ^B‚¿å‚ªÁ‚¦‚½‚ç’†g‚à©“®‚Å delete ‚³‚ê‚é
 	using LayerArray = std::array<ObjectList, LAYERMAX>;
 
 	LayerArray m_gameobjects;			// •`‰æEXV‘ÎÛ
@@ -36,12 +36,12 @@ protected:
 
 public:
 	template <typename T>  // T ‚Ì‚Æ‚±‚ë‚ÉD‚«‚ÈƒNƒ‰ƒX–¼‚ğ“ü‚ê‚Äg‚¦‚éŒ^
-	T* addGameObject(int layer)
+	T* AddGameObject(int layer)
 	{
 		assert(layer >= 0 && layer < static_cast<int>(LAYERMAX));
 
 		auto obj = std::make_unique<T>(this);
-		obj->init();
+		obj->Init();
 
 		T* rawPtr = obj.get();
 		m_pendingAddObjects[layer].push_back(std::move(obj));
@@ -54,7 +54,7 @@ public:
 	{
 		for (auto& objectList : m_gameobjects)
 		{
-			for (auto& object : objectList)		// object ‚Í unique_ptr<gameobject>&
+			for (auto& object : objectList)		// object ‚Í unique_ptr<GameObject>&
 			{
 				if (typeid(*object) == typeid(T))	// RTTI ‚ÅŒµ–§‚ÉŒ^ˆê’v‚ğ”»’è
 				{

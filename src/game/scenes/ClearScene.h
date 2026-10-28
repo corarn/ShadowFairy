@@ -14,10 +14,10 @@ public:
 
 	explicit ClearScene();
 
-	void init() override;
-	void update(uint64_t deltatime) override;
-	void draw(uint64_t deltatime) override;
-	void dispose() override;
+	void Init() override;
+	void Update(uint64_t deltaTimeUs) override;
+	void Draw(uint64_t deltaTimeUs) override;
+	void Dispose() override;
 
 private:
 	std::unique_ptr<CSprite> m_clearText;
