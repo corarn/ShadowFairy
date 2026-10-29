@@ -22,15 +22,15 @@ void Enemy::Init()
 	m_meshRenderer  = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
 
 	m_srt.scale = Vector3(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
-	m_srt.rot.x = RADIANS_PER_DEG * MODEL_PITCH_DEG;
+	m_srt.rot.x = RADIANS_PER_DEGREE * MODEL_PITCH_DEGREES;
 }
 
-void Enemy::Update(uint64_t deltaTimeUs)
+void Enemy::Update(uint64_t deltaTimeMicroseconds)
 {
 	switch (m_state)
 	{
 	case EnemyState::Alive:
-		UpdateAttackPhase(deltaTimeUs);
+		UpdateAttackPhase(deltaTimeMicroseconds);
 		break;
 
 	case EnemyState::Dying:
@@ -39,10 +39,10 @@ void Enemy::Update(uint64_t deltaTimeUs)
 	}
 
 	// 前にダメージを受けてからの時間を進める
-	m_damageTimerUs += deltaTimeUs;
+	m_damageTimerMicroseconds += deltaTimeMicroseconds;
 }
 
-void Enemy::Draw(uint64_t deltaTimeUs)
+void Enemy::Draw(uint64_t deltaTimeMicroseconds)
 {
 	// 借りそこねたら描かない（落ちるより原因を追いやすい）
 	if (m_meshRenderer == nullptr)
@@ -51,7 +51,7 @@ void Enemy::Draw(uint64_t deltaTimeUs)
 	}
 	// 見た目だけ回す。m_srt は進む向きにも使うので、コピーを回す
 	SRT drawSrt = m_srt;                                         // コピーを作る
-	drawSrt.rot.y += RADIANS_PER_DEG * MODEL_FACING_OFFSET_DEG;  // コピーだけ 180° 回す
+	drawSrt.rot.y += RADIANS_PER_DEGREE * MODEL_FACING_OFFSET_DEGREES;  // コピーだけ 180° 回す
 
 	Matrix4x4 worldMatrix = drawSrt.GetMatrix();                 // コピーから行列を作る
 	Renderer::SetWorldMatrix(&worldMatrix);                      // それをGPUへ
@@ -73,10 +73,10 @@ void Enemy::SetPlayers(Player* left, Player* right)
 void Enemy::UpdateRingHit(bool isRingHitting)
 {
 	// 入った瞬間だけ（今は当たっている・1フレーム前は当たっていない）。折り返しで入り直したぶんは無敵時間ではじく
-	if (isRingHitting && !m_wasRingHitting && m_damageTimerUs >= DAMAGE_INTERVAL_US)
+	if (isRingHitting && !m_wasRingHitting && m_damageTimerMicroseconds >= DAMAGE_INTERVAL_MICROSECONDS)
 	{
 		m_hp.Damage(RingWeapon::DAMAGE);
-		m_damageTimerUs = 0;
+		m_damageTimerMicroseconds = 0;
 		std::cout << "敵にダメージ" << std::endl;
 
 		if (m_hp.IsEmpty())
@@ -135,7 +135,7 @@ void Enemy::LookAtTarget()
 	m_srt.rot.y = std::atan2(toTarget.x, toTarget.z);
 }
 
-void Enemy::UpdateMove(uint64_t deltaTimeUs)
+void Enemy::UpdateMove(uint64_t deltaTimeMicroseconds)
 {
 	// 追う相手がいなければ止まる
 	Player* target = FindNearestPlayer();
@@ -155,19 +155,19 @@ void Enemy::UpdateMove(uint64_t deltaTimeUs)
 
 	// 今向いているほうへ進む（+Z が正面なので、角度 θ の前は (sinθ, 0, cosθ)）
 	const Vector3 forward(std::sin(m_srt.rot.y), 0.0f, std::cos(m_srt.rot.y));
-	const float deltaTimeSec = deltaTimeUs / MICROSECONDS_PER_SEC;
-	m_srt.pos += forward * MOVE_SPEED_PER_SEC * deltaTimeSec;
+	const float deltaTimeSeconds = deltaTimeMicroseconds / MICROSECONDS_PER_SECOND;
+	m_srt.pos += forward * MOVE_SPEED_PER_SECOND * deltaTimeSeconds;
 }
 
-void Enemy::UpdateAttackPhase(uint64_t deltaTimeUs)
+void Enemy::UpdateAttackPhase(uint64_t deltaTimeMicroseconds)
 {
-	m_attackPhaseTimerUs += deltaTimeUs;
+	m_attackPhaseTimerMicroseconds += deltaTimeMicroseconds;
 
 	switch (m_attackPhase)
 	{
 	case EnemyAI::Chase:
 		LookAtTarget();
-		UpdateMove(deltaTimeUs);
+		UpdateMove(deltaTimeMicroseconds);
 		if (IsOverlappingAnyPlayer())
 		{
 			ChangeAttackPhase(EnemyAI::Windup);
@@ -176,7 +176,7 @@ void Enemy::UpdateAttackPhase(uint64_t deltaTimeUs)
 
 	case EnemyAI::Windup:
 		// 止まって溜める
-		if (m_attackPhaseTimerUs >= WINDUP_DURATION_US)
+		if (m_attackPhaseTimerMicroseconds >= WINDUP_DURATION_MICROSECONDS)
 		{
 			ChangeAttackPhase(EnemyAI::Active);
 		}
@@ -190,14 +190,14 @@ void Enemy::UpdateAttackPhase(uint64_t deltaTimeUs)
 			m_isAttackLanded = true;
 			std::cout << "プレイヤーにダメージ" << std::endl;
 		}
-		if (m_attackPhaseTimerUs >= ACTIVE_DURATION_US)
+		if (m_attackPhaseTimerMicroseconds >= ACTIVE_DURATION_MICROSECONDS)
 		{
 			ChangeAttackPhase(EnemyAI::Cooldown);
 		}
 		break;
 
 	case EnemyAI::Cooldown:
-		if (m_attackPhaseTimerUs >= COOLDOWN_DURATION_US)
+		if (m_attackPhaseTimerMicroseconds >= COOLDOWN_DURATION_MICROSECONDS)
 		{
 			ChangeAttackPhase(EnemyAI::Chase);
 		}
@@ -208,7 +208,7 @@ void Enemy::UpdateAttackPhase(uint64_t deltaTimeUs)
 void Enemy::ChangeAttackPhase(EnemyAI nextPhase)
 {
 	m_attackPhase = nextPhase;
-	m_attackPhaseTimerUs = 0;
+	m_attackPhaseTimerMicroseconds = 0;
 	m_isAttackLanded = false;
 
 	// 0=Chase 1=Windup 2=Active 3=Cooldown

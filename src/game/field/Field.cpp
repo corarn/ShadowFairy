@@ -14,16 +14,16 @@ void Field::Init()
 	m_srt.scale = Vector3(STAGE_SCALE, STAGE_SCALE, STAGE_SCALE);
 
 	// モデルを読んで、GPU に描かせる道具を作る（PlayScene::RegisterModel と同じ）
-	m_stageMesh.Load(MODEL_PATH, TEXTURE_DIR);
+	m_stageMesh.Load(MODEL_PATH, TEXTURE_DIRECTORY);
 	m_stageRenderer.Init(m_stageMesh);
 }
 
-void Field::Update(uint64_t deltaTimeUs)
+void Field::Update(uint64_t deltaTimeMicroseconds)
 {
 	// 地面は動かない
 }
 
-void Field::Draw(uint64_t deltaTimeUs)
+void Field::Draw(uint64_t deltaTimeMicroseconds)
 {
 	Matrix4x4 worldMatrix = m_srt.GetMatrix();
 	Renderer::SetWorldMatrix(&worldMatrix);

@@ -11,8 +11,8 @@ public:
 	explicit Player(SceneBase* scene);  // 親に SceneBase* を渡すのは GameObject の決まり
 
 	void Init() override;
-	void Update(uint64_t deltaTimeUs) override;
-	void Draw(uint64_t deltaTimeUs) override;
+	void Update(uint64_t deltaTimeMicroseconds) override;
+	void Draw(uint64_t deltaTimeMicroseconds) override;
 	void Dispose() override;
 	
 	void SetMoveKeys(int up, int down, int left, int right);                 // 生成後に PlayScene が呼ぶ
@@ -43,29 +43,29 @@ private:
 	CStaticMeshRenderer* m_wingLeftRenderer  = nullptr;
 	CStaticMeshRenderer* m_wingRightRenderer = nullptr;
 
-	float m_elapsedSec = 0.0f;  // 浮遊と羽ばたきの sin のもと
+	float m_elapsedSeconds = 0.0f;  // 浮遊と羽ばたきの sin のもと
 
 	// 画面の奥と右のワールドでの向き。初期値は開始時のカメラ（-Z から +Z を見る）
 	Vector3 m_screenForward = Vector3(0.0f, 0.0f, 1.0f);
 	Vector3 m_screenRight   = Vector3(1.0f, 0.0f, 0.0f);
 
-	void Move(uint64_t deltaTimeUs);
-	void Hover(uint64_t deltaTimeUs);               // 上下に揺らして浮いて見せる
+	void Move(uint64_t deltaTimeMicroseconds);
+	void Hover(uint64_t deltaTimeMicroseconds);               // 上下に揺らして浮いて見せる
 	void DrawWings(const Matrix4x4& bodyMatrix);  // 羽を付け根で回して体にくっつける
 
 	static constexpr int SHARED_MAX_HP = 10;
 
-	static constexpr float MOVE_SPEED_PER_SEC = 6.0f;
+	static constexpr float MOVE_SPEED_PER_SECOND = 6.0f;
 
 	// モデルの向き・大きさ
-	static constexpr float MODEL_FACING_OFFSET_DEG = 180.0f;  // モデルの正面が -Z なので反転
+	static constexpr float MODEL_FACING_OFFSET_DEGREES = 180.0f;  // モデルの正面が -Z なので反転
 	static constexpr float MODEL_SCALE             = 1.0f;    // 最初から身長1.2m（1単位 = 1m）
-	static constexpr float MODEL_PITCH_DEG         = 0.0f;    // 最初から Y が上
+	static constexpr float MODEL_PITCH_DEGREES         = 0.0f;    // 最初から Y が上
 
 	// 浮遊
 	static constexpr float HOVER_CENTER    = 0.4f;  // 地面からの高さ
 	static constexpr float HOVER_AMPLITUDE = 0.2f;  // 上下の振れ幅
-	static constexpr float HOVER_CYCLE_SEC = 2.0f;  // 1往復の時間
+	static constexpr float HOVER_CYCLE_SECONDS = 2.0f;  // 1往復の時間
 
 	// 左の羽の付け根（右は X だけ反対。左右の差は3mmなので鏡で済ませる）
 	static constexpr float WING_ROOT_X = 0.167f;
@@ -73,7 +73,7 @@ private:
 	static constexpr float WING_ROOT_Z = -0.067f;  // Maya では +。assimp の左手系変換で反転する
 
 	// 羽ばたき（-15度〜50度）
-	static constexpr float FLAP_CYCLE_SEC     = 0.5f;   // 浮遊より速くして、羽で浮いて見せる
-	static constexpr float FLAP_CENTER_DEG    = 17.5f;
-	static constexpr float FLAP_AMPLITUDE_DEG = 32.5f;
+	static constexpr float FLAP_CYCLE_SECONDS     = 0.5f;   // 浮遊より速くして、羽で浮いて見せる
+	static constexpr float FLAP_CENTER_DEGREES    = 17.5f;
+	static constexpr float FLAP_AMPLITUDE_DEGREES = 32.5f;
 };

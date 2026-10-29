@@ -66,11 +66,11 @@ void EnemySpawner::SpawnEnemy()
 Vector3 EnemySpawner::ComputeSpawnPosition() const
 {
 	// 向き（どちらへ）と、中心からの距離（どれだけ）を別々に決める
-	const float angleRad = RandomRange(0.0f, 2.0f * PI);
+	const float angleRadians = RandomRange(0.0f, 2.0f * PI);
 	const float distance = Field::ARENA_RADIUS * std::sqrt(RandomRange(0.0f, 1.0f));  // sqrt がないと中心に集まる
 
-	const float x = Field::ARENA_CENTER_X + distance * std::cos(angleRad);
-	const float z = Field::ARENA_CENTER_Z + distance * std::sin(angleRad);
+	const float x = Field::ARENA_CENTER_X + distance * std::cos(angleRadians);
+	const float z = Field::ARENA_CENTER_Z + distance * std::sin(angleRadians);
 
 	return Vector3(x, 0.0f, z);
 }

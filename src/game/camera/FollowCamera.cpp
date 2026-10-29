@@ -9,14 +9,14 @@ FollowCamera::FollowCamera(Player* left, Player* right)
 {
 }
 
-void FollowCamera::Update(uint64_t deltaTimeUs)
+void FollowCamera::Update(uint64_t deltaTimeMicroseconds)
 {
 	const Vector3 center = ComputeCenter();
 
-	const float deltaTimeSec = deltaTimeUs / MICROSECONDS_PER_SEC;
+	const float deltaTimeSeconds = deltaTimeMicroseconds / MICROSECONDS_PER_SECOND;
 
 	// 目標との差を -180〜180度に畳んで、近いほうへ回す
-	float diff = ComputeAzimuth() - m_azimuthRad;
+	float diff = ComputeAzimuth() - m_azimuthRadians;
 	while (diff > PI)  { diff -= 2.0f * PI; }
 	while (diff < -PI) { diff += 2.0f * PI; }
 
@@ -26,30 +26,30 @@ void FollowCamera::Update(uint64_t deltaTimeUs)
 	// 離れているほど強く引き、速いほど強く止める
 	const float acceleration = AZIMUTH_SPRING_CONSTANT * diff - dampening * m_azimuthVelocity;
 
-	m_azimuthVelocity += acceleration    * deltaTimeSec;
-	m_azimuthRad      += m_azimuthVelocity * deltaTimeSec;
+	m_azimuthVelocity += acceleration    * deltaTimeSeconds;
+	m_azimuthRadians      += m_azimuthVelocity * deltaTimeSeconds;
 
 		// 画面の端に近づいたら引き、余裕があれば寄る（間は動かさない）
 	const float edgeDistance = ComputeEdgeDistance();
 	if (edgeDistance < ZOOM_OUT_EDGE)
 	{
-		m_distance += ZOOM_SPEED_PER_SEC * deltaTimeSec;
+		m_distance += ZOOM_SPEED_PER_SECOND * deltaTimeSeconds;
 	}
 	else if (edgeDistance > ZOOM_IN_EDGE)
 	{
-		m_distance -= ZOOM_SPEED_PER_SEC * deltaTimeSec;
+		m_distance -= ZOOM_SPEED_PER_SECOND * deltaTimeSeconds;
 	}
 	m_distance = std::clamp(m_distance, MIN_DISTANCE, MAX_DISTANCE);
 
 	// 度 → ラジアン
-	const float elevationRad = -RADIANS_PER_DEG * ELEVATION_DEG;
+	const float elevationRadians = -RADIANS_PER_DEGREE * ELEVATION_DEGREES;
 
 	// ToCartesian は原点基準なので中間点まで動かす
-	const CPolor3D polar(m_distance, elevationRad, m_azimuthRad);
+	const CPolor3D polar(m_distance, elevationRadians, m_azimuthRadians);
 	m_position = center + polar.ToCartesian();
 
 	// 上方向が視線と平行になるとビュー行列が作れないので、直角に起こした向きを使う
-	const CPolor3D polarUp(m_distance, elevationRad + RADIANS_PER_DEG * RIGHT_ANGLE_DEG, m_azimuthRad);
+	const CPolor3D polarUp(m_distance, elevationRadians + RADIANS_PER_DEGREE * RIGHT_ANGLE_DEGREES, m_azimuthRadians);
 	m_up = polarUp.ToCartesian();
 
 	// 書かないと原点を見たままになる
@@ -99,7 +99,7 @@ float FollowCamera::ComputeAzimuth() const
 	// 2体がそろうまでは今の角度のまま
 	if (m_leftPlayer == nullptr || m_rightPlayer == nullptr)
 	{
-		return m_azimuthRad;
+		return m_azimuthRadians;
 	}
 
 	const Vector3 leftPos = m_leftPlayer->GetSRT().pos;
@@ -111,11 +111,11 @@ float FollowCamera::ComputeAzimuth() const
 	// 重なっていると向きが決まらず角度が飛ぶので、今の角度を保つ
 	if (deltaX * deltaX + deltaZ * deltaZ < MIN_SEPARATION * MIN_SEPARATION)
 	{
-		return m_azimuthRad;
+		return m_azimuthRadians;
 	}
 	
 	// 方位角は +X から +Z へ測る（atan2(z, x)）。そこから直角ずらして回り込む
-	return std::atan2(deltaZ, deltaX) + RADIANS_PER_DEG * AZIMUTH_OFFSET_DEG;
+	return std::atan2(deltaZ, deltaX) + RADIANS_PER_DEGREE * AZIMUTH_OFFSET_DEGREES;
 }
 
 float FollowCamera::ComputeEdgeDistance() const

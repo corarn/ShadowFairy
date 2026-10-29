@@ -12,8 +12,8 @@ public:
 	explicit RingWeapon(SceneBase* scene);  // 親に SceneBase* を渡すのは GameObject の決まり
 
 	void Init() override;
-	void Update(uint64_t deltaTimeUs) override;
-	void Draw(uint64_t deltaTimeUs) override;
+	void Update(uint64_t deltaTimeMicroseconds) override;
+	void Draw(uint64_t deltaTimeMicroseconds) override;
 	void Dispose() override;
 
 	void SetPlayers(Player* left, Player* right);          // 生成後に呼ぶ（addGameObject は make_unique<T>(this) 固定）
@@ -34,9 +34,9 @@ private:
 
 	CStaticMeshRenderer* m_meshRenderer = nullptr;  // 持ち主は MeshManager
 
-	void UpdateMovement(uint64_t deltaTimeUs);      // 端に着いたら折り返す
+	void UpdateMovement(uint64_t deltaTimeMicroseconds);      // 端に着いたら折り返す
 	Vector3 ComputePosition() const;              // 距離から線の上の座標を出す
 
-	static constexpr float SPEED_PER_SEC = 10.0f;
+	static constexpr float SPEED_PER_SECOND = 10.0f;
 	static constexpr float MODEL_SCALE = 0.2f;    // cylinder.obj（直径2m）を 0.4m の輪にする
 };

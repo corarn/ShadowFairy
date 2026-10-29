@@ -18,8 +18,8 @@ public:
 	explicit TitleScene();
 
 	void Init() override;
-	void Update(uint64_t deltaTimeUs) override;
-	void Draw(uint64_t deltaTimeUs) override;
+	void Update(uint64_t deltaTimeMicroseconds) override;
+	void Draw(uint64_t deltaTimeMicroseconds) override;
 	void Dispose() override;
 
 	static constexpr int BUTTON_COUNT = 4;  // m_labels の大きさに使うので先に書く
@@ -43,7 +43,10 @@ private:
 	FloatingLights m_splashLights;
 	FloatingLights m_splashWingSparkles;
 
-	AverageTimer m_lightsDrawTimer{ "FloatingLights draw (410 lights)", 120 };  // インスタンシングの前後を比べる（120フレームごと）
+	AverageTimer m_lightsDrawTimer
+	{
+		"FloatingLights draw (410 lights)", 120  // インスタンシングの前後を比べる（120フレームごと）
+	};
 
 	std::unique_ptr<CSprite> m_choiceFrame;  // 選んでいるボタンに重ねる（1枚を使い回す）
 
@@ -61,9 +64,9 @@ private:
 	std::unique_ptr<CSprite> m_splash;
 	std::unique_ptr<CSprite> m_pressAnyKey;
 
-	float m_elapsedSec   = 0.0f;   // 光る枠の sin に使う
+	float m_elapsedSeconds       = 0.0f;   // 光る枠の sin に使う
 	bool  m_hasPressedAnyKey = false;
-	float m_introSec     = 0.0f;   // キーを押してからの秒。切り替えのタイミングは全部これ
+	float m_introSeconds         = 0.0f;   // キーを押してからの秒。切り替えのタイミングは全部これ
 
 	// update から呼ぶ
 	void WaitForAnyKey();

@@ -15,8 +15,8 @@ public:
 	explicit ClearScene();
 
 	void Init() override;
-	void Update(uint64_t deltaTimeUs) override;
-	void Draw(uint64_t deltaTimeUs) override;
+	void Update(uint64_t deltaTimeMicroseconds) override;
+	void Draw(uint64_t deltaTimeMicroseconds) override;
 	void Dispose() override;
 
 private:

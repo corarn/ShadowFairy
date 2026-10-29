@@ -20,6 +20,6 @@ private:
 
 	std::chrono::steady_clock::time_point m_startTime;
 
-	uint64_t m_totalUs = 0;  // deltaTimeUs と同じくマイクロ秒の整数
+	uint64_t m_totalMicroseconds = 0;  // deltaTimeMicroseconds と同じくマイクロ秒の整数
 	int m_frameCount = 0;
 };

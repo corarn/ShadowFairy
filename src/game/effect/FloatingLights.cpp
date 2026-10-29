@@ -48,18 +48,18 @@ void FloatingLights::Init(const Settings& lightSettings)
 		Respawn(light);
 
 		// 最初だけ年齢をばらばらにする（そろって現れて消えないように）
-		light.m_ageSec = RandomRange(0.0f, light.m_lifeSec);
+		light.m_ageSeconds = RandomRange(0.0f, light.m_lifeSeconds);
 	}
 }
 
-void FloatingLights::Update(float deltaTimeSec)
+void FloatingLights::Update(float deltaTimeSeconds)
 {
 	for (Light& light : m_lights)
 	{
-		light.m_ageSec += deltaTimeSec;
-		light.m_y      -= light.m_riseSpeedPxPerSec * deltaTimeSec;
+		light.m_ageSeconds += deltaTimeSeconds;
+		light.m_y      -= light.m_riseSpeedPixelsPerSecond * deltaTimeSeconds;
 
-		if (light.m_ageSec >= light.m_lifeSec)
+		if (light.m_ageSeconds >= light.m_lifeSeconds)
 		{
 			Respawn(light);
 		}
@@ -79,16 +79,16 @@ void FloatingLights::Draw(float opacity)
 		const Light& light = m_lights[index];
 
 		// 一生を 0〜1 にして sin の山1つ（ふわっと現れて、ふわっと消える）
-		const float lifeProgress = light.m_ageSec / light.m_lifeSec;
+		const float lifeProgress = light.m_ageSeconds / light.m_lifeSeconds;
 		const float alpha        = light.m_peakAlpha * std::sin(PI * lifeProgress) * opacity;
 
 		// 左右の揺れ = 中心 + 振れ幅 × sin
-		const float x = light.m_centerX + light.m_swayAmplitudePx * std::sin((2.0f * PI / light.m_swayCycleSec) * light.m_ageSec);
+		const float x = light.m_centerX + light.m_swayAmplitudePixels * std::sin((2.0f * PI / light.m_swayCycleSeconds) * light.m_ageSeconds);
 
 		InstanceData& instance = m_instances[index];
 		instance.m_centerX = x;
 		instance.m_centerY = light.m_y;
-		instance.m_sizePx  = light.m_sizePx;
+		instance.m_sizePixels  = light.m_sizePixels;
 		instance.m_padding = 0.0f;
 		instance.m_color   = Color(light.m_color.x, light.m_color.y, light.m_color.z, alpha);
 	}
@@ -139,18 +139,18 @@ void FloatingLights::Dispose()
 void FloatingLights::Respawn(Light& light)
 {
 	// 楕円の中にむらなく散らす（半径は平方根をとらないと中心に集まる）
-	const float angleRad    = RandomRange(0.0f, 2.0f * PI);
+	const float angleRadians    = RandomRange(0.0f, 2.0f * PI);
 	const float radiusRatio = std::sqrt(RandomRange(0.0f, 1.0f));
-	light.m_centerX = m_settings.m_spawnCenterX + m_settings.m_spawnRadiusX * radiusRatio * std::cos(angleRad);
-	light.m_y       = m_settings.m_spawnCenterY + m_settings.m_spawnRadiusY * radiusRatio * std::sin(angleRad);
+	light.m_centerX = m_settings.m_spawnCenterX + m_settings.m_spawnRadiusX * radiusRatio * std::cos(angleRadians);
+	light.m_y       = m_settings.m_spawnCenterY + m_settings.m_spawnRadiusY * radiusRatio * std::sin(angleRadians);
 
-	light.m_riseSpeedPxPerSec = RandomRange(m_settings.m_minRiseSpeedPxPerSec, m_settings.m_maxRiseSpeedPxPerSec);
-	light.m_swayAmplitudePx   = RandomRange(m_settings.m_minSwayAmplitudePx, m_settings.m_maxSwayAmplitudePx);
-	light.m_swayCycleSec      = RandomRange(m_settings.m_minSwayCycleSec, m_settings.m_maxSwayCycleSec);
-	light.m_sizePx            = RandomRange(m_settings.m_minSizePx, m_settings.m_maxSizePx);
+	light.m_riseSpeedPixelsPerSecond = RandomRange(m_settings.m_minRiseSpeedPixelsPerSecond, m_settings.m_maxRiseSpeedPixelsPerSecond);
+	light.m_swayAmplitudePixels   = RandomRange(m_settings.m_minSwayAmplitudePixels, m_settings.m_maxSwayAmplitudePixels);
+	light.m_swayCycleSeconds      = RandomRange(m_settings.m_minSwayCycleSeconds, m_settings.m_maxSwayCycleSeconds);
+	light.m_sizePixels            = RandomRange(m_settings.m_minSizePixels, m_settings.m_maxSizePixels);
 	light.m_peakAlpha         = RandomRange(m_settings.m_minPeakAlpha, m_settings.m_maxPeakAlpha);
-	light.m_lifeSec           = RandomRange(m_settings.m_minLifeSec, m_settings.m_maxLifeSec);
-	light.m_ageSec            = 0.0f;
+	light.m_lifeSeconds           = RandomRange(m_settings.m_minLifeSeconds, m_settings.m_maxLifeSeconds);
+	light.m_ageSeconds            = 0.0f;
 	light.m_color             = LIGHT_COLORS[RandomEngine::Tls().UniformInt(0, LIGHT_COLOR_COUNT - 1)];
 }
 

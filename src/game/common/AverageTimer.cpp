@@ -13,7 +13,7 @@ void AverageTimer::Start()
 void AverageTimer::Stop()
 {
 	const auto elapsed = std::chrono::steady_clock::now() - m_startTime;
-	m_totalUs += std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count();
+	m_totalMicroseconds += std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count();
 }
 
 void AverageTimer::EndFrame()
@@ -26,8 +26,8 @@ void AverageTimer::EndFrame()
 	}
 
 	// std::endl で書き出しまでする（ためたままだと閉じたときに消える）
-	std::cout << "[measure] " << m_label << ": " << m_totalUs / m_frameCount << " us/frame (avg of " << m_frameCount << " frames)" << std::endl;
+	std::cout << "[measure] " << m_label << ": " << m_totalMicroseconds / m_frameCount << " us/frame (avg of " << m_frameCount << " frames)" << std::endl;
 
-	m_totalUs = 0;
+	m_totalMicroseconds = 0;
 	m_frameCount = 0;
 }

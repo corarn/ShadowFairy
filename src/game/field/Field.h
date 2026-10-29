@@ -9,8 +9,8 @@ public:
 	explicit Field(SceneBase* scene);
 
 	void Init() override;
-	void Update(uint64_t deltaTimeUs) override;
-	void Draw(uint64_t deltaTimeUs) override;
+	void Update(uint64_t deltaTimeMicroseconds) override;
+	void Draw(uint64_t deltaTimeMicroseconds) override;
 	void Dispose() override;
 
 	// 戦う広場（魔法陣のまわり）。敵を出す範囲に使う。ステージを変えたら測り直す
@@ -24,7 +24,7 @@ private:
 	CStaticMeshRenderer m_stageRenderer;
 
 	static constexpr const char* MODEL_PATH  = "assets/model/stage model/stagemodel.fbx";
-	static constexpr const char* TEXTURE_DIR = "assets/model/stage model";
+	static constexpr const char* TEXTURE_DIRECTORY = "assets/model/stage model";
 
 	static constexpr float STAGE_SCALE        = 65.0f;
 	static constexpr float STAGE_FLOOR_HEIGHT = 0.23f;  // モデルの中での床の高さ。この分だけ下げて床を y=0 に合わせる

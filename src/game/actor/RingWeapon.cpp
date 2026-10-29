@@ -20,13 +20,13 @@ void RingWeapon::Init()
 	m_srt.scale = Vector3(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
 }
 
-void RingWeapon::Update(uint64_t deltaTimeUs)
+void RingWeapon::Update(uint64_t deltaTimeMicroseconds)
 {
-	UpdateMovement(deltaTimeUs);
+	UpdateMovement(deltaTimeMicroseconds);
 	SetPosition(ComputePosition());
 }
 
-void RingWeapon::Draw(uint64_t deltaTimeUs)
+void RingWeapon::Draw(uint64_t deltaTimeMicroseconds)
 {
 	// 借りそこねたら描かない（落ちるより原因を追いやすい）
 	if (m_meshRenderer == nullptr)
@@ -50,7 +50,7 @@ void RingWeapon::SetPlayers(Player* left, Player* right)
 	m_rightPlayer = right;
 }
 
-void RingWeapon::UpdateMovement(uint64_t deltaTimeUs)
+void RingWeapon::UpdateMovement(uint64_t deltaTimeMicroseconds)
 {
 	// 両端がないと動かせない（渡し忘れても落ちないように）
 	if (m_leftPlayer == nullptr || m_rightPlayer == nullptr)
@@ -65,8 +65,8 @@ void RingWeapon::UpdateMovement(uint64_t deltaTimeUs)
 	const float segmentLength = Vector3::Distance(leftPos, rightPos);
 
 	// フレームの長さが変わっても同じ速さにする
-	const float deltaTimeSec = deltaTimeUs / MICROSECONDS_PER_SEC;
-	m_distanceFromLeft += m_direction * SPEED_PER_SEC * deltaTimeSec;
+	const float deltaTimeSeconds = deltaTimeMicroseconds / MICROSECONDS_PER_SECOND;
+	m_distanceFromLeft += m_direction * SPEED_PER_SECOND * deltaTimeSeconds;
 
 	if (m_direction > 0.0f && m_distanceFromLeft >= segmentLength)
 	{

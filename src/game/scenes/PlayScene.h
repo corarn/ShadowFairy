@@ -20,8 +20,8 @@ public:
 	explicit PlayScene();  // 引数を足したときの暗黙の型変換を防ぐ
 
 	void Init() override;
-	void Update(uint64_t deltaTimeUs) override;
-	void Draw(uint64_t deltaTimeUs) override;
+	void Update(uint64_t deltaTimeMicroseconds) override;
+	void Draw(uint64_t deltaTimeMicroseconds) override;
 	void Dispose() override;
 
 private:
@@ -38,15 +38,15 @@ private:
 	
 	void LoadResources();  // init から1回だけ呼ぶ
 
-	void UpdateGameObjects(uint64_t deltaTimeUs);
+	void UpdateGameObjects(uint64_t deltaTimeMicroseconds);
 
-	void DrawGameObjects(uint64_t deltaTimeUs);
+	void DrawGameObjects(uint64_t deltaTimeMicroseconds);
 
 	void RegisterModel   // モデル1つの読み込みと登録
 	(
 		const char* meshKey,
 		const char* modelPath,
-		const char* textureDir
+		const char* textureDirectory
 	);  
 };
 

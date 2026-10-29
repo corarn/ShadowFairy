@@ -25,7 +25,7 @@ namespace
 	constexpr const char* PLAYER_WING_LEFT_MODEL_PATH  = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingL.fbx";
 	constexpr const char* PLAYER_WING_RIGHT_MODEL_PATH = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingR.fbx";
 	// テクスチャは FBX に埋め込み済み
-	constexpr const char* PLAYER_TEXTURE_DIR           = "";
+	constexpr const char* PLAYER_TEXTURE_DIRECTORY           = "";
 	// レイヤー：0=背景 1=敵 2=プレイヤー 3=UI
 	constexpr int         PLAYER_LAYER                 = 2;
 
@@ -34,12 +34,12 @@ namespace
 
 	constexpr const char* RING_MODEL_PATH  = "assets/model/obj/cylinder.obj";
 	// .mtl が外部の画像を指すので置き場所がいる
-	constexpr const char* RING_TEXTURE_DIR = "assets/model/obj";
+	constexpr const char* RING_TEXTURE_DIRECTORY = "assets/model/obj";
 	constexpr int         RING_LAYER       = 2;
 
 	// 敵モデル
 	constexpr const char* ENEMY_MODEL_PATH  = "assets/model/enemy01_model/enemy01.fbx";
-	constexpr const char* ENEMY_TEXTURE_DIR = "assets/model/enemy01_model";
+	constexpr const char* ENEMY_TEXTURE_DIRECTORY = "assets/model/enemy01_model";
 
 	// 地面は一番奥（先に描いて上から塗り重ねる）
 	constexpr int FIELD_LAYER = 0;
@@ -98,9 +98,9 @@ void PlayScene::Init()
 	m_enemySpawner = std::make_unique<EnemySpawner>(this, m_leftPlayer, m_rightPlayer);
 }
 
-void PlayScene::Update(uint64_t deltaTimeUs)
+void PlayScene::Update(uint64_t deltaTimeMicroseconds)
 {
-	UpdateGameObjects(deltaTimeUs);
+	UpdateGameObjects(deltaTimeMicroseconds);
 
 	// めり込みを離してからカメラに追わせる
 	SeparatePlayers(m_leftPlayer, m_rightPlayer);
@@ -131,7 +131,7 @@ void PlayScene::Update(uint64_t deltaTimeUs)
 	}
 
 	// プレイヤーの後にカメラ（逆だと1フレーム前の位置を追う）
-	m_camera->Update(deltaTimeUs);
+	m_camera->Update(deltaTimeMicroseconds);
 
 	// カメラが決まってから配る（プレイヤーは次のフレームで使う＝今見ている画面の向き）
 	const Vector3 screenForward = m_camera->ComputeScreenForward();
@@ -140,7 +140,7 @@ void PlayScene::Update(uint64_t deltaTimeUs)
 	m_rightPlayer->SetCameraDirections(screenForward, screenRight);
 }
 
-void PlayScene::Draw(uint64_t deltaTimeUs)
+void PlayScene::Draw(uint64_t deltaTimeMicroseconds)
 {
 	// ビュー行列と射影行列を GPU へ（これより前に描かない）
 	m_camera->Draw();
@@ -148,7 +148,7 @@ void PlayScene::Draw(uint64_t deltaTimeUs)
 	// 全部このシェーダーで描く（オブジェクトごとに言い直さない）
 	ShaderManager::getShader<CShader>(SHADER_3D_KEY)->SetGPU();
 
-	DrawGameObjects(deltaTimeUs);
+	DrawGameObjects(deltaTimeMicroseconds);
 }
 
 void PlayScene::Dispose()
@@ -163,14 +163,14 @@ void PlayScene::LoadResources()
 	shader->Create("shader/vertexLightingVS.hlsl", "shader/vertexLightingPS.hlsl");
 	ShaderManager::RegisterShader<CShader>(SHADER_3D_KEY, std::move(shader));
 
-	RegisterModel(Player::MESH_KEY,            PLAYER_MODEL_PATH,            PLAYER_TEXTURE_DIR);
-	RegisterModel(Player::WING_LEFT_MESH_KEY,  PLAYER_WING_LEFT_MODEL_PATH,  PLAYER_TEXTURE_DIR);
-	RegisterModel(Player::WING_RIGHT_MESH_KEY, PLAYER_WING_RIGHT_MODEL_PATH, PLAYER_TEXTURE_DIR);
-	RegisterModel(RingWeapon::MESH_KEY,        RING_MODEL_PATH,              RING_TEXTURE_DIR);
-	RegisterModel(Enemy::MESH_KEY,             ENEMY_MODEL_PATH,             ENEMY_TEXTURE_DIR);
+	RegisterModel(Player::MESH_KEY,            PLAYER_MODEL_PATH,            PLAYER_TEXTURE_DIRECTORY);
+	RegisterModel(Player::WING_LEFT_MESH_KEY,  PLAYER_WING_LEFT_MODEL_PATH,  PLAYER_TEXTURE_DIRECTORY);
+	RegisterModel(Player::WING_RIGHT_MESH_KEY, PLAYER_WING_RIGHT_MODEL_PATH, PLAYER_TEXTURE_DIRECTORY);
+	RegisterModel(RingWeapon::MESH_KEY,        RING_MODEL_PATH,              RING_TEXTURE_DIRECTORY);
+	RegisterModel(Enemy::MESH_KEY,             ENEMY_MODEL_PATH,             ENEMY_TEXTURE_DIRECTORY);
 }
 
-void PlayScene::UpdateGameObjects(uint64_t deltaTimeUs)
+void PlayScene::UpdateGameObjects(uint64_t deltaTimeMicroseconds)
 {
 	// 生きているものだけ更新
 	for (auto& objectList : m_gameobjects)  // objectList = ObjectList (vector 1本)
@@ -179,7 +179,7 @@ void PlayScene::UpdateGameObjects(uint64_t deltaTimeUs)
 		{
 			if (object && !object->IsDestroyed())
 			{
-				object->Update(deltaTimeUs);
+				object->Update(deltaTimeMicroseconds);
 			}
 		}
 	}
@@ -207,7 +207,7 @@ void PlayScene::UpdateGameObjects(uint64_t deltaTimeUs)
 	}
 }
 
-void PlayScene::DrawGameObjects(uint64_t deltaTimeUs)
+void PlayScene::DrawGameObjects(uint64_t deltaTimeMicroseconds)
 {
 	// 奥のレイヤーから描いて手前で上書きする
 	for (auto& objectList : m_gameobjects)
@@ -219,17 +219,17 @@ void PlayScene::DrawGameObjects(uint64_t deltaTimeUs)
 				continue;
 			}
 
-			object->Draw(deltaTimeUs);
+			object->Draw(deltaTimeMicroseconds);
 		}
 	}
 }
 
 // モデル1つを読み込んで名前で預ける（テクスチャの置き場所はモデルごとに違う）
-void PlayScene::RegisterModel(const char* meshKey, const char* modelPath, const char* textureDir)
+void PlayScene::RegisterModel(const char* meshKey,const char* modelPath,const char* textureDirectory)
 {
 	// モデルのデータ本体
 	auto mesh = std::make_unique<CStaticMesh>();
-	mesh->Load(modelPath, textureDir);
+	mesh->Load(modelPath, textureDirectory);
 	
 	// GPU に描かせる道具
 	auto meshRenderer = std::make_unique<CStaticMeshRenderer>();

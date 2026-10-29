@@ -22,22 +22,22 @@ public:
 		float m_spawnRadiusX = 0.0f;
 		float m_spawnRadiusY = 0.0f;
 
-		float m_minRiseSpeedPxPerSec = 0.0f;
-		float m_maxRiseSpeedPxPerSec = 0.0f;
-		float m_minSwayAmplitudePx   = 0.0f;
-		float m_maxSwayAmplitudePx   = 0.0f;
-		float m_minSwayCycleSec      = 1.0f;
-		float m_maxSwayCycleSec      = 1.0f;
-		float m_minSizePx            = 0.0f;
-		float m_maxSizePx            = 0.0f;
+		float m_minRiseSpeedPixelsPerSecond = 0.0f;
+		float m_maxRiseSpeedPixelsPerSecond = 0.0f;
+		float m_minSwayAmplitudePixels   = 0.0f;
+		float m_maxSwayAmplitudePixels   = 0.0f;
+		float m_minSwayCycleSeconds      = 1.0f;
+		float m_maxSwayCycleSeconds      = 1.0f;
+		float m_minSizePixels            = 0.0f;
+		float m_maxSizePixels            = 0.0f;
 		float m_minPeakAlpha         = 0.0f;
 		float m_maxPeakAlpha         = 0.0f;
-		float m_minLifeSec           = 1.0f;
-		float m_maxLifeSec           = 1.0f;
+		float m_minLifeSeconds           = 1.0f;
+		float m_maxLifeSeconds           = 1.0f;
 	};
 
 	void Init(const Settings& lightSettings);
-	void Update(float deltaTimeSec);
+	void Update(float deltaTimeSeconds);
 	void Draw(float opacity = 1.0f);  // opacity は全部の粒に掛ける濃さ（下の絵と一緒に消すとき用）
 	void Dispose();
 
@@ -48,15 +48,15 @@ private:
 		float m_centerX = 0.0f;  // 揺れの中心の横位置（ピクセル）
 		float m_y       = 0.0f;
 
-		float m_riseSpeedPxPerSec = 0.0f;
-		float m_swayAmplitudePx   = 0.0f;
-		float m_swayCycleSec      = 0.0f;
-		float m_sizePx            = 0.0f;
+		float m_riseSpeedPixelsPerSecond = 0.0f;
+		float m_swayAmplitudePixels   = 0.0f;
+		float m_swayCycleSeconds      = 0.0f;
+		float m_sizePixels            = 0.0f;
 
 		float m_peakAlpha = 0.0f;  // 一生の真ん中で一番明るくなる濃さ
 
-		float m_ageSec  = 0.0f;
-		float m_lifeSec = 0.0f;
+		float m_ageSeconds  = 0.0f;
+		float m_lifeSeconds = 0.0f;
 
 		Color m_color;
 	};
@@ -66,7 +66,7 @@ private:
 	{
 		float m_centerX;
 		float m_centerY;
-		float m_sizePx;
+		float m_sizePixels;
 		float m_padding;      // 16バイトにそろえるための空き
 		Color m_color;        // 色と濃さ
 	};
