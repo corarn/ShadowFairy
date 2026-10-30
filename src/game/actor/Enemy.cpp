@@ -70,10 +70,12 @@ void Enemy::SetPlayers(Player* left, Player* right)
 	m_rightPlayer = right;
 }
 
-void Enemy::UpdateRingHit(bool isRingHitting)
+void Enemy::UpdateRingHit(bool isRingHit)
 {
-	// 入った瞬間だけ（今は当たっている・1フレーム前は当たっていない）。折り返しで入り直したぶんは無敵時間ではじく
-	if (isRingHitting && !m_wasRingHitting && m_damageTimerMicroseconds >= DAMAGE_INTERVAL_MICROSECONDS)
+	// 入った瞬間＝今は当たっていて、1フレーム前は当たっていなかった
+	const bool isRingReachIn = (isRingHit == true) && (m_isRingHitLastFrame == false);
+
+	if (isRingReachIn && m_damageTimerMicroseconds >= DAMAGE_INTERVAL_MICROSECONDS)
 	{
 		m_hp.Damage(RingWeapon::DAMAGE);
 		m_damageTimerMicroseconds = 0;
@@ -87,7 +89,7 @@ void Enemy::UpdateRingHit(bool isRingHitting)
 		}
 	}
 
-	m_wasRingHitting = isRingHitting;  // 次のフレームの「1フレーム前」になる
+	m_isRingHitLastFrame = isRingHit;  // 次のフレームの「1フレーム前」になる
 }
 
 Player* Enemy::FindNearestPlayer() const

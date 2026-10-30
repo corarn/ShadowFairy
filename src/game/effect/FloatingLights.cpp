@@ -38,8 +38,8 @@ void FloatingLights::Init(const Settings& lightSettings)
 	m_lights.resize(m_settings.m_count);
 	m_instances.resize(m_settings.m_count);
 
-	const bool loaded = m_texture.Load(LIGHT_DOT_PATH);
-	assert(loaded);
+	const bool isTextureLoaded = m_texture.Load(LIGHT_DOT_PATH);
+	assert(isTextureLoaded);
 
 	CreateGpuResources();
 
@@ -145,13 +145,13 @@ void FloatingLights::Respawn(Light& light)
 	light.m_y       = m_settings.m_spawnCenterY + m_settings.m_spawnRadiusY * radiusRatio * std::sin(angleRadians);
 
 	light.m_riseSpeedPixelsPerSecond = RandomRange(m_settings.m_minRiseSpeedPixelsPerSecond, m_settings.m_maxRiseSpeedPixelsPerSecond);
-	light.m_swayAmplitudePixels   = RandomRange(m_settings.m_minSwayAmplitudePixels, m_settings.m_maxSwayAmplitudePixels);
-	light.m_swayCycleSeconds      = RandomRange(m_settings.m_minSwayCycleSeconds, m_settings.m_maxSwayCycleSeconds);
-	light.m_sizePixels            = RandomRange(m_settings.m_minSizePixels, m_settings.m_maxSizePixels);
-	light.m_peakAlpha         = RandomRange(m_settings.m_minPeakAlpha, m_settings.m_maxPeakAlpha);
-	light.m_lifeSeconds           = RandomRange(m_settings.m_minLifeSeconds, m_settings.m_maxLifeSeconds);
-	light.m_ageSeconds            = 0.0f;
-	light.m_color             = LIGHT_COLORS[RandomEngine::Tls().UniformInt(0, LIGHT_COLOR_COUNT - 1)];
+	light.m_swayAmplitudePixels      = RandomRange(m_settings.m_minSwayAmplitudePixels, m_settings.m_maxSwayAmplitudePixels);
+	light.m_swayCycleSeconds         = RandomRange(m_settings.m_minSwayCycleSeconds, m_settings.m_maxSwayCycleSeconds);
+	light.m_sizePixels               = RandomRange(m_settings.m_minSizePixels, m_settings.m_maxSizePixels);
+	light.m_peakAlpha                = RandomRange(m_settings.m_minPeakAlpha, m_settings.m_maxPeakAlpha);
+	light.m_lifeSeconds              = RandomRange(m_settings.m_minLifeSeconds, m_settings.m_maxLifeSeconds);
+	light.m_ageSeconds               = 0.0f;
+	light.m_color                    = LIGHT_COLORS[RandomEngine::Tls().UniformInt(0, LIGHT_COLOR_COUNT - 1)];
 }
 
 void FloatingLights::CreateGpuResources()
@@ -171,8 +171,8 @@ void FloatingLights::CreateGpuResources()
 		blob->Release();
 	}
 
-	const bool created = CreatePixelShader(device, PIXEL_SHADER_PATH, "main", "ps_5_0", m_pixelShader.GetAddressOf());
-	assert(created);
+	const bool isPixelShaderCreated = CreatePixelShader(device, PIXEL_SHADER_PATH, "main", "ps_5_0", m_pixelShader.GetAddressOf());
+	assert(isPixelShaderCreated);
 
 	// 粒の情報のバッファ（シェーダーは StructuredBuffer で読む。毎フレーム書くので DYNAMIC）
 	D3D11_BUFFER_DESC bufferDesc{};

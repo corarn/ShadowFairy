@@ -7,13 +7,13 @@
 namespace
 {
 	// 大きさは画像ファイルと同じ
-	constexpr const char* CLEAR_TEXT_PATH        = "assets/texture/Result/CLEAR.png";
+	constexpr const char* CLEAR_TEXT_PATH            = "assets/texture/Result/CLEAR.png";
 	constexpr int         CLEAR_TEXT_WIDTH_PIXELS    = 1024;
 	constexpr int         CLEAR_TEXT_HEIGHT_PIXELS   = 256;
 	constexpr float       CLEAR_TEXT_CENTER_Y_PIXELS = 300.0f;
 
 	// 位置はタイトルの Press Any Key と同じ
-	constexpr const char* PRESS_SPACE_PATH        = "assets/texture/Result/Press_Space.png";
+	constexpr const char* PRESS_SPACE_PATH            = "assets/texture/Result/Press_Space.png";
 	constexpr int         PRESS_SPACE_WIDTH_PIXELS    = 480;
 	constexpr int         PRESS_SPACE_HEIGHT_PIXELS   = 96;
 	constexpr float       PRESS_SPACE_CENTER_Y_PIXELS = 630.0f;

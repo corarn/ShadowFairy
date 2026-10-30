@@ -22,7 +22,7 @@ public:
 	void SetPlayers(Player* left, Player* right);
 
 	// リングが今当たっているかを毎フレームもらう
-	void UpdateRingHit(bool isRingHitting);
+	void UpdateRingHit(bool isRingHit);
 
 	// 使うモデルの登録名
 	static constexpr const char* MESH_KEY = "Enemy";
@@ -54,7 +54,7 @@ private:
 	Player* m_leftPlayer  = nullptr;
 	Player* m_rightPlayer = nullptr;
 
-	bool m_wasRingHitting = false;  // 1フレーム前の判定。入った瞬間だけダメージにするため
+	bool m_isRingHitLastFrame = false;  // 入った瞬間だけダメージにするため
 
 	Hp m_hp; // 1体ずつ自分のHP
 
@@ -96,5 +96,5 @@ private:
 	static constexpr uint64_t WINDUP_DURATION_MICROSECONDS   = 1000 * MICROSECONDS_PER_MILLISECOND;  // 予兆。このあいだに離れれば避けられる
 	static constexpr uint64_t ACTIVE_DURATION_MICROSECONDS   = 200 * MICROSECONDS_PER_MILLISECOND;   // 当たり判定が出ている
 	static constexpr uint64_t COOLDOWN_DURATION_MICROSECONDS = 500 * MICROSECONDS_PER_MILLISECOND;   // すき。倒しやすくする
-	static constexpr int      ATTACK_DAMAGE        = 1;                                    // 共有HPから減らす量
+	static constexpr int      ATTACK_DAMAGE                  = 1;                                    // 共有HPから減らす量
 };

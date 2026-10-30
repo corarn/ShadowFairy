@@ -65,7 +65,7 @@ private:
 	std::unique_ptr<CSprite> m_pressAnyKey;
 
 	float m_elapsedSeconds       = 0.0f;   // 光る枠の sin に使う
-	bool  m_hasPressedAnyKey = false;
+	bool  m_hasPressedAnyKey     = false;  // もう押したか
 	float m_introSeconds         = 0.0f;   // キーを押してからの秒。切り替えのタイミングは全部これ
 
 	// update から呼ぶ
