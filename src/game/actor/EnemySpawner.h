@@ -32,7 +32,6 @@ private:
 	void SpawnEnemy();                     // 1体出す
 	Vector3 ComputeSpawnPosition() const;  // 広場の中のランダムな場所
 
-	// 敵の数
-	static constexpr int TOTAL_ENEMY_COUNT     = 10;  // 全部で
-	static constexpr int MAX_ALIVE_ENEMY_COUNT = 5;   // 同時に
+	// メンバの最初の値（宣言の所の = ）に使うので .h に置く
+	static constexpr int TOTAL_ENEMY_COUNT = 10;  // 全部で
 };

@@ -1,6 +1,15 @@
 ﻿#include "Field.h"
 #include "system/renderer.h"
 
+namespace
+{
+	constexpr const char* MODEL_PATH        = "assets/model/stage model/stagemodel.fbx";
+	constexpr const char* TEXTURE_DIRECTORY = "assets/model/stage model";
+
+	constexpr float STAGE_SCALE        = 65.0f;
+	constexpr float STAGE_FLOOR_HEIGHT = 0.23f;  // モデルの中での床の高さ。この分だけ下げて床を y=0 に合わせる
+}
+
 Field::Field(SceneBase* scene)
 	: GameObject(scene)
 {

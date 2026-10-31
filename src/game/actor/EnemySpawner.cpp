@@ -9,6 +9,9 @@ namespace
 	// レイヤー：0=背景 1=敵 2=プレイヤー 3=UI
 	constexpr int ENEMY_LAYER = 1;
 
+	// 敵の数
+	constexpr int MAX_ALIVE_ENEMY_COUNT = 5;  // 同時に
+
 	// RandomEngine は double で返すので float に直す
 	float RandomRange(float min, float max)
 	{

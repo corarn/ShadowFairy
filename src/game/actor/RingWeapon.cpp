@@ -6,6 +6,12 @@
 #include "system/renderer.h"
 #include "game/common/Units.h"
 
+namespace
+{
+	constexpr float SPEED_PER_SECOND = 10.0f;
+	constexpr float MODEL_SCALE      = 0.2f;  // cylinder.obj（直径2m）を 0.4m の輪にする
+}
+
 RingWeapon::RingWeapon(SceneBase* scene)
 	: GameObject(scene)
 {

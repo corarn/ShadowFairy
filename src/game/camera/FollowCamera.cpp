@@ -4,6 +4,24 @@
 #include <limits>     // std::numeric_limits
 #include "game/actor/Player.h"
 
+namespace
+{
+	// 中間点を見下ろす角度と距離
+	constexpr float ELEVATION_DEGREES = 35.0f;  // Y軸から測る（見下ろし角 = 90 - これ）
+
+	constexpr float RIGHT_ANGLE_DEGREES     = 90.0f;  // 上方向は見下ろす向きから直角に起こす
+	constexpr float MIN_SEPARATION          = 0.01f;  // これより近いと線の向きが決まらない
+	constexpr float AZIMUTH_SPRING_CONSTANT = 4.0f;   // 回転の速さ
+
+	// 2体が画面から出ないように引く・寄る（GM31 フラスタムカリング）
+	constexpr float MAX_DISTANCE          = 30.0f;   // 引きすぎてキャラが豆粒にならないように
+	constexpr float ZOOM_OUT_EDGE         = 1.5f;    // 端までこれより近いと引く
+	constexpr float ZOOM_IN_EDGE          = 3.0f;    // 端までこれより遠いと寄る。間は動かさない（無いと震える）
+	constexpr float ZOOM_SPEED_PER_SECOND = 10.0f;   // 引く・寄る速さ
+	constexpr float MIN_NORMAL_LENGTH     = 0.0001f; // これより短いと面が作れない（まだ一度も描いていない）
+	constexpr int   SIDE_PLANE_COUNT      = 4;       // 左・右・下・上（手前と奥は見ない）
+}
+
 FollowCamera::FollowCamera(Player* left, Player* right)
 	: m_leftPlayer(left), m_rightPlayer(right)
 {

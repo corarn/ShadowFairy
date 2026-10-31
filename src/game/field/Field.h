@@ -22,10 +22,4 @@ private:
 	// 地面は Field しか使わないので、MeshManager に預けず自分で持つ
 	CStaticMesh m_stageMesh;
 	CStaticMeshRenderer m_stageRenderer;
-
-	static constexpr const char* MODEL_PATH        = "assets/model/stage model/stagemodel.fbx";
-	static constexpr const char* TEXTURE_DIRECTORY = "assets/model/stage model";
-
-	static constexpr float STAGE_SCALE        = 65.0f;
-	static constexpr float STAGE_FLOOR_HEIGHT = 0.23f;  // モデルの中での床の高さ。この分だけ下げて床を y=0 に合わせる
 }; 

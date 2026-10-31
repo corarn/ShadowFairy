@@ -6,6 +6,33 @@
 #include "system/renderer.h"
 #include "game/common/Units.h"
 
+namespace
+{
+	constexpr int SHARED_MAX_HP = 10;
+
+	constexpr float MOVE_SPEED_PER_SECOND = 6.0f;
+
+	// モデルの向き・大きさ
+	constexpr float MODEL_FACING_OFFSET_DEGREES = 180.0f;  // モデルの正面が -Z なので反転
+	constexpr float MODEL_SCALE                 = 1.0f;    // 最初から身長1.2m（1単位 = 1m）
+	constexpr float MODEL_PITCH_DEGREES         = 0.0f;    // 最初から Y が上
+
+	// 浮遊
+	constexpr float HOVER_CENTER        = 0.4f;  // 地面からの高さ
+	constexpr float HOVER_AMPLITUDE     = 0.2f;  // 上下の振れ幅
+	constexpr float HOVER_CYCLE_SECONDS = 2.0f;  // 1往復の時間
+
+	// 左の羽の付け根（右は X だけ反対。左右の差は3mmなので鏡で済ませる）
+	constexpr float WING_ROOT_X =  0.167f;
+	constexpr float WING_ROOT_Y =  0.571f;
+	constexpr float WING_ROOT_Z = -0.067f;  // Maya では +。assimp の左手系変換で反転する
+
+	// 羽ばたき（-15度〜50度）
+	constexpr float FLAP_CYCLE_SECONDS     = 0.5f;   // 浮遊より速くして、羽で浮いて見せる
+	constexpr float FLAP_CENTER_DEGREES    = 17.5f;
+	constexpr float FLAP_AMPLITUDE_DEGREES = 32.5f;
+}
+
 // static メンバーの実体（クラスの中は宣言だけ）
 Hp Player::m_sharedHp(SHARED_MAX_HP);
 

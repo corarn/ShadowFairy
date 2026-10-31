@@ -9,6 +9,29 @@
 #include "game/common/Units.h"
 #include "game/collision/Collision.h"
 
+namespace
+{
+	// 振り向き
+	constexpr float MIN_TARGET_DISTANCE = 0.01f;  // 近いと向きが決まらない
+
+	// 進む・止まる
+	constexpr float MOVE_SPEED_PER_SECOND = 3.0f;  // 速度
+
+	// モデルの向き・大きさ
+	constexpr float MODEL_FACING_OFFSET_DEGREES = 180.0f;  // モデルの正面が -Z なので反転
+	constexpr float MODEL_SCALE                 = 1.0f;
+	constexpr float MODEL_PITCH_DEGREES         = 90.0f;   // 頭が -Zを向いているので起こす
+
+	// HP
+	constexpr int MAX_HP = 30;
+
+	// 攻撃の段階の長さ（数字は仮。遊んでから調整する）
+	constexpr uint64_t WINDUP_DURATION_MICROSECONDS   = 1000 * MICROSECONDS_PER_MILLISECOND;  // 予兆。このあいだに離れれば避けられる
+	constexpr uint64_t ACTIVE_DURATION_MICROSECONDS   = 200 * MICROSECONDS_PER_MILLISECOND;   // 当たり判定が出ている
+	constexpr uint64_t COOLDOWN_DURATION_MICROSECONDS = 500 * MICROSECONDS_PER_MILLISECOND;   // すき。倒しやすくする
+	constexpr int      ATTACK_DAMAGE                  = 1;                                    // 共有HPから減らす量
+}
+
 Enemy::Enemy(SceneBase* scene)
 	: GameObject(scene)
 	, m_hp(MAX_HP)
