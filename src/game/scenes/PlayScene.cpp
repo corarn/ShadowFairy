@@ -25,20 +25,20 @@ namespace
 	constexpr const char* PLAYER_WING_LEFT_MODEL_PATH  = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingL.fbx";
 	constexpr const char* PLAYER_WING_RIGHT_MODEL_PATH = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingR.fbx";
 	// テクスチャは FBX に埋め込み済み
-	constexpr const char* PLAYER_TEXTURE_DIRECTORY           = "";
+	constexpr const char* PLAYER_TEXTURE_DIRECTORY     = "";
 	// レイヤー：0=背景 1=敵 2=プレイヤー 3=UI
 	constexpr int         PLAYER_LAYER                 = 2;
 
 	// 原点をはさんで左右に置く
 	constexpr float PLAYER_START_OFFSET_X = 2.0f;
 
-	constexpr const char* RING_MODEL_PATH  = "assets/model/obj/cylinder.obj";
+	constexpr const char* RING_MODEL_PATH        = "assets/model/obj/cylinder.obj";
 	// .mtl が外部の画像を指すので置き場所がいる
 	constexpr const char* RING_TEXTURE_DIRECTORY = "assets/model/obj";
-	constexpr int         RING_LAYER       = 2;
+	constexpr int         RING_LAYER             = 2;
 
 	// 敵モデル
-	constexpr const char* ENEMY_MODEL_PATH  = "assets/model/enemy01_model/enemy01.fbx";
+	constexpr const char* ENEMY_MODEL_PATH        = "assets/model/enemy01_model/enemy01.fbx";
 	constexpr const char* ENEMY_TEXTURE_DIRECTORY = "assets/model/enemy01_model";
 
 	// 地面は一番奥（先に描いて上から塗り重ねる）

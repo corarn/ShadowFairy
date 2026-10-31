@@ -17,8 +17,14 @@ void FollowCamera::Update(uint64_t deltaTimeMicroseconds)
 
 	// 目標との差を -180〜180度に畳んで、近いほうへ回す
 	float diff = ComputeAzimuth() - m_azimuthRadians;
-	while (diff > PI)  { diff -= 2.0f * PI; }
-	while (diff < -PI) { diff += 2.0f * PI; }
+	while (diff > PI)  
+	{
+		diff -= 2.0f * PI;
+	}
+	while (diff < -PI) 
+	{
+		diff += 2.0f * PI;
+	}
 
 	// 臨界減衰（行き過ぎずに最速で着く）
 	const float dampening = 2.0f * std::sqrt(AZIMUTH_SPRING_CONSTANT);
@@ -26,8 +32,8 @@ void FollowCamera::Update(uint64_t deltaTimeMicroseconds)
 	// 離れているほど強く引き、速いほど強く止める
 	const float acceleration = AZIMUTH_SPRING_CONSTANT * diff - dampening * m_azimuthVelocity;
 
-	m_azimuthVelocity += acceleration    * deltaTimeSeconds;
-	m_azimuthRadians      += m_azimuthVelocity * deltaTimeSeconds;
+	m_azimuthVelocity += acceleration * deltaTimeSeconds;
+	m_azimuthRadians  += m_azimuthVelocity * deltaTimeSeconds;
 
 		// 画面の端に近づいたら引き、余裕があれば寄る（間は動かさない）
 	const float edgeDistance = ComputeEdgeDistance();
@@ -102,7 +108,7 @@ float FollowCamera::ComputeAzimuth() const
 		return m_azimuthRadians;
 	}
 
-	const Vector3 leftPos = m_leftPlayer->GetSRT().pos;
+	const Vector3 leftPos  = m_leftPlayer->GetSRT().pos;
 	const Vector3 rightPos = m_rightPlayer->GetSRT().pos;
 
 	const float deltaX = rightPos.x - leftPos.x;
@@ -138,13 +144,18 @@ float FollowCamera::ComputeEdgeDistance() const
 		Vector4(viewProj._14 - viewProj._12, viewProj._24 - viewProj._22, viewProj._34 - viewProj._32, viewProj._44 - viewProj._42),  // 上
 	};
 
-	const Vector3 positions[] = { m_leftPlayer->GetSRT().pos, m_rightPlayer->GetSRT().pos };
+	const Vector3 positions[] = 
+	{
+		m_leftPlayer->GetSRT().pos,
+		m_rightPlayer->GetSRT().pos
+	};
 
 	float nearest = std::numeric_limits<float>::max();
 	for (const Vector4& plane : planes)
 	{
 		// 法線の長さで割ると、平面の式の答えがそのまま距離（m）になる
-		const float normalLength = std::sqrt(plane.x * plane.x + plane.y * plane.y + plane.z * plane.z);
+		const float normalLength = 
+			std::sqrt(plane.x * plane.x + plane.y * plane.y + plane.z * plane.z);
 
 		// まだ一度も描いていないと行列が空で、面が作れない
 		if (normalLength < MIN_NORMAL_LENGTH)
@@ -155,7 +166,9 @@ float FollowCamera::ComputeEdgeDistance() const
 		for (const Vector3& pos : positions)
 		{
 			// 内側なら＋、外なら−の距離（GM11 平面と点の距離）。体の半径ぶん内側で測る
-			const float signedDistance = (plane.x * pos.x + plane.y * pos.y + plane.z * pos.z + plane.w) / normalLength - Player::BODY_RADIUS;
+			const float signedDistance = 
+				(plane.x * pos.x + plane.y * pos.y + plane.z * pos.z + plane.w)
+				/ normalLength - Player::BODY_RADIUS;
 			nearest = std::min(nearest, signedDistance);
 		}
 	}

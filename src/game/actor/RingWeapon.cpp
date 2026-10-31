@@ -58,7 +58,7 @@ void RingWeapon::UpdateMovement(uint64_t deltaTimeMicroseconds)
 		return;
 	}
 
-	const Vector3 leftPos = m_leftPlayer->GetSRT().pos;
+	const Vector3 leftPos  = m_leftPlayer->GetSRT().pos;
 	const Vector3 rightPos = m_rightPlayer->GetSRT().pos;
 
 	// プレイヤーが動くので毎フレーム計算する
@@ -72,13 +72,13 @@ void RingWeapon::UpdateMovement(uint64_t deltaTimeMicroseconds)
 	{
 		// 右に着いた。はみ出しを戻して折り返す
 		m_distanceFromLeft = segmentLength;
-		m_direction = -1.0f;
+		m_direction        = -1.0f;
 	}
 	else if (m_direction < 0.0f && m_distanceFromLeft <= 0.0f)
 	{
 		// 左に着いた
 		m_distanceFromLeft = 0.0f;
-		m_direction = 1.0f;
+		m_direction        = 1.0f;
 	}
 	else
 	{

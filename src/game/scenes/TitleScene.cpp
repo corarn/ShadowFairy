@@ -70,12 +70,12 @@ namespace
 	constexpr int EYES_CLOSED_HEIGHT_PIXELS = 128;
 
 	// はばたき＝羽の横幅を 0.75〜1.0 倍で行き来（回すと頭に重なる・0.75 より縮めるとほっぺにかかる）
-	constexpr float WING_FLAP_CYCLE_SECONDS       = 1.0f;
+	constexpr float WING_FLAP_CYCLE_SECONDS   = 1.0f;
 	constexpr float WING_FLAP_SCALE_CENTER    = 0.875f;
 	constexpr float WING_FLAP_SCALE_AMPLITUDE = 0.125f;
 
 	// 羽の光＝光った羽の濃さを 0〜1 で行き来（はばたきよりゆっくり）
-	constexpr float WINGS_GLOW_CYCLE_SECONDS       = 3.0f;
+	constexpr float WINGS_GLOW_CYCLE_SECONDS   = 3.0f;
 	constexpr float WINGS_GLOW_ALPHA_CENTER    = 0.5f;
 	constexpr float WINGS_GLOW_ALPHA_AMPLITUDE = 0.5f;
 
@@ -86,67 +86,67 @@ namespace
 	// 画面全体の光の粒
 	constexpr FloatingLights::Settings AMBIENT_LIGHTS =
 	{
-		.m_count                = 90,
-		.m_spawnCenterX         = 640.0f,
-		.m_spawnCenterY         = 470.0f,
-		.m_spawnRadiusX         = 760.0f,
-		.m_spawnRadiusY         = 280.0f,
+		.m_count                       = 90,
+		.m_spawnCenterX                = 640.0f,
+		.m_spawnCenterY                = 470.0f,
+		.m_spawnRadiusX                = 760.0f,
+		.m_spawnRadiusY                = 280.0f,
 		.m_minRiseSpeedPixelsPerSecond = 12.0f,
 		.m_maxRiseSpeedPixelsPerSecond = 35.0f,
-		.m_minSwayAmplitudePixels   = 8.0f,
-		.m_maxSwayAmplitudePixels   = 30.0f,
-		.m_minSwayCycleSeconds      = 3.0f,
-		.m_maxSwayCycleSeconds      = 6.0f,
-		.m_minSizePixels            = 6.0f,
-		.m_maxSizePixels            = 20.0f,
-		.m_minPeakAlpha         = 0.35f,
-		.m_maxPeakAlpha         = 0.9f,
-		.m_minLifeSeconds           = 5.0f,
-		.m_maxLifeSeconds           = 10.0f,
+		.m_minSwayAmplitudePixels      = 8.0f,
+		.m_maxSwayAmplitudePixels      = 30.0f,
+		.m_minSwayCycleSeconds         = 3.0f,
+		.m_maxSwayCycleSeconds         = 6.0f,
+		.m_minSizePixels               = 6.0f,
+		.m_maxSizePixels               = 20.0f,
+		.m_minPeakAlpha                = 0.35f,
+		.m_maxPeakAlpha                = 0.9f,
+		.m_minLifeSeconds              = 5.0f,
+		.m_maxLifeSeconds              = 10.0f,
 	};
 
 	// 羽のまわりの光（小さく・多く・すぐ消える。楕円は羽の光の切り抜き範囲から）
 	constexpr FloatingLights::Settings WING_SPARKLES =
 	{
-		.m_count                = 160,
-		.m_spawnCenterX         = 888.0f,
-		.m_spawnCenterY         = 321.0f,
-		.m_spawnRadiusX         = 291.0f,
-		.m_spawnRadiusY         = 153.0f,
+		.m_count                       = 160,
+		.m_spawnCenterX                = 888.0f,
+		.m_spawnCenterY                = 321.0f,
+		.m_spawnRadiusX                = 291.0f,
+		.m_spawnRadiusY                = 153.0f,
 		.m_minRiseSpeedPixelsPerSecond = 3.0f,
 		.m_maxRiseSpeedPixelsPerSecond = 12.0f,
-		.m_minSwayAmplitudePixels   = 2.0f,
-		.m_maxSwayAmplitudePixels   = 6.0f,
-		.m_minSwayCycleSeconds      = 1.5f,
-		.m_maxSwayCycleSeconds      = 3.0f,
-		.m_minSizePixels            = 2.0f,
-		.m_maxSizePixels            = 6.0f,
-		.m_minPeakAlpha         = 0.6f,
-		.m_maxPeakAlpha         = 1.0f,
-		.m_minLifeSeconds           = 0.6f,
-		.m_maxLifeSeconds           = 1.8f,
+		.m_minSwayAmplitudePixels      = 2.0f,
+		.m_maxSwayAmplitudePixels      = 6.0f,
+		.m_minSwayCycleSeconds         = 1.5f,
+		.m_maxSwayCycleSeconds         = 3.0f,
+		.m_minSizePixels               = 2.0f,
+		.m_maxSizePixels               = 6.0f,
+		.m_minPeakAlpha                = 0.6f,
+		.m_maxPeakAlpha                = 1.0f,
+		.m_minLifeSeconds              = 0.6f,
+		.m_maxLifeSeconds              = 1.8f,
 	};
 
 	// 最初の絵（Title_cat.png）の羽のまわり（猫が小さいので粒も小さく・少なく・狭く）
 	constexpr FloatingLights::Settings SPLASH_WING_SPARKLES =
 	{
-		.m_count                = 70,
-		.m_spawnCenterX         = 1110.0f,
-		.m_spawnCenterY         = 515.0f,
-		.m_spawnRadiusX         = 70.0f,
-		.m_spawnRadiusY         = 55.0f,
+		.m_count                       = 70,
+		.m_spawnCenterX                = 1110.0f,
+		.m_spawnCenterY                = 515.0f,
+		.m_spawnRadiusX                = 70.0f,
+		.m_spawnRadiusY                = 55.0f,
 		.m_minRiseSpeedPixelsPerSecond = 2.0f,
 		.m_maxRiseSpeedPixelsPerSecond = 8.0f,
-		.m_minSwayAmplitudePixels   = 1.0f,
-		.m_maxSwayAmplitudePixels   = 4.0f,
-		.m_minSwayCycleSeconds      = 1.5f,
-		.m_maxSwayCycleSeconds      = 3.0f,
-		.m_minSizePixels            = 1.5f,
-		.m_maxSizePixels            = 4.0f,
-		.m_minPeakAlpha         = 0.6f,
-		.m_maxPeakAlpha         = 1.0f,
-		.m_minLifeSeconds           = 0.6f,
-		.m_maxLifeSeconds           = 1.8f,
+		.m_minSwayAmplitudePixels      = 1.0f,
+		.m_maxSwayAmplitudePixels      = 4.0f,
+		.m_minSwayCycleSeconds         = 1.5f,
+		.m_maxSwayCycleSeconds         = 3.0f,
+		.m_minSizePixels               = 1.5f,
+		.m_maxSizePixels               = 4.0f,
+		.m_minPeakAlpha                = 0.6f,
+		.m_maxPeakAlpha                = 1.0f,
+		.m_minLifeSeconds              = 0.6f,
+		.m_maxLifeSeconds              = 1.8f,
 	};
 
 	// 背景に描かれた枠を測って、画面の大きさに縮めた値
@@ -176,7 +176,7 @@ namespace
 	constexpr float INTRO_SUBTITLE_CENTER_Y_PIXELS = 635.0f;
 
 	// Press Any Key の点滅（濃さ 0.5〜1.0。光る枠より速く「押して」と呼びかける）
-	constexpr float BLINK_CYCLE_SECONDS       = 1.5f;
+	constexpr float BLINK_CYCLE_SECONDS   = 1.5f;
 	constexpr float BLINK_ALPHA_CENTER    = 0.75f;
 	constexpr float BLINK_ALPHA_AMPLITUDE = 0.25f;
 
@@ -204,7 +204,7 @@ namespace
 
 	// 猫のアップは 1.12倍 → 等倍へ引いていく（1.0 より小さいと端にすき間ができる）
 	constexpr float INTRO_ZOOM_START_SCALE = 1.12f;
-	constexpr float INTRO_ZOOM_SECONDS         = SPLASH_FADE_SECONDS + INTRO_HOLD_SECONDS;
+	constexpr float INTRO_ZOOM_SECONDS     = SPLASH_FADE_SECONDS + INTRO_HOLD_SECONDS;
 
 	// 文字が出る秒（「Shadow Fairy」→ 線と「黒の妖精の物語」→ ③の前に両方消える）
 	constexpr float INTRO_LOGO_FADE_IN_START_SECONDS     = 0.9f;
@@ -253,7 +253,7 @@ namespace
 	void SetSpriteAlpha(CSprite& sprite, float alpha)
 	{
 		MATERIAL material{};
-		material.Diffuse       = Color(1.0f, 1.0f, 1.0f, alpha);
+		material.Diffuse = Color(1.0f, 1.0f, 1.0f, alpha);
 		material.TextureEnable = TRUE;
 		sprite.ModifyMtrl(material);
 	}
@@ -265,7 +265,7 @@ TitleScene::TitleScene()
 
 void TitleScene::Init()
 {
-	m_background    = std::make_unique<CSprite>(SCREEN_WIDTH,         SCREEN_HEIGHT,         BACKGROUND_PATH);
+	m_background    = std::make_unique<CSprite>(SCREEN_WIDTH,             SCREEN_HEIGHT,             BACKGROUND_PATH);
 	m_wingLeft      = std::make_unique<CSprite>(WING_LEFT_WIDTH_PIXELS,   WING_LEFT_HEIGHT_PIXELS,   WING_LEFT_PATH);
 	m_wingRight     = std::make_unique<CSprite>(WING_RIGHT_WIDTH_PIXELS,  WING_RIGHT_HEIGHT_PIXELS,  WING_RIGHT_PATH);
 	m_wingLeftGlow  = std::make_unique<CSprite>(WING_LEFT_WIDTH_PIXELS,   WING_LEFT_HEIGHT_PIXELS,   WING_LEFT_GLOW_PATH);
@@ -289,12 +289,12 @@ void TitleScene::Init()
 				LABEL_PATHS.at(button)
 			);
 	}
-
-	m_intro         = std::make_unique<CSprite>(SCREEN_WIDTH, SCREEN_HEIGHT, INTRO_PATH);
-	m_introLogo     = std::make_unique<CSprite>(INTRO_LOGO_WIDTH_PIXELS, INTRO_LOGO_HEIGHT_PIXELS, INTRO_LOGO_PATH);
+	
+	m_intro         = std::make_unique<CSprite>(SCREEN_WIDTH,                SCREEN_HEIGHT,                INTRO_PATH);
+	m_introLogo     = std::make_unique<CSprite>(INTRO_LOGO_WIDTH_PIXELS,     INTRO_LOGO_HEIGHT_PIXELS,     INTRO_LOGO_PATH);
 	m_introSubtitle = std::make_unique<CSprite>(INTRO_SUBTITLE_WIDTH_PIXELS, INTRO_SUBTITLE_HEIGHT_PIXELS, INTRO_SUBTITLE_PATH);
-	m_splash        = std::make_unique<CSprite>(SCREEN_WIDTH, SCREEN_HEIGHT, SPLASH_PATH);
-	m_pressAnyKey   = std::make_unique<CSprite>(PRESS_ANY_KEY_WIDTH_PIXELS, PRESS_ANY_KEY_HEIGHT_PIXELS, PRESS_ANY_KEY_PATH);
+	m_splash        = std::make_unique<CSprite>(SCREEN_WIDTH,                SCREEN_HEIGHT,                SPLASH_PATH);
+	m_pressAnyKey   = std::make_unique<CSprite>(PRESS_ANY_KEY_WIDTH_PIXELS,  PRESS_ANY_KEY_HEIGHT_PIXELS,  PRESS_ANY_KEY_PATH);
 
 	// タイトルの曲
 	AudioEngine::PlayBgm(L"title.wav");
@@ -449,7 +449,7 @@ void TitleScene::Decide()
 void TitleScene::DrawWings()
 {
 	// どちらも光る枠と同じ「中心 + 振れ幅 × sin」
-	const float flapRatio = WING_FLAP_SCALE_CENTER + WING_FLAP_SCALE_AMPLITUDE * std::sin((2.0f * PI / WING_FLAP_CYCLE_SECONDS) * m_elapsedSeconds);
+	const float flapRatio = WING_FLAP_SCALE_CENTER  + WING_FLAP_SCALE_AMPLITUDE  * std::sin((2.0f * PI / WING_FLAP_CYCLE_SECONDS)  * m_elapsedSeconds);
 	const float glowAlpha = WINGS_GLOW_ALPHA_CENTER + WINGS_GLOW_ALPHA_AMPLITUDE * std::sin((2.0f * PI / WINGS_GLOW_CYCLE_SECONDS) * m_elapsedSeconds);
 
 	DrawMenuPatch(*m_wingLeft,  WING_LEFT_LEFT_PIXELS,  WING_LEFT_TOP_PIXELS,  WING_LEFT_WIDTH_PIXELS,  WING_LEFT_HEIGHT_PIXELS,  flapRatio);
@@ -458,8 +458,8 @@ void TitleScene::DrawWings()
 	// 光った羽を同じ縮め方で重ねる（濃さ 0 = ふつう、1 = 光った羽）
 	SetSpriteAlpha(*m_wingLeftGlow,  glowAlpha);
 	SetSpriteAlpha(*m_wingRightGlow, glowAlpha);
-	DrawMenuPatch(*m_wingLeftGlow,  WING_LEFT_LEFT_PIXELS,  WING_LEFT_TOP_PIXELS,  WING_LEFT_WIDTH_PIXELS,  WING_LEFT_HEIGHT_PIXELS,  flapRatio);
-	DrawMenuPatch(*m_wingRightGlow, WING_RIGHT_LEFT_PIXELS, WING_RIGHT_TOP_PIXELS, WING_RIGHT_WIDTH_PIXELS, WING_RIGHT_HEIGHT_PIXELS, flapRatio);
+	DrawMenuPatch (*m_wingLeftGlow,  WING_LEFT_LEFT_PIXELS,  WING_LEFT_TOP_PIXELS,  WING_LEFT_WIDTH_PIXELS,  WING_LEFT_HEIGHT_PIXELS,  flapRatio);
+	DrawMenuPatch (*m_wingRightGlow, WING_RIGHT_LEFT_PIXELS, WING_RIGHT_TOP_PIXELS, WING_RIGHT_WIDTH_PIXELS, WING_RIGHT_HEIGHT_PIXELS, flapRatio);
 }
 
 void TitleScene::DrawEyesBlink()
@@ -526,8 +526,8 @@ void TitleScene::DrawIntroText()
 
 	// 出てくる濃さ × 消えていく濃さ
 	const float fadeOut       = FadeOutAlpha(m_introSeconds, INTRO_TEXT_FADE_OUT_START_SECONDS,    INTRO_TEXT_FADE_OUT_SECONDS);
-	const float logoAlpha     = FadeInAlpha(m_introSeconds, INTRO_LOGO_FADE_IN_START_SECONDS,     INTRO_TEXT_FADE_IN_SECONDS) * fadeOut;
-	const float subtitleAlpha = FadeInAlpha(m_introSeconds, INTRO_SUBTITLE_FADE_IN_START_SECONDS, INTRO_TEXT_FADE_IN_SECONDS) * fadeOut;
+	const float logoAlpha     = FadeInAlpha (m_introSeconds, INTRO_LOGO_FADE_IN_START_SECONDS,     INTRO_TEXT_FADE_IN_SECONDS) * fadeOut;
+	const float subtitleAlpha = FadeInAlpha (m_introSeconds, INTRO_SUBTITLE_FADE_IN_START_SECONDS, INTRO_TEXT_FADE_IN_SECONDS) * fadeOut;
 
 	SetSpriteAlpha(*m_introLogo, logoAlpha);
 	SetSpriteAlpha(*m_introSubtitle, subtitleAlpha);

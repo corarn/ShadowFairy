@@ -30,7 +30,7 @@ public:
 	static constexpr float BODY_RADIUS = 0.33f;  // 当たりの大きさ。キャラの大きさが変わったら見直す
 
 private:
-	static Hp m_sharedHp;                       // 2体で1つ（普通のメンバーだと2個できる）
+	static Hp m_sharedHp;  // 2体で1つ（普通のメンバーだと2個できる）
 
 	// 操作に使うキー
 	int m_upKey    = 0;
@@ -50,7 +50,7 @@ private:
 	Vector3 m_screenRight   = Vector3(1.0f, 0.0f, 0.0f);
 
 	void Move(uint64_t deltaTimeMicroseconds);
-	void Hover(uint64_t deltaTimeMicroseconds);               // 上下に揺らして浮いて見せる
+	void Hover(uint64_t deltaTimeMicroseconds);   // 上下に揺らして浮いて見せる
 	void DrawWings(const Matrix4x4& bodyMatrix);  // 羽を付け根で回して体にくっつける
 
 	static constexpr int SHARED_MAX_HP = 10;
@@ -59,17 +59,17 @@ private:
 
 	// モデルの向き・大きさ
 	static constexpr float MODEL_FACING_OFFSET_DEGREES = 180.0f;  // モデルの正面が -Z なので反転
-	static constexpr float MODEL_SCALE             = 1.0f;    // 最初から身長1.2m（1単位 = 1m）
+	static constexpr float MODEL_SCALE                 = 1.0f;    // 最初から身長1.2m（1単位 = 1m）
 	static constexpr float MODEL_PITCH_DEGREES         = 0.0f;    // 最初から Y が上
 
 	// 浮遊
-	static constexpr float HOVER_CENTER    = 0.4f;  // 地面からの高さ
-	static constexpr float HOVER_AMPLITUDE = 0.2f;  // 上下の振れ幅
+	static constexpr float HOVER_CENTER        = 0.4f;  // 地面からの高さ
+	static constexpr float HOVER_AMPLITUDE     = 0.2f;  // 上下の振れ幅
 	static constexpr float HOVER_CYCLE_SECONDS = 2.0f;  // 1往復の時間
 
 	// 左の羽の付け根（右は X だけ反対。左右の差は3mmなので鏡で済ませる）
-	static constexpr float WING_ROOT_X = 0.167f;
-	static constexpr float WING_ROOT_Y = 0.571f;
+	static constexpr float WING_ROOT_X =  0.167f;
+	static constexpr float WING_ROOT_Y =  0.571f;
 	static constexpr float WING_ROOT_Z = -0.067f;  // Maya では +。assimp の左手系変換で反転する
 
 	// 羽ばたき（-15度〜50度）

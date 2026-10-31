@@ -30,13 +30,13 @@ private:
 	Player* m_rightPlayer = nullptr;
 
 	float m_distanceFromLeft = 0.0f;  // 左のプレイヤーからの距離
-	float m_direction = 1.0f;         // +1 = 右へ、-1 = 左へ
+	float m_direction        = 1.0f;  // +1 = 右へ、-1 = 左へ
 
 	CStaticMeshRenderer* m_meshRenderer = nullptr;  // 持ち主は MeshManager
 
-	void UpdateMovement(uint64_t deltaTimeMicroseconds);      // 端に着いたら折り返す
-	Vector3 ComputePosition() const;              // 距離から線の上の座標を出す
+	void UpdateMovement(uint64_t deltaTimeMicroseconds);  // 端に着いたら折り返す
+	Vector3 ComputePosition() const;                      // 距離から線の上の座標を出す
 
 	static constexpr float SPEED_PER_SECOND = 10.0f;
-	static constexpr float MODEL_SCALE = 0.2f;    // cylinder.obj（直径2m）を 0.4m の輪にする
+	static constexpr float MODEL_SCALE      = 0.2f;  // cylinder.obj（直径2m）を 0.4m の輪にする
 };

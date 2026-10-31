@@ -19,7 +19,7 @@ Enemy::Enemy(SceneBase* scene)
 void Enemy::Init()
 {
 	// PlayScene が MeshManager に預けたモデルを借りる
-	m_meshRenderer  = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
+	m_meshRenderer = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
 
 	m_srt.scale = Vector3(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
 	m_srt.rot.x = RADIANS_PER_DEGREE * MODEL_PITCH_DEGREES;
@@ -50,12 +50,12 @@ void Enemy::Draw(uint64_t deltaTimeMicroseconds)
 		return;
 	}
 	// 見た目だけ回す。m_srt は進む向きにも使うので、コピーを回す
-	SRT drawSrt = m_srt;                                         // コピーを作る
+	SRT drawSrt = m_srt;                                                // コピーを作る
 	drawSrt.rot.y += RADIANS_PER_DEGREE * MODEL_FACING_OFFSET_DEGREES;  // コピーだけ 180° 回す
 
-	Matrix4x4 worldMatrix = drawSrt.GetMatrix();                 // コピーから行列を作る
-	Renderer::SetWorldMatrix(&worldMatrix);                      // それをGPUへ
-	m_meshRenderer->Draw();                                      // 描く
+	Matrix4x4 worldMatrix = drawSrt.GetMatrix();  // コピーから行列を作る
+	Renderer::SetWorldMatrix(&worldMatrix);       // それをGPUへ
+	m_meshRenderer->Draw();                       // 描く
 }
 
 void Enemy::Dispose()
@@ -209,9 +209,9 @@ void Enemy::UpdateAttackPhase(uint64_t deltaTimeMicroseconds)
 
 void Enemy::ChangeAttackPhase(EnemyAI nextPhase)
 {
-	m_attackPhase = nextPhase;
+	m_attackPhase                  = nextPhase;
 	m_attackPhaseTimerMicroseconds = 0;
-	m_isAttackLanded = false;
+	m_isAttackLanded               = false;
 
 	// 0=Chase 1=Windup 2=Active 3=Cooldown
 	std::cout << "攻撃の段階：" << static_cast<int>(nextPhase) << std::endl;

@@ -125,7 +125,7 @@ void Player::Move(uint64_t deltaTimeMicroseconds)
 
 	// フレームの長さが変わっても同じ速さにする
 	const float deltaTimeSeconds = deltaTimeMicroseconds / MICROSECONDS_PER_SECOND;
-	const float distance     = MOVE_SPEED_PER_SECOND * deltaTimeSeconds;
+	const float distance         = MOVE_SPEED_PER_SECOND * deltaTimeSeconds;
 
 	m_srt.pos.x += worldX * distance;
 	m_srt.pos.z += worldZ * distance;
@@ -155,12 +155,22 @@ void Player::DrawWings(const Matrix4x4& bodyMatrix)
 	// 付け根で回す → 付け根の位置へ運ぶ → 体と一緒に動かす（右は X と回す向きが逆）
 	Matrix4x4 leftMatrix =
 		Matrix4x4::CreateRotationZ(flapRadians) *
-		Matrix4x4::CreateTranslation(WING_ROOT_X, WING_ROOT_Y, WING_ROOT_Z) *
+		Matrix4x4::CreateTranslation
+		(
+			WING_ROOT_X,
+			WING_ROOT_Y,
+			WING_ROOT_Z
+		) *
 		bodyMatrix;
 
 	Matrix4x4 rightMatrix =
 		Matrix4x4::CreateRotationZ(-flapRadians) *
-		Matrix4x4::CreateTranslation(-WING_ROOT_X, WING_ROOT_Y, WING_ROOT_Z) *
+		Matrix4x4::CreateTranslation
+		(
+			-WING_ROOT_X, 
+			WING_ROOT_Y,
+			WING_ROOT_Z
+		) *
 		bodyMatrix;
 
 	Renderer::SetWorldMatrix(&leftMatrix);

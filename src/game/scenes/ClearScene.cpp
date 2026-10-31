@@ -25,7 +25,7 @@ ClearScene::ClearScene()
 
 void ClearScene::Init()
 {
-	m_clearText  = std::make_unique<CSprite>(CLEAR_TEXT_WIDTH_PIXELS, CLEAR_TEXT_HEIGHT_PIXELS, CLEAR_TEXT_PATH);
+	m_clearText  = std::make_unique<CSprite>(CLEAR_TEXT_WIDTH_PIXELS,  CLEAR_TEXT_HEIGHT_PIXELS,  CLEAR_TEXT_PATH);
 	m_pressSpace = std::make_unique<CSprite>(PRESS_SPACE_WIDTH_PIXELS, PRESS_SPACE_HEIGHT_PIXELS, PRESS_SPACE_PATH);
 }
 

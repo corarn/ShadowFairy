@@ -24,16 +24,16 @@ public:
 
 		float m_minRiseSpeedPixelsPerSecond = 0.0f;
 		float m_maxRiseSpeedPixelsPerSecond = 0.0f;
-		float m_minSwayAmplitudePixels   = 0.0f;
-		float m_maxSwayAmplitudePixels   = 0.0f;
-		float m_minSwayCycleSeconds      = 1.0f;
-		float m_maxSwayCycleSeconds      = 1.0f;
-		float m_minSizePixels            = 0.0f;
-		float m_maxSizePixels            = 0.0f;
-		float m_minPeakAlpha         = 0.0f;
-		float m_maxPeakAlpha         = 0.0f;
-		float m_minLifeSeconds           = 1.0f;
-		float m_maxLifeSeconds           = 1.0f;
+		float m_minSwayAmplitudePixels      = 0.0f;
+		float m_maxSwayAmplitudePixels      = 0.0f;
+		float m_minSwayCycleSeconds         = 1.0f;
+		float m_maxSwayCycleSeconds         = 1.0f;
+		float m_minSizePixels               = 0.0f;
+		float m_maxSizePixels               = 0.0f;
+		float m_minPeakAlpha                = 0.0f;
+		float m_maxPeakAlpha                = 0.0f;
+		float m_minLifeSeconds              = 1.0f;
+		float m_maxLifeSeconds              = 1.0f;
 	};
 
 	void Init(const Settings& lightSettings);
@@ -49,9 +49,9 @@ private:
 		float m_y       = 0.0f;
 
 		float m_riseSpeedPixelsPerSecond = 0.0f;
-		float m_swayAmplitudePixels   = 0.0f;
-		float m_swayCycleSeconds      = 0.0f;
-		float m_sizePixels            = 0.0f;
+		float m_swayAmplitudePixels      = 0.0f;
+		float m_swayCycleSeconds         = 0.0f;
+		float m_sizePixels               = 0.0f;
 
 		float m_peakAlpha = 0.0f;  // 一生の真ん中で一番明るくなる濃さ
 
@@ -67,8 +67,8 @@ private:
 		float m_centerX;
 		float m_centerY;
 		float m_sizePixels;
-		float m_padding;      // 16バイトにそろえるための空き
-		Color m_color;        // 色と濃さ
+		float m_padding;  // 16バイトにそろえるための空き
+		Color m_color;    // 色と濃さ
 	};
 
 	Settings m_settings;

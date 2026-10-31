@@ -23,7 +23,7 @@ private:
 	CStaticMesh m_stageMesh;
 	CStaticMeshRenderer m_stageRenderer;
 
-	static constexpr const char* MODEL_PATH  = "assets/model/stage model/stagemodel.fbx";
+	static constexpr const char* MODEL_PATH        = "assets/model/stage model/stagemodel.fbx";
 	static constexpr const char* TEXTURE_DIRECTORY = "assets/model/stage model";
 
 	static constexpr float STAGE_SCALE        = 65.0f;

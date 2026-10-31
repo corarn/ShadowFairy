@@ -7,13 +7,13 @@
 namespace
 {
 	// 大きさは画像ファイルと同じ
-	constexpr const char* GAME_OVER_TEXT_PATH        = "assets/texture/Result/GAME_OVER.png";
+	constexpr const char* GAME_OVER_TEXT_PATH            = "assets/texture/Result/GAME_OVER.png";
 	constexpr int         GAME_OVER_TEXT_WIDTH_PIXELS    = 1024;
 	constexpr int         GAME_OVER_TEXT_HEIGHT_PIXELS   = 256;
 	constexpr float       GAME_OVER_TEXT_CENTER_Y_PIXELS = 300.0f;
 
 	// 位置はタイトルの Press Any Key と同じ
-	constexpr const char* PRESS_SPACE_PATH        = "assets/texture/Result/Press_Space.png";
+	constexpr const char* PRESS_SPACE_PATH            = "assets/texture/Result/Press_Space.png";
 	constexpr int         PRESS_SPACE_WIDTH_PIXELS    = 480;
 	constexpr int         PRESS_SPACE_HEIGHT_PIXELS   = 96;
 	constexpr float       PRESS_SPACE_CENTER_Y_PIXELS = 630.0f;
@@ -26,7 +26,7 @@ GameOverScene::GameOverScene()
 void GameOverScene::Init()
 {
 	m_gameOverText = std::make_unique<CSprite>(GAME_OVER_TEXT_WIDTH_PIXELS, GAME_OVER_TEXT_HEIGHT_PIXELS, GAME_OVER_TEXT_PATH);
-	m_pressSpace   = std::make_unique<CSprite>(PRESS_SPACE_WIDTH_PIXELS, PRESS_SPACE_HEIGHT_PIXELS, PRESS_SPACE_PATH);
+	m_pressSpace   = std::make_unique<CSprite>(PRESS_SPACE_WIDTH_PIXELS,    PRESS_SPACE_HEIGHT_PIXELS,    PRESS_SPACE_PATH);
 }
 
 void GameOverScene::Update(uint64_t /*deltaTimeMicroseconds*/)

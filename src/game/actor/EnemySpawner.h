@@ -15,7 +15,7 @@ public:
 	void Update();  // 倒れた敵を忘れて、足りないぶんを出す
 
 	const std::vector<Enemy*>& GetEnemies() const;  // 今いる敵（当たり判定で使う）
-	bool IsAllDefeated() const;  // 全部出しきって、全部倒したか（クリアの条件）
+	bool IsAllDefeated() const;                     // 全部出しきって、全部倒したか（クリアの条件）
 
 private:
 	SceneBase* m_scene = nullptr;  // 敵を作るのはシーン（addGameObject）
@@ -33,6 +33,6 @@ private:
 	Vector3 ComputeSpawnPosition() const;  // 広場の中のランダムな場所
 
 	// 敵の数
-	static constexpr int TOTAL_ENEMY_COUNT = 10;  // 全部で
+	static constexpr int TOTAL_ENEMY_COUNT     = 10;  // 全部で
 	static constexpr int MAX_ALIVE_ENEMY_COUNT = 5;   // 同時に
 };

@@ -57,7 +57,7 @@ void FloatingLights::Update(float deltaTimeSeconds)
 	for (Light& light : m_lights)
 	{
 		light.m_ageSeconds += deltaTimeSeconds;
-		light.m_y      -= light.m_riseSpeedPixelsPerSecond * deltaTimeSeconds;
+		light.m_y -= light.m_riseSpeedPixelsPerSecond * deltaTimeSeconds;
 
 		if (light.m_ageSeconds >= light.m_lifeSeconds)
 		{
@@ -86,11 +86,11 @@ void FloatingLights::Draw(float opacity)
 		const float x = light.m_centerX + light.m_swayAmplitudePixels * std::sin((2.0f * PI / light.m_swayCycleSeconds) * light.m_ageSeconds);
 
 		InstanceData& instance = m_instances[index];
-		instance.m_centerX = x;
-		instance.m_centerY = light.m_y;
+		instance.m_centerX     = x;
+		instance.m_centerY     = light.m_y;
 		instance.m_sizePixels  = light.m_sizePixels;
-		instance.m_padding = 0.0f;
-		instance.m_color   = Color(light.m_color.x, light.m_color.y, light.m_color.z, alpha);
+		instance.m_padding     = 0.0f;
+		instance.m_color       = Color(light.m_color.x, light.m_color.y, light.m_color.z, alpha);
 	}
 
 	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
@@ -139,8 +139,8 @@ void FloatingLights::Dispose()
 void FloatingLights::Respawn(Light& light)
 {
 	// 楕円の中にむらなく散らす（半径は平方根をとらないと中心に集まる）
-	const float angleRadians    = RandomRange(0.0f, 2.0f * PI);
-	const float radiusRatio = std::sqrt(RandomRange(0.0f, 1.0f));
+	const float angleRadians = RandomRange(0.0f, 2.0f * PI);
+	const float radiusRatio  = std::sqrt(RandomRange(0.0f, 1.0f));
 	light.m_centerX = m_settings.m_spawnCenterX + m_settings.m_spawnRadiusX * radiusRatio * std::cos(angleRadians);
 	light.m_y       = m_settings.m_spawnCenterY + m_settings.m_spawnRadiusY * radiusRatio * std::sin(angleRadians);
 

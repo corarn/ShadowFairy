@@ -1,7 +1,8 @@
 ﻿#include "AverageTimer.h"
 #include <iostream>
 
-AverageTimer::AverageTimer(const char* label, int sampleFrames) : m_label(label), m_sampleFrames(sampleFrames)
+AverageTimer::AverageTimer(const char* label, int sampleFrames)
+	: m_label(label), m_sampleFrames(sampleFrames)
 {
 }
 
@@ -29,5 +30,5 @@ void AverageTimer::EndFrame()
 	std::cout << "[measure] " << m_label << ": " << m_totalMicroseconds / m_frameCount << " us/frame (avg of " << m_frameCount << " frames)" << std::endl;
 
 	m_totalMicroseconds = 0;
-	m_frameCount = 0;
+	m_frameCount        = 0;
 }
