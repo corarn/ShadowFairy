@@ -10,6 +10,7 @@
 #include "game/actor/EnemySpawner.h"
 #include "game/field/Field.h"
 #include "game/collision/Collision.h"
+#include "game/ui/HpBar.h"
 #include "system/AudioEngine.h"
 #include "system/scenemanager.h"   // SceneManager::SetCurrentScene
 #include <iostream>                // std::cout
@@ -43,6 +44,9 @@ namespace
 
 	// 地面は一番奥（先に描いて上から塗り重ねる）
 	constexpr int FIELD_LAYER = 0;
+
+	// HPバーは一番手前（3D を全部描いた後に重ねる）
+	constexpr int HP_BAR_LAYER = 3;
 }
 
 PlayScene::PlayScene()
@@ -96,6 +100,8 @@ void PlayScene::Init()
 
 	// 敵を出す係（敵そのものは update で出す）
 	m_enemySpawner = std::make_unique<EnemySpawner>(this, m_leftPlayer, m_rightPlayer);
+
+	m_hpBar = AddGameObject<HpBar>(HP_BAR_LAYER);
 }
 
 void PlayScene::Update(uint64_t deltaTimeMicroseconds)
@@ -138,6 +144,8 @@ void PlayScene::Update(uint64_t deltaTimeMicroseconds)
 	const Vector3 screenRight   = m_camera->ComputeScreenRight();
 	m_leftPlayer->SetCameraDirections(screenForward, screenRight);
 	m_rightPlayer->SetCameraDirections(screenForward, screenRight);
+
+	m_hpBar->SetRatio(Player::GetSharedHpRatio());
 }
 
 void PlayScene::Draw(uint64_t deltaTimeMicroseconds)

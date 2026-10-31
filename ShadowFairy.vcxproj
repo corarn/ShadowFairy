@@ -156,6 +156,7 @@
     <ClInclude Include="src\game\common\KeyInput.h" />
     <ClInclude Include="src\game\field\Field.h" />
     <ClInclude Include="src\game\scenes\ClearScene.h" />
+    <ClInclude Include="src\game\ui\HpBar.h" />
     <ClInclude Include="src\game\scenes\GameOverScene.h" />
     <ClInclude Include="src\game\scenes\PlayScene.h" />
     <ClInclude Include="src\game\scenes\TitleScene.h" />
@@ -242,6 +243,7 @@
     <ClCompile Include="src\game\common\KeyInput.cpp" />
     <ClCompile Include="src\game\field\Field.cpp" />
     <ClCompile Include="src\game\scenes\ClearScene.cpp" />
+    <ClCompile Include="src\game\ui\HpBar.cpp" />
     <ClCompile Include="src\game\scenes\GameOverScene.cpp" />
     <ClCompile Include="src\game\scenes\PlayScene.cpp" />
     <ClCompile Include="src\game\scenes\TitleScene.cpp" />

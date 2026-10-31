@@ -8,6 +8,7 @@
 class Player;
 class RingWeapon;
 class Enemy;
+class HpBar;
 
 // 遊ぶ画面。2体のプレイヤー・リング・敵・地面を作り、当たり判定とカメラを呼ぶ順番を決める
 class PlayScene : public SceneBase
@@ -33,6 +34,9 @@ private:
 
 	// 当たり判定で使う（持ち主は m_gameobjects）
 	RingWeapon* m_ring = nullptr;
+
+	// 共有HPの割合を毎フレーム渡す（持ち主は m_gameobjects）
+	HpBar* m_hpBar = nullptr;
 
 	std::unique_ptr<EnemySpawner> m_enemySpawner;  // 敵を出す係
 	

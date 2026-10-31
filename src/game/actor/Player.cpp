@@ -80,6 +80,11 @@ void Player::DamageSharedHp(int amount)
 	m_sharedHp.Damage(amount);   // HPを0より下にしない処理は Hp::Damage の中にある
 }
 
+float Player::GetSharedHpRatio()
+{
+	return m_sharedHp.GetRatio();
+}
+
 void Player::Move(uint64_t deltaTimeMicroseconds)
 {
 	CInputManager& input = CInputManager::GetInstance();

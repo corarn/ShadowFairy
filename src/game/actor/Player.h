@@ -21,6 +21,7 @@ public:
 	static void RefillSharedHp();            // PlayScene::init で呼ぶ（static は前のプレイの値が残る）
 	static bool IsSharedHpEmpty();           // PlaySceneがゲームオーバーにするか決める
 	static void DamageSharedHp(int amount);  // 攻撃が当たった時に、攻撃した側が呼ぶ
+	static float GetSharedHpRatio();         // HpBar の長さ（0.0 〜 1.0）
 
 	// モデルの登録名（羽は羽ばたくので体と別）
 	static constexpr const char* MESH_KEY            = "player";
