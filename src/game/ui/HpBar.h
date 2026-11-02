@@ -25,9 +25,9 @@ private:
 	float m_hpRatio = 1.0f;
 
 	// ゲージの色の移り変わり
-	Color    m_shownColor;                          // 今、画面に出している色
-	Color    m_fromColor;                           // 移り始めた時の色
-	Color    m_targetColor;                         // 移り先の色（割合で決まる）
+	Color    m_shownColor;                        // 今、画面に出している色
+	Color    m_fromColor;                         // 移り始めた時の色
+	Color    m_targetColor;                       // 移り先の色（割合で決まる）
 	uint64_t m_colorChangeTimerMicroseconds = 0;  // 移り始めてからの時間
 
 	Color ComputeTargetColor(float hpRatio) const;
