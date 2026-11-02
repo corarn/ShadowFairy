@@ -27,8 +27,8 @@ namespace
 
 	// 攻撃の段階の長さ（数字は仮。遊んでから調整する）
 	constexpr uint64_t WINDUP_DURATION_MICROSECONDS   = 1000 * MICROSECONDS_PER_MILLISECOND;  // 予兆。このあいだに離れれば避けられる
-	constexpr uint64_t ACTIVE_DURATION_MICROSECONDS   = 200 * MICROSECONDS_PER_MILLISECOND;   // 当たり判定が出ている
-	constexpr uint64_t COOLDOWN_DURATION_MICROSECONDS = 500 * MICROSECONDS_PER_MILLISECOND;   // すき。倒しやすくする
+	constexpr uint64_t ACTIVE_DURATION_MICROSECONDS   = 200  * MICROSECONDS_PER_MILLISECOND;  // 当たり判定が出ている
+	constexpr uint64_t COOLDOWN_DURATION_MICROSECONDS = 500  * MICROSECONDS_PER_MILLISECOND;  // すき。倒しやすくする
 	constexpr int      ATTACK_DAMAGE                  = 1;                                    // 共有HPから減らす量
 }
 
@@ -113,6 +113,11 @@ void Enemy::UpdateRingHit(bool isRingHit)
 	}
 
 	m_isRingHitLastFrame = isRingHit;  // 次のフレームの「1フレーム前」になる
+}
+
+float Enemy::GetHpRatio() const
+{
+	return m_hp.GetRatio();
 }
 
 Player* Enemy::FindNearestPlayer() const

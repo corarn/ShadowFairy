@@ -16,6 +16,10 @@ public:
 	Vector3 ComputeScreenForward() const;
 	Vector3 ComputeScreenRight() const;
 
+	// ステージの位置（メートル）を画面の位置（ピクセル・左上が (0,0)）に直す。
+	// 行列は Camera::Draw で作られるので、m_camera->Draw() の後に呼ぶ
+	Vector3 ComputeScreenPosition(const Vector3& worldPosition) const;
+
 private:
 	// 追いかける2体（持ち主はシーン）
 	Player* m_leftPlayer  = nullptr;

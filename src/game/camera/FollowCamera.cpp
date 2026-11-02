@@ -3,6 +3,7 @@
 #include <algorithm>  // std::clamp, std::min
 #include <limits>     // std::numeric_limits
 #include "game/actor/Player.h"
+#include "main.h"  // SCREEN_WIDTH, SCREEN_HEIGHT
 
 namespace
 {
@@ -20,6 +21,12 @@ namespace
 	constexpr float ZOOM_SPEED_PER_SECOND = 10.0f;   // 引く・寄る速さ
 	constexpr float MIN_NORMAL_LENGTH     = 0.0001f; // これより短いと面が作れない（まだ一度も描いていない）
 	constexpr int   SIDE_PLANE_COUNT      = 4;       // 左・右・下・上（手前と奥は見ない）
+
+	// 3D → 画面の変換（画面全体に描いている）
+	constexpr float VIEWPORT_LEFT_PIXELS = 0.0f;
+	constexpr float VIEWPORT_TOP_PIXELS  = 0.0f;
+	constexpr float MIN_DEPTH            = 0.0f;  // 一番手前
+	constexpr float MAX_DEPTH            = 1.0f;  // 一番奥
 }
 
 FollowCamera::FollowCamera(Player* left, Player* right)
@@ -99,6 +106,28 @@ Vector3 FollowCamera::ComputeScreenRight() const
 
 	// 左手系で (x, z) を向いたときの右は (z, -x)
 	return Vector3(forward.z, 0.0f, -forward.x);
+}
+
+Vector3 FollowCamera::ComputeScreenPosition(const Vector3& worldPosition) const
+{
+	// 先生の UnprojectSimpleMath（画面 → 3D）の逆向き。敵1体ぶんなのでワールド行列は「何もしない」行列
+	const DirectX::XMVECTOR projected = DirectX::XMVector3Project
+	(
+		worldPosition,
+		VIEWPORT_LEFT_PIXELS,
+		VIEWPORT_TOP_PIXELS,
+		static_cast<float>(SCREEN_WIDTH),
+		static_cast<float>(SCREEN_HEIGHT),
+		MIN_DEPTH,
+		MAX_DEPTH,
+		m_projmtx,
+		m_viewmtx,
+		Matrix4x4::Identity
+	);
+
+	Vector3 screenPosition;
+	DirectX::XMStoreFloat3(&screenPosition, projected);
+	return screenPosition;
 }
 
 Vector3 FollowCamera::ComputeCenter() const

@@ -24,6 +24,9 @@ public:
 	// リングが今当たっているかを毎フレームもらう
 	void UpdateRingHit(bool isRingHit);
 
+	// HPバーの長さ（0.0 〜 1.0）
+	float GetHpRatio() const;
+
 	// 使うモデルの登録名
 	static constexpr const char* MESH_KEY = "Enemy";
 	
