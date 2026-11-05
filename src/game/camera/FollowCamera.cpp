@@ -14,7 +14,7 @@ namespace
 	constexpr float MIN_SEPARATION          = 0.01f;  // これより近いと線の向きが決まらない
 	constexpr float AZIMUTH_SPRING_CONSTANT = 4.0f;   // 回転の速さ
 
-	// 2体が画面から出ないように引く・寄る（GM31 フラスタムカリング）
+	// 2体が画面から出ないように引く・寄る
 	constexpr float MAX_DISTANCE          = 30.0f;   // 引きすぎてキャラが豆粒にならないように
 	constexpr float ZOOM_OUT_EDGE         = 1.5f;    // 端までこれより近いと引く
 	constexpr float ZOOM_IN_EDGE          = 3.0f;    // 端までこれより遠いと寄る。間は動かさない（無いと震える）
