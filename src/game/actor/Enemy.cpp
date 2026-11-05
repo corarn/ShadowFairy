@@ -30,6 +30,8 @@ namespace
 	constexpr uint64_t ACTIVE_DURATION_MICROSECONDS   = 200  * MICROSECONDS_PER_MILLISECOND;  // 当たり判定が出ている
 	constexpr uint64_t COOLDOWN_DURATION_MICROSECONDS = 500  * MICROSECONDS_PER_MILLISECOND;  // すき。倒しやすくする
 	constexpr int      ATTACK_DAMAGE                  = 1;                                    // 共有HPから減らす量
+	// ヒットストップ（数字は仮。遊んでから調整する）
+	constexpr uint64_t HIT_STOP_DURATION_MICROSECONDS = 50 * MICROSECONDS_PER_MILLISECOND;
 }
 
 Enemy::Enemy(SceneBase* scene)
@@ -50,6 +52,20 @@ void Enemy::Init()
 
 void Enemy::Update(uint64_t deltaTimeMicroseconds)
 {
+	// ヒットストップ中は残りの時間を減らすだけで、動かない
+	if (m_hitStopRemainingMicroseconds > 0)
+	{
+		// uint64_t は 0 より下まで引くと巨大な数になるので、先に比べる
+		if (deltaTimeMicroseconds >= m_hitStopRemainingMicroseconds)
+		{
+			m_hitStopRemainingMicroseconds = 0;
+		}
+		else
+		{
+			m_hitStopRemainingMicroseconds -= deltaTimeMicroseconds;
+		}
+		return;
+	}
 	switch (m_state)
 	{
 	case EnemyState::Alive:
@@ -101,7 +117,8 @@ void Enemy::UpdateRingHit(bool isRingHit)
 	if (isRingReachIn && m_damageTimerMicroseconds >= DAMAGE_INTERVAL_MICROSECONDS)
 	{
 		m_hp.Damage(RingWeapon::DAMAGE);
-		m_damageTimerMicroseconds = 0;
+		m_damageTimerMicroseconds      = 0;
+		m_hitStopRemainingMicroseconds = HIT_STOP_DURATION_MICROSECONDS;  // 当たった敵だけ止める
 		std::cout << "敵にダメージ" << std::endl;
 
 		if (m_hp.IsEmpty())

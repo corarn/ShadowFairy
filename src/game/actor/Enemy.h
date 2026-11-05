@@ -64,7 +64,8 @@ private:
 	EnemyState m_state = EnemyState::Alive;  // 今の状態。同時に一つだけ
 
 	// 前にダメージを受けてからの時間（マイクロ秒）。最初の1回は待たずに受けられるようにする
-	uint64_t m_damageTimerMicroseconds = DAMAGE_INTERVAL_MICROSECONDS;
+	uint64_t m_damageTimerMicroseconds      = DAMAGE_INTERVAL_MICROSECONDS;
+	uint64_t m_hitStopRemainingMicroseconds = 0;  // 0 より大きいあいだは動かない
 
 	// 攻撃段階
 	EnemyAI  m_attackPhase                  = EnemyAI::Chase;  // 同時に一つだけ。m_state とは別に回る
