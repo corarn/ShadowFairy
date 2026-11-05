@@ -11,6 +11,7 @@
 #include "game/field/Field.h"
 #include "game/collision/Collision.h"
 #include "game/ui/HpBar.h"
+#include "game/ui/EnemyHpBar.h"
 #include "system/AudioEngine.h"
 #include "system/scenemanager.h"   // SceneManager::SetCurrentScene
 #include <iostream>                // std::cout
@@ -101,6 +102,10 @@ void PlayScene::Init()
 	// 敵を出す係（敵そのものは update で出す）
 	m_enemySpawner = std::make_unique<EnemySpawner>(this, m_leftPlayer, m_rightPlayer);
 
+	// 敵の HP バー
+	EnemyHpBar* enemyHpBar = AddGameObject<EnemyHpBar>(HP_BAR_LAYER);
+	enemyHpBar->SetEnemies(m_enemySpawner->GetEnemies());
+	enemyHpBar->SetCamera(m_camera.get());
 	m_hpBar = AddGameObject<HpBar>(HP_BAR_LAYER);
 }
 

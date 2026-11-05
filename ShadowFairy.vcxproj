@@ -164,6 +164,7 @@
     <ClInclude Include="src\game\common\Units.h" />
     <ClInclude Include="src\game\common\AverageTimer.h" />
     <ClInclude Include="src\game\common\Hp.h" />
+    <ClInclude Include="src\game\ui\EnemyHpBar.h" />
     <ClInclude Include="src\main.h" />
     <ClInclude Include="src\system\AimOrientation.h" />
     <ClInclude Include="src\system\AssimpPerse.h" />
@@ -243,6 +244,7 @@
     <ClCompile Include="src\game\common\KeyInput.cpp" />
     <ClCompile Include="src\game\field\Field.cpp" />
     <ClCompile Include="src\game\scenes\ClearScene.cpp" />
+    <ClCompile Include="src\game\ui\EnemyHpBar.cpp" />
     <ClCompile Include="src\game\ui\HpBar.cpp" />
     <ClCompile Include="src\game\scenes\GameOverScene.cpp" />
     <ClCompile Include="src\game\scenes\PlayScene.cpp" />
