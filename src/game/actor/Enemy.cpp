@@ -34,8 +34,9 @@ namespace
 	constexpr int      ATTACK_DAMAGE                  = 1;                                    // 共有HPから減らす量
 
 	// ヒットストップ（数字は仮。遊んでから調整する）
-	constexpr uint64_t HIT_STOP_DURATION_MICROSECONDS  = 50 * MICROSECONDS_PER_MILLISECOND;
-	constexpr uint64_t HIT_FLASH_DURATION_MICROSECONDS = 100 * MICROSECONDS_PER_MILLISECOND;  // 止まる時間より長くして、動き出してからも少し白さを残す
+	constexpr uint64_t HIT_STOP_DURATION_MICROSECONDS        = 50  * MICROSECONDS_PER_MILLISECOND;
+	constexpr uint64_t FINISH_HIT_STOP_DURATION_MICROSECONDS = 2   * HIT_STOP_DURATION_MICROSECONDS;  // 倒した一撃は「倒した」と伝わるように長く止める
+	constexpr uint64_t HIT_FLASH_DURATION_MICROSECONDS       = 100 * MICROSECONDS_PER_MILLISECOND;  // 止まる時間より長くして、動き出してからも少し白さを残す
 }
 
 Enemy::Enemy(SceneBase* scene)
@@ -87,7 +88,8 @@ void Enemy::Update(uint64_t deltaTimeMicroseconds)
 		break;
 
 	case EnemyState::Dying:
-		// ノックバック
+		// ヒットストップ中はここまで来ないので、止まり終わってから消える
+		Destroy();  // 消す印。実際は次のフレームで消える
 		break;
 	}
 
@@ -139,6 +141,12 @@ void Enemy::SetPlayers(Player* left, Player* right)
 
 void Enemy::UpdateRingHit(bool isRingHit)
 {
+	// 倒れた敵にもう一度当たると「倒した」が2回になる
+	if (m_state == EnemyState::Dying)
+	{
+		return;
+	}
+
 	// 入った瞬間＝今は当たっていて、1フレーム前は当たっていなかった
 	const bool isRingReachIn = (isRingHit == true) && (m_isRingHitLastFrame == false);
 
@@ -154,7 +162,7 @@ void Enemy::UpdateRingHit(bool isRingHit)
 		{
 			std::cout << "敵を倒した" << std::endl;
 			m_state = EnemyState::Dying;
-			Destroy();  // 消す印。実際は次のフレームで消える
+			m_hitStopRemainingMicroseconds = FINISH_HIT_STOP_DURATION_MICROSECONDS;  // 普通の当たりの時間を上書きする
 		}
 	}
 
