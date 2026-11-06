@@ -154,6 +154,7 @@
     <ClInclude Include="src\game\camera\FollowCamera.h" />
     <ClInclude Include="src\game\collision\Collision.h" />
     <ClInclude Include="src\game\common\KeyInput.h" />
+    <ClInclude Include="src\game\common\ShaderKeys.h" />
     <ClInclude Include="src\game\field\Field.h" />
     <ClInclude Include="src\game\scenes\ClearScene.h" />
     <ClInclude Include="src\game\ui\HpBar.h" />

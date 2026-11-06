@@ -279,6 +279,9 @@
     <ClInclude Include="src\game\ui\EnemyHpBar.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="src\game\common\ShaderKeys.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\system\imgui\imgui.cpp">

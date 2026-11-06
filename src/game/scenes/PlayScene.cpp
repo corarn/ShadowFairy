@@ -12,15 +12,13 @@
 #include "game/collision/Collision.h"
 #include "game/ui/HpBar.h"
 #include "game/ui/EnemyHpBar.h"
+#include "game/common/ShaderKeys.h"
 #include "system/AudioEngine.h"
 #include "system/scenemanager.h"   // SceneManager::SetCurrentScene
 #include <iostream>                // std::cout
 
 namespace
 {
-	// シェーダーとモデルの登録キー
-	constexpr const char* SHADER_3D_KEY = "Shader3D";
-
 	// 羽なし体
 	constexpr const char* PLAYER_MODEL_PATH            = "assets/model/ShadowFairy_R5/ShadowFairy_R5_Body.fbx";
 	// 羽は付け根が原点なので、回すと付け根が軸になる
@@ -175,6 +173,11 @@ void PlayScene::LoadResources()
 	auto shader = std::make_unique<CShader>();
 	shader->Create("shader/vertexLightingVS.hlsl", "shader/vertexLightingPS.hlsl");
 	ShaderManager::RegisterShader<CShader>(SHADER_3D_KEY, std::move(shader));
+
+	// 当たった敵を白く塗るシェーダー
+	auto hitFlashShader = std::make_unique<CShader>();
+	hitFlashShader->Create("shader/vertexLightingVS.hlsl", "shader/hitFlashPS.hlsl");
+	ShaderManager::RegisterShader<CShader>(Enemy::HIT_FLASH_SHADER_KEY, std::move(hitFlashShader));
 
 	RegisterModel(Player::MESH_KEY,            PLAYER_MODEL_PATH,            PLAYER_TEXTURE_DIRECTORY);
 	RegisterModel(Player::WING_LEFT_MESH_KEY,  PLAYER_WING_LEFT_MODEL_PATH,  PLAYER_TEXTURE_DIRECTORY);

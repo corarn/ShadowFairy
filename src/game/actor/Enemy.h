@@ -28,7 +28,8 @@ public:
 	float GetHpRatio() const;
 
 	// 使うモデルの登録名
-	static constexpr const char* MESH_KEY = "Enemy";
+	static constexpr const char* MESH_KEY             = "Enemy";
+	static constexpr const char* HIT_FLASH_SHADER_KEY = "ShaderHitFlash";  // 当たった瞬間に白く塗るシェーダーの登録名
 	
 	static constexpr float BODY_RADIUS = 0.5f;  // 当たりの大きさ
 
@@ -64,8 +65,9 @@ private:
 	EnemyState m_state = EnemyState::Alive;  // 今の状態。同時に一つだけ
 
 	// 前にダメージを受けてからの時間（マイクロ秒）。最初の1回は待たずに受けられるようにする
-	uint64_t m_damageTimerMicroseconds      = DAMAGE_INTERVAL_MICROSECONDS;
-	uint64_t m_hitStopRemainingMicroseconds = 0;  // 0 より大きいあいだは動かない
+	uint64_t m_damageTimerMicroseconds       = DAMAGE_INTERVAL_MICROSECONDS;
+	uint64_t m_hitStopRemainingMicroseconds  = 0;  // 0 より大きいあいだは動かない
+	uint64_t m_hitFlashRemainingMicroseconds = 0;  // 0 より大きいあいだは白く描く
 
 	// 攻撃段階
 	EnemyAI  m_attackPhase                  = EnemyAI::Chase;  // 同時に一つだけ。m_state とは別に回る
