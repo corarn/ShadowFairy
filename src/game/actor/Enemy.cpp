@@ -19,6 +19,9 @@ namespace
 	// 進む・止まる
 	constexpr float MOVE_SPEED_PER_SECOND = 3.0f;  // 速度
 
+	// ノックバック
+	constexpr float KNOCKBACK_SPEED_PER_SECOND = 16.0f;  // 倒した瞬間の速さ
+
 	// モデルの向き・大きさ
 	constexpr float MODEL_FACING_OFFSET_DEGREES = 180.0f;  // モデルの正面が -Z なので反転
 	constexpr float MODEL_SCALE                 = 1.0f;
@@ -28,15 +31,15 @@ namespace
 	constexpr int MAX_HP = 30;
 
 	// 攻撃の段階の長さ（数字は仮。遊んでから調整する）
-	constexpr uint64_t WINDUP_DURATION_MICROSECONDS   = 1000 * MICROSECONDS_PER_MILLISECOND;  // 予兆。このあいだに離れれば避けられる
+	constexpr uint64_t WINDUP_DURATION_MICROSECONDS   = 1000 * MICROSECONDS_PER_MILLISECOND;  // 予兆
 	constexpr uint64_t ACTIVE_DURATION_MICROSECONDS   = 200  * MICROSECONDS_PER_MILLISECOND;  // 当たり判定が出ている
-	constexpr uint64_t COOLDOWN_DURATION_MICROSECONDS = 500  * MICROSECONDS_PER_MILLISECOND;  // すき。倒しやすくする
+	constexpr uint64_t COOLDOWN_DURATION_MICROSECONDS = 500  * MICROSECONDS_PER_MILLISECOND;  // すき
 	constexpr int      ATTACK_DAMAGE                  = 1;                                    // 共有HPから減らす量
 
 	// ヒットストップ（数字は仮。遊んでから調整する）
 	constexpr uint64_t HIT_STOP_DURATION_MICROSECONDS        = 50  * MICROSECONDS_PER_MILLISECOND;
 	constexpr uint64_t FINISH_HIT_STOP_DURATION_MICROSECONDS = 2   * HIT_STOP_DURATION_MICROSECONDS;  // 倒した一撃は「倒した」と伝わるように長く止める
-	constexpr uint64_t HIT_FLASH_DURATION_MICROSECONDS       = 100 * MICROSECONDS_PER_MILLISECOND;  // 止まる時間より長くして、動き出してからも少し白さを残す
+	constexpr uint64_t HIT_FLASH_DURATION_MICROSECONDS       = 100 * MICROSECONDS_PER_MILLISECOND;    // 止まる時間より長くして、動き出してからも少し白さを残す
 }
 
 Enemy::Enemy(SceneBase* scene)
@@ -88,8 +91,11 @@ void Enemy::Update(uint64_t deltaTimeMicroseconds)
 		break;
 
 	case EnemyState::Dying:
-		// ヒットストップ中はここまで来ないので、止まり終わってから消える
-		Destroy();  // 消す印。実際は次のフレームで消える
+		{
+			// ヒットストップ中はここまで来ないので、止まって終わってから飛ぶ
+			const float deltaTimeSeconds = deltaTimeMicroseconds / MICROSECONDS_PER_SECOND;
+			m_srt.pos += m_knockbackVelocity * deltaTimeSeconds;
+		}
 		break;
 	}
 
@@ -166,7 +172,7 @@ void Enemy::UpdateRingHit(bool isRingHit, Vector3 ringWeaponPos)
 			Vector3 ringToEnemy = GetSRT().pos - ringWeaponPos;
 			ringToEnemy.y = 0.0f;
 			ringToEnemy.Normalize();                                                 // 長さを1にそろえる。遠くても近くても同じ強さで飛ばすため
-			std::cout << "飛ばす向き x:" << ringToEnemy.x << " z:" << ringToEnemy.z << std::endl;
+			m_knockbackVelocity = ringToEnemy * KNOCKBACK_SPEED_PER_SECOND;          // 向き（長さ１）×速さ
 			m_hitStopRemainingMicroseconds = FINISH_HIT_STOP_DURATION_MICROSECONDS;  // 普通の当たりの時間を上書きする
 		}
 	}

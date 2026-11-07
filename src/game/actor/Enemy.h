@@ -64,6 +64,8 @@ private:
 
 	EnemyState m_state = EnemyState::Alive;  // 今の状態。同時に一つだけ
 
+	Vector3 m_knockbackVelocity = Vector3(0.0f, 0.0f, 0.0f);  // 倒れて飛ぶ勢い(向き × 速さ)。歩く速さとは別に持つ
+
 	// 前にダメージを受けてからの時間（マイクロ秒）。最初の1回は待たずに受けられるようにする
 	uint64_t m_damageTimerMicroseconds       = DAMAGE_INTERVAL_MICROSECONDS;
 	uint64_t m_hitStopRemainingMicroseconds  = 0;  // 0 より大きいあいだは動かない
