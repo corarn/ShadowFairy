@@ -139,7 +139,7 @@ void Enemy::SetPlayers(Player* left, Player* right)
 	m_rightPlayer = right;
 }
 
-void Enemy::UpdateRingHit(bool isRingHit)
+void Enemy::UpdateRingHit(bool isRingHit, Vector3 ringWeaponPos)
 {
 	// 倒れた敵にもう一度当たると「倒した」が2回になる
 	if (m_state == EnemyState::Dying)
@@ -162,6 +162,11 @@ void Enemy::UpdateRingHit(bool isRingHit)
 		{
 			std::cout << "敵を倒した" << std::endl;
 			m_state = EnemyState::Dying;
+			// 飛ばす向き＝リングの中心 → 敵。高さは見ない
+			Vector3 ringToEnemy = GetSRT().pos - ringWeaponPos;
+			ringToEnemy.y = 0.0f;
+			ringToEnemy.Normalize();                                                 // 長さを1にそろえる。遠くても近くても同じ強さで飛ばすため
+			std::cout << "飛ばす向き x:" << ringToEnemy.x << " z:" << ringToEnemy.z << std::endl;
 			m_hitStopRemainingMicroseconds = FINISH_HIT_STOP_DURATION_MICROSECONDS;  // 普通の当たりの時間を上書きする
 		}
 	}

@@ -21,8 +21,8 @@ public:
 	// 追いかける候補の2体をもらう
 	void SetPlayers(Player* left, Player* right);
 
-	// リングが今当たっているかを毎フレームもらう
-	void UpdateRingHit(bool isRingHit);
+	// リングが今当たっているかと、リングの位置を毎フレームもらう（位置は倒したときに飛ばす向きに使う）
+	void UpdateRingHit(bool isRingHit, Vector3 ringWeaponPos);
 
 	// HPバーの長さ（0.0 〜 1.0）
 	float GetHpRatio() const;

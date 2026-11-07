@@ -114,11 +114,13 @@ void PlayScene::Update(uint64_t deltaTimeMicroseconds)
 	// めり込みを離してからカメラに追わせる
 	SeparatePlayers(m_leftPlayer, m_rightPlayer);
 
-	// 審判に聞いて、答えを敵に渡す（倒れた敵には Destroy の印が付く）
+	const Vector3 ringWeaponPos = m_ring->GetSRT().pos;  // 敵が倒れたときに飛ばす向きに使う
+
+	// 審判に聞いて、答えを敵に渡す（倒れた敵は Dying になり、止まり終わってから消える）
 	for (Enemy* enemy : m_enemySpawner->GetEnemies())
 	{
 		const bool isRingHitting = IsRingHittingEnemy(m_ring, enemy);
-		enemy->UpdateRingHit(isRingHitting);
+		enemy->UpdateRingHit(isRingHitting, ringWeaponPos);
 	}
 
 	// 倒れた敵を忘れて、足りないぶんを出す
