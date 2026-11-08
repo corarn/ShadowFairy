@@ -62,6 +62,9 @@ void Enemy::Init()
 
 void Enemy::Update(uint64_t deltaTimeMicroseconds)
 {
+	// バーの動きは、ヒットストップで止まっていても進める（ゲームは止めても演出は止めない）
+	m_hpBarMotion.Update(GetHpRatio(), deltaTimeMicroseconds);
+
 	// 白く光る時間は、止まっていても減らす（ゲームは止めても演出は止めない）
 	if (deltaTimeMicroseconds >= m_hitFlashRemainingMicroseconds)
 	{
@@ -157,6 +160,7 @@ void Enemy::UpdateRingHit(bool isRingHit, Vector3 ringWeaponPos)
 	if (isRingReachIn && m_damageTimerMicroseconds >= DAMAGE_INTERVAL_MICROSECONDS)
 	{
 		m_hp.Damage(RingWeapon::DAMAGE);
+		m_hpBarMotion.StartChipHold();  // 減ったぶんを白く残す
 		m_damageTimerMicroseconds       = 0;
 		m_hitStopRemainingMicroseconds  = HIT_STOP_DURATION_MICROSECONDS;   // 当たった敵だけ止める
 		m_hitFlashRemainingMicroseconds = HIT_FLASH_DURATION_MICROSECONDS;  // 当たった敵だけ白く光らせる
@@ -186,6 +190,11 @@ float Enemy::GetHpRatio() const
 bool Enemy::IsDying() const
 {
 	return m_state == EnemyState::Dying;
+}
+
+const HpBarMotion& Enemy::GetHpBarMotion() const
+{
+	return m_hpBarMotion;
 }
 
 Player* Enemy::FindNearestPlayer() const

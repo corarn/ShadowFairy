@@ -25,6 +25,7 @@ public:
 private:
 	std::unique_ptr<CSprite> m_background;  // 白い画像。色はマテリアルで掛ける
 	std::unique_ptr<CSprite> m_gauge;       // 同じ白い画像
+	std::unique_ptr<CSprite> m_chip;        // 同じ白い画像。減ったぶんを白く残す
 
 	const std::vector<Enemy*>* m_enemies = nullptr;  // 持ち主は EnemySpawner
 	const FollowCamera* m_camera         = nullptr;  // 持ち主はシーン

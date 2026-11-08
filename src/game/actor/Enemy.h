@@ -2,6 +2,7 @@
 #include "gameobject/gameobject.h"
 #include "game/common/Hp.h"
 #include "game/common/Units.h"
+#include "game/ui/HpBarMotion.h"
 
 class Player;
 class CStaticMeshRenderer;
@@ -26,6 +27,7 @@ public:
 
 	// HPバーの長さ（0.0 〜 1.0）
 	float GetHpRatio() const;
+	const HpBarMotion& GetHpBarMotion() const;  // バーに見せる赤と白の長さ（EnemyHpBar が読む）
 
 	// 倒れて飛んでいる途中か（HPバーを出さないために使う）
 	bool IsDying() const;
@@ -64,6 +66,7 @@ private:
 	bool m_isRingHitLastFrame = false;  // 入った瞬間だけダメージにするため
 
 	Hp m_hp; // 1体ずつ自分のHP
+	HpBarMotion m_hpBarMotion;  // バーに見せるための値。本当の HP は m_hp
 
 	EnemyState m_state = EnemyState::Alive;  // 今の状態。同時に一つだけ
 

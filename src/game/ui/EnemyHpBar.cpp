@@ -21,6 +21,7 @@ namespace
 	// 色（カストロさんの見本と同じ）
 	constexpr Color BACKGROUND_COLOR(0.0f, 0.0f, 0.0f, 0.65f);  // 少し透ける黒
 	constexpr Color GAUGE_COLOR(0.90f, 0.24f, 0.24f, 1.0f);     // 敵は赤（RGB 230, 60, 60）。プレイヤーの緑と見分けるため
+	constexpr Color CHIP_COLOR(1.0f, 1.0f, 1.0f, 1.0f);         // 減ったぶんは白
 }
 
 EnemyHpBar::EnemyHpBar(SceneBase* scene)
@@ -32,6 +33,7 @@ void EnemyHpBar::Init()
 {
 	m_background = std::make_unique<CSprite>(BAR_WIDTH_PIXELS, BAR_HEIGHT_PIXELS, IMAGE_PATH);
 	m_gauge      = std::make_unique<CSprite>(GAUGE_WIDTH_PIXELS, GAUGE_HEIGHT_PIXELS, IMAGE_PATH);
+	m_chip       = std::make_unique<CSprite>(GAUGE_WIDTH_PIXELS, GAUGE_HEIGHT_PIXELS, IMAGE_PATH);
 
 	// 背景もゲージも色は変わらないので、最初に1回だけ掛ける
 	MATERIAL backgroundMaterial;
@@ -43,6 +45,11 @@ void EnemyHpBar::Init()
 	gaugeMaterial.Diffuse = GAUGE_COLOR;
 	gaugeMaterial.TextureEnable = TRUE;
 	m_gauge->ModifyMtrl(gaugeMaterial);
+
+	MATERIAL chipMaterial;
+	chipMaterial.Diffuse = CHIP_COLOR;
+	chipMaterial.TextureEnable = TRUE;
+	m_chip->ModifyMtrl(chipMaterial);
 }
 
 void EnemyHpBar::Update(uint64_t /*deltaTimeMicroseconds*/)
@@ -75,13 +82,16 @@ void EnemyHpBar::Draw(uint64_t /*deltaTimeMicroseconds*/)
 		// 背景はいつも全部の幅
 		m_background->Draw(Vector3(1.0f, 1.0f, 1.0f), rotation, Vector3(headTopScreen.x, barCenterY, 0.0f));
 
-		// ゲージは黒い枠の内側に描く
-		const float hpRatio          = enemy->GetHpRatio();
-		const float gaugeLeftX       = barLeftX + BORDER_PIXELS;
-		const float gaugeWidthPixels = GAUGE_WIDTH_PIXELS * hpRatio;
+		// ゲージは黒い枠の内側に描く。白 → 赤の順に描いて、赤が縮んだぶんだけ白が見える
+		const HpBarMotion& motion = enemy->GetHpBarMotion();
+		const float gaugeLeftX    = barLeftX + BORDER_PIXELS;
 
 		// CSprite は真ん中を中心に縮むので、縮めた幅の半分だけ右に置いて、左の端をそろえる
-		m_gauge->Draw(Vector3(hpRatio, 1.0f, 1.0f), rotation, Vector3(gaugeLeftX + gaugeWidthPixels / 2.0f, barCenterY, 0.0f));
+		const float chipWidthPixels = GAUGE_WIDTH_PIXELS * motion.GetChipRatio();
+		m_chip->Draw(Vector3(motion.GetChipRatio(), 1.0f, 1.0f), rotation, Vector3(gaugeLeftX + chipWidthPixels / 2.0f, barCenterY, 0.0f));
+
+		const float shownWidthPixels = GAUGE_WIDTH_PIXELS * motion.GetShownRatio();
+		m_gauge->Draw(Vector3(motion.GetShownRatio(), 1.0f, 1.0f), rotation, Vector3(gaugeLeftX + shownWidthPixels / 2.0f, barCenterY, 0.0f));
 	}
 }
 
@@ -90,6 +100,7 @@ void EnemyHpBar::Dispose()
 	// unique_ptr は CSprite だけ消すので、GPU の画像は Dispose で手放す
 	m_background->Dispose();
 	m_gauge->Dispose();
+	m_chip->Dispose();
 }
 
 void EnemyHpBar::SetEnemies(const std::vector<Enemy*>& enemies)
