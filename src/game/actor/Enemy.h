@@ -82,6 +82,7 @@ private:
 	void UpdateMove(uint64_t deltaTimeMicroseconds);         // 進む
 	void UpdateAttackPhase(uint64_t deltaTimeMicroseconds);  // 生きているあいだだけ呼ぶ
 	void ChangeAttackPhase(EnemyAI nextPhase);               // 段階を変えて、時間を0から数え直す
+	void UpdateKnockback(uint64_t deltaTimeMicroseconds);    // 倒れてから消えるまでだけ呼ぶ
 	bool IsOverlappingAnyPlayer();                           // 2体のどちらかに重なっているか
 
 	// メンバの最初の値（宣言の所の = ）に使うので .h に置く

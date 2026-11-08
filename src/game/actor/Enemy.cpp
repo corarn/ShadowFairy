@@ -1,5 +1,5 @@
 ﻿#include "Enemy.h"
-#include <cmath>      // std::atan2, std::sin, std::cos
+#include <cmath>      // std::atan2, std::sin, std::cos, std::exp
 #include <iostream>   // std::cout
 #include "Player.h"
 #include "RingWeapon.h"
@@ -20,7 +20,9 @@ namespace
 	constexpr float MOVE_SPEED_PER_SECOND = 3.0f;  // 速度
 
 	// ノックバック
-	constexpr float KNOCKBACK_SPEED_PER_SECOND = 16.0f;  // 倒した瞬間の速さ
+	constexpr float KNOCKBACK_SPEED_PER_SECOND     = 16.0f;  // 倒した瞬間の速さ
+	constexpr float KNOCKBACK_DECAY_PER_SECOND     = 7.0f;   // 減らす強さ。大きいほど早く止まる
+	constexpr float MIN_KNOCKBACK_SPEED_PER_SECOND = 0.5f;   // これより遅くなったら消す。float は == 0 で比べないので
 
 	// モデルの向き・大きさ
 	constexpr float MODEL_FACING_OFFSET_DEGREES = 180.0f;  // モデルの正面が -Z なので反転
@@ -91,11 +93,7 @@ void Enemy::Update(uint64_t deltaTimeMicroseconds)
 		break;
 
 	case EnemyState::Dying:
-		{
-			// ヒットストップ中はここまで来ないので、止まって終わってから飛ぶ
-			const float deltaTimeSeconds = deltaTimeMicroseconds / MICROSECONDS_PER_SECOND;
-			m_srt.pos += m_knockbackVelocity * deltaTimeSeconds;
-		}
+		UpdateKnockback(deltaTimeMicroseconds);  // ヒットストップ中はここに来ないので、止まって終わってから飛ぶ
 		break;
 	}
 
@@ -308,6 +306,24 @@ void Enemy::ChangeAttackPhase(EnemyAI nextPhase)
 
 	// 0=Chase 1=Windup 2=Active 3=Cooldown
 	std::cout << "攻撃の段階：" << static_cast<int>(nextPhase) << std::endl;
+}
+
+void Enemy::UpdateKnockback(uint64_t deltaTimeMicroseconds)
+{
+	const float deltaTimeSeconds = deltaTimeMicroseconds / MICROSECONDS_PER_SECOND;
+
+	// 勢いのぶんだけ進む
+	m_srt.pos += m_knockbackVelocity * deltaTimeSeconds;
+
+	// 毎フレーム × 0.9 にしないのは、FPS で飛ぶ距離が変わってしまうから
+	const float keepRatio = std::exp(-KNOCKBACK_DECAY_PER_SECOND * deltaTimeSeconds);  // このフレームで残す割合
+	m_knockbackVelocity *= keepRatio;
+
+	// 遅くなったら消す
+	if (m_knockbackVelocity.Length() < MIN_KNOCKBACK_SPEED_PER_SECOND)
+	{
+		Destroy();  // 消す印。実際は次のフレームで消える
+	}
 }
 
 bool Enemy::IsOverlappingAnyPlayer()
