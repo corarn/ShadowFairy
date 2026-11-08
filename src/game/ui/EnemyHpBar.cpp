@@ -7,15 +7,20 @@ namespace
 {
 	constexpr const char* IMAGE_PATH = "assets/texture/UI/enemy_hpbar.png";
 
-	constexpr int   BAR_WIDTH_PIXELS         = 60;
-	constexpr int   BAR_HEIGHT_PIXELS        = 8;
+	// 大きさ（カストロさんの見本と同じ 64×10・内側に 2 ピクセルの縁）
+	constexpr int   BAR_WIDTH_PIXELS         = 64;
+	constexpr int   BAR_HEIGHT_PIXELS        = 10;
+	constexpr int   BORDER_PIXELS            = 2;      // 黒い枠の太さ。ゲージはこの内側に描く
+	constexpr int   GAUGE_WIDTH_PIXELS       = BAR_WIDTH_PIXELS  - BORDER_PIXELS * 2;
+	constexpr int   GAUGE_HEIGHT_PIXELS      = BAR_HEIGHT_PIXELS - BORDER_PIXELS * 2;
 	constexpr float OFFSET_ABOVE_HEAD_PIXELS = 12.0f;  // 頭のてっぺんから、バーの下の端まで
 
 	// 敵の足元から頭のてっぺんまで（モデルの大きさ 1.0m。画面で見て調整する）
 	constexpr float HEAD_HEIGHT = 1.0f;
 
-	constexpr Color BACKGROUND_COLOR(0.0f, 0.0f, 0.0f, 0.6f);  // 少し透ける黒
-	constexpr float GAUGE_ALPHA = 0.9f;
+	// 色（カストロさんの見本と同じ）
+	constexpr Color BACKGROUND_COLOR(0.0f, 0.0f, 0.0f, 0.65f);  // 少し透ける黒
+	constexpr Color GAUGE_COLOR(0.90f, 0.24f, 0.24f, 1.0f);     // 敵は赤（RGB 230, 60, 60）。プレイヤーの緑と見分けるため
 }
 
 EnemyHpBar::EnemyHpBar(SceneBase* scene)
@@ -26,13 +31,18 @@ EnemyHpBar::EnemyHpBar(SceneBase* scene)
 void EnemyHpBar::Init()
 {
 	m_background = std::make_unique<CSprite>(BAR_WIDTH_PIXELS, BAR_HEIGHT_PIXELS, IMAGE_PATH);
-	m_gauge      = std::make_unique<CSprite>(BAR_WIDTH_PIXELS, BAR_HEIGHT_PIXELS, IMAGE_PATH);
+	m_gauge      = std::make_unique<CSprite>(GAUGE_WIDTH_PIXELS, GAUGE_HEIGHT_PIXELS, IMAGE_PATH);
 
-	// 背景の色は変わらないので、最初に1回だけ掛ける
+	// 背景もゲージも色は変わらないので、最初に1回だけ掛ける
 	MATERIAL backgroundMaterial;
 	backgroundMaterial.Diffuse = BACKGROUND_COLOR;
 	backgroundMaterial.TextureEnable = TRUE;
 	m_background->ModifyMtrl(backgroundMaterial);
+
+	MATERIAL gaugeMaterial;
+	gaugeMaterial.Diffuse = GAUGE_COLOR;
+	gaugeMaterial.TextureEnable = TRUE;
+	m_gauge->ModifyMtrl(gaugeMaterial);
 }
 
 void EnemyHpBar::Update(uint64_t /*deltaTimeMicroseconds*/)
@@ -65,16 +75,13 @@ void EnemyHpBar::Draw(uint64_t /*deltaTimeMicroseconds*/)
 		// 背景はいつも全部の幅
 		m_background->Draw(Vector3(1.0f, 1.0f, 1.0f), rotation, Vector3(headTopScreen.x, barCenterY, 0.0f));
 
-		// ゲージの色はその場で割合から決める（満タン＝緑、0 に近いほど赤）
-		const float hpRatio = enemy->GetHpRatio();
-		MATERIAL gaugeMaterial;
-		gaugeMaterial.Diffuse = Color(1.0f - hpRatio, hpRatio, 0.0f, GAUGE_ALPHA);
-		gaugeMaterial.TextureEnable = TRUE;
-		m_gauge->ModifyMtrl(gaugeMaterial);
+		// ゲージは黒い枠の内側に描く
+		const float hpRatio          = enemy->GetHpRatio();
+		const float gaugeLeftX       = barLeftX + BORDER_PIXELS;
+		const float gaugeWidthPixels = GAUGE_WIDTH_PIXELS * hpRatio;
 
 		// CSprite は真ん中を中心に縮むので、縮めた幅の半分だけ右に置いて、左の端をそろえる
-		const float gaugeWidthPixels = BAR_WIDTH_PIXELS * hpRatio;
-		m_gauge->Draw(Vector3(hpRatio, 1.0f, 1.0f), rotation, Vector3(barLeftX + gaugeWidthPixels / 2.0f, barCenterY, 0.0f));
+		m_gauge->Draw(Vector3(hpRatio, 1.0f, 1.0f), rotation, Vector3(gaugeLeftX + gaugeWidthPixels / 2.0f, barCenterY, 0.0f));
 	}
 }
 
