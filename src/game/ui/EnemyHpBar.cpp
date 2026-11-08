@@ -1,4 +1,4 @@
-#include "EnemyHpBar.h"
+﻿#include "EnemyHpBar.h"
 #include "system/renderer.h"
 #include "game/actor/Enemy.h"
 #include "game/camera/FollowCamera.h"
@@ -49,6 +49,12 @@ void EnemyHpBar::Draw(uint64_t /*deltaTimeMicroseconds*/)
 
 	for (const Enemy* enemy : *m_enemies)
 	{
+		// 倒れて飛んでいる敵には出さない（倒した瞬間にバーが消えて「倒した」がはっきりする）
+		if (enemy->IsDying())
+		{
+			continue;
+		}
+
 		// 頭のてっぺんを画面の位置に直す
 		const Vector3 headTop = enemy->GetSRT().pos + Vector3(0.0f, HEAD_HEIGHT, 0.0f);
 		const Vector3 headTopScreen = m_camera->ComputeScreenPosition(headTop);

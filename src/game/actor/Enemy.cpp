@@ -183,6 +183,11 @@ float Enemy::GetHpRatio() const
 	return m_hp.GetRatio();
 }
 
+bool Enemy::IsDying() const
+{
+	return m_state == EnemyState::Dying;
+}
+
 Player* Enemy::FindNearestPlayer() const
 {
 	// 2体がそろうまでは選べない

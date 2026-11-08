@@ -27,6 +27,9 @@ public:
 	// HPバーの長さ（0.0 〜 1.0）
 	float GetHpRatio() const;
 
+	// 倒れて飛んでいる途中か（HPバーを出さないために使う）
+	bool IsDying() const;
+
 	// 使うモデルの登録名
 	static constexpr const char* MESH_KEY             = "Enemy";
 	static constexpr const char* HIT_FLASH_SHADER_KEY = "ShaderHitFlash";  // 当たった瞬間に白く塗るシェーダーの登録名
