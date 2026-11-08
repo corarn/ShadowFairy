@@ -8,6 +8,7 @@
 #include "system/renderer.h"
 #include "game/common/Units.h"
 #include "game/collision/Collision.h"
+#include "game/common/FlatVector.h"
 #include "system/CShader.h"
 #include "game/common/ShaderKeys.h"
 
@@ -171,8 +172,7 @@ void Enemy::UpdateRingHit(bool isRingHit, Vector3 ringWeaponPos)
 			std::cout << "敵を倒した" << std::endl;
 			m_state = EnemyState::Dying;
 			// 飛ばす向き＝リングの中心 → 敵。高さは見ない
-			Vector3 ringToEnemy = GetSRT().pos - ringWeaponPos;
-			ringToEnemy.y = 0.0f;
+			Vector3 ringToEnemy = ComputeFlatVector(ringWeaponPos, GetSRT().pos);
 			ringToEnemy.Normalize();                                                 // 長さを1にそろえる。遠くても近くても同じ強さで飛ばすため
 			m_knockbackVelocity = ringToEnemy * KNOCKBACK_SPEED_PER_SECOND;          // 向き（長さ１）×速さ
 			m_hitStopRemainingMicroseconds = FINISH_HIT_STOP_DURATION_MICROSECONDS;  // 普通の当たりの時間を上書きする
@@ -208,10 +208,8 @@ Player* Enemy::FindNearestPlayer() const
 	const Vector3 enemyPos = GetSRT().pos;
 
 	// 敵から左右のプレイヤーへの矢印。プレイヤーは浮いて上下しているだけなので、高さは見ない
-	Vector3 toLeft  = m_leftPlayer->GetSRT().pos - enemyPos;
-	Vector3 toRight = m_rightPlayer->GetSRT().pos - enemyPos;
-	toLeft.y  = 0.0f;
-	toRight.y = 0.0f;
+	const Vector3 toLeft  = ComputeFlatVector(enemyPos, m_leftPlayer->GetSRT().pos);
+	const Vector3 toRight = ComputeFlatVector(enemyPos, m_rightPlayer->GetSRT().pos);
 
 	if (toLeft.Length() <= toRight.Length())
 	{
@@ -230,8 +228,7 @@ void Enemy::LookAtTarget()
 	}
 
 	// 敵からプレイヤーへの矢印
-	Vector3 toTarget = target->GetSRT().pos - GetSRT().pos;
-	toTarget.y = 0.0f;
+	const Vector3 toTarget = ComputeFlatVector(GetSRT().pos, target->GetSRT().pos);
 
 	// 重なってるとき向きが決まらず暴れるから、今のまま
 	if (toTarget.Length() < MIN_TARGET_DISTANCE)
@@ -252,8 +249,7 @@ void Enemy::UpdateMove(uint64_t deltaTimeMicroseconds)
 	}
 
 	// 体どうしがくっつく距離まで来たら止まる
-	Vector3 toTarget = target->GetSRT().pos - GetSRT().pos;
-	toTarget.y = 0.0f;
+	const Vector3 toTarget = ComputeFlatVector(GetSRT().pos, target->GetSRT().pos);
 	const float stopDistance = BODY_RADIUS + Player::BODY_RADIUS;
 	if (toTarget.Length() <= stopDistance)
 	{
