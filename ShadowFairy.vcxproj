@@ -165,6 +165,7 @@
     <ClInclude Include="src\game\common\Units.h" />
     <ClInclude Include="src\game\common\AverageTimer.h" />
     <ClInclude Include="src\game\common\Hp.h" />
+    <ClInclude Include="src\game\common\FlatVector.h" />
     <ClInclude Include="src\game\ui\EnemyHpBar.h" />
     <ClInclude Include="src\main.h" />
     <ClInclude Include="src\system\AimOrientation.h" />
@@ -253,6 +254,7 @@
     <ClCompile Include="src\game\effect\FloatingLights.cpp" />
     <ClCompile Include="src\game\common\AverageTimer.cpp" />
     <ClCompile Include="src\game\common\Hp.cpp" />
+    <ClCompile Include="src\game\common\FlatVector.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\system\AssimpPerse.cpp" />
     <ClCompile Include="src\system\AudioEngine.cpp" />
