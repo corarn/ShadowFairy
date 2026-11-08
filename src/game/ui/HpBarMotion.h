@@ -7,7 +7,7 @@ class HpBarMotion
 {
 public:
 	void Update(float hpRatio, uint64_t deltaTimeMicroseconds);  // 毎フレーム。今の HP の割合をもらう
-	void StartChipHold();                                       // ダメージを受けた瞬間に呼ぶ。白をしばらく止める
+	void StartChipHold();                                        // ダメージを受けた瞬間に呼ぶ。白をしばらく止める
 
 	float GetShownRatio() const;  // 赤の長さ（0.0 〜 1.0）
 	float GetChipRatio() const;   // 白の長さ（0.0 〜 1.0）

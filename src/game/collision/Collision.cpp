@@ -2,6 +2,7 @@
 #include "game/actor/Player.h"
 #include "game/actor/RingWeapon.h"
 #include "game/actor/Enemy.h"
+#include "game/common/FlatVector.h"
 
 void SeparatePlayers(Player* left, Player* right)
 {
@@ -15,8 +16,7 @@ void SeparatePlayers(Player* left, Player* right)
 	const Vector3 rightPos = right->GetSRT().pos;
 
 	// right → left の向き。高さは見ない
-	Vector3 awayFromRight = leftPos - rightPos;
-	awayFromRight.y       = 0.0f;
+	Vector3 awayFromRight = ComputeFlatVector(rightPos, leftPos);
 
 	const float distance  = awayFromRight.Length();
 	const float radiusSum = Player::BODY_RADIUS * 2.0f;
@@ -47,8 +47,7 @@ bool IsRingHittingEnemy(RingWeapon* ringWeapon, Enemy* enemy)
 	const Vector3 enemyPos      = enemy->GetSRT().pos;
 
 	// 敵 → リングの向き。高さは見ない
-	Vector3 enemyToRing = ringWeaponPos - enemyPos;
-	enemyToRing.y       = 0.0f;
+	const Vector3 enemyToRing = ComputeFlatVector(enemyPos, ringWeaponPos);
 
 	const float distance = enemyToRing.Length();
 
@@ -74,8 +73,7 @@ bool IsEnemyOverlappingPlayer(Enemy* enemy, Player* player)
 	const Vector3 playerPos = player->GetSRT().pos;
 
 	// 敵 → プレイヤーの向き。プレイヤーは浮いているので高さは見ない
-	Vector3 enemyToPlayer = playerPos - enemyPos;
-	enemyToPlayer.y       = 0.0f;
+	const Vector3 enemyToPlayer = ComputeFlatVector(enemyPos, playerPos);
 
 	const float distance  = enemyToPlayer.Length();
 	const float radiusSum = Enemy::BODY_RADIUS + Player::BODY_RADIUS;
