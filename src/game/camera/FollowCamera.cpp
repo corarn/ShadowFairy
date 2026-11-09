@@ -54,8 +54,15 @@ void FollowCamera::Update(uint64_t deltaTimeMicroseconds)
 	// 離れているほど強く引き、速いほど強く止める
 	const float acceleration = values.m_cameraSpringConstant * diff - dampening * m_azimuthVelocity;
 
-	m_azimuthVelocity += acceleration * deltaTimeSeconds;
-	m_azimuthRadians  += m_azimuthVelocity * deltaTimeSeconds;
+	if (values.m_isCameraRotationEnabled == true)
+	{
+		m_azimuthVelocity += acceleration * deltaTimeSeconds;
+		m_azimuthRadians  += m_azimuthVelocity * deltaTimeSeconds;
+	}
+	else
+	{
+		m_azimuthVelocity = 0.0f;  // オンに戻したとき、止めた瞬間の勢いが残って急に回り出さないように
+	}
 
 		// 画面の端に近づいたら引き、余裕があれば寄る（間は動かさない）
 	const float edgeDistance = ComputeEdgeDistance();

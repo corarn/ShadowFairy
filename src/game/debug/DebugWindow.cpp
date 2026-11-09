@@ -73,6 +73,7 @@ void DebugWindow::Draw()
 	ImGui::SliderFloat("Max Distance",    &m_values.m_cameraMaxDistance,      m_values.m_cameraMinDistance,        CAMERA_DISTANCE_SLIDER_MAX,          "%.1f", ImGuiSliderFlags_AlwaysClamp);
 	ImGui::SliderFloat("Elevation (deg)", &m_values.m_cameraElevationDegrees, CAMERA_ELEVATION_SLIDER_MIN_DEGREES, CAMERA_ELEVATION_SLIDER_MAX_DEGREES, "%.1f", ImGuiSliderFlags_AlwaysClamp);
 	ImGui::SliderFloat("Rotation Spring", &m_values.m_cameraSpringConstant,   CAMERA_SPRING_SLIDER_MIN,            CAMERA_SPRING_SLIDER_MAX,            "%.1f", ImGuiSliderFlags_AlwaysClamp);
+	ImGui::Checkbox   ("Camera Rotation", &m_values.m_isCameraRotationEnabled);
 
 	ImGui::SeparatorText("Enemy");
 	ImGui::SliderInt  ("Hit Stop (ms)",   &m_values.m_enemyHitStopMilliseconds,        0, ENEMY_HIT_STOP_SLIDER_MAX_MILLISECONDS,                               "%d", ImGuiSliderFlags_AlwaysClamp);
