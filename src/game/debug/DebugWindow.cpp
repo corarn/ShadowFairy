@@ -8,6 +8,8 @@ namespace
 	constexpr float CAMERA_DISTANCE_SLIDER_MAX          = 60.0f;
 	constexpr float CAMERA_ELEVATION_SLIDER_MIN_DEGREES = 10.0f;  // 0 だと真上から見て「画面の奥」が決まらず、プレイヤーが動けない
 	constexpr float CAMERA_ELEVATION_SLIDER_MAX_DEGREES = 80.0f;  // 90 だと真横から見て、地面が線になる
+	constexpr float CAMERA_SPRING_SLIDER_MIN            = 0.5f;   // 0 だとばねが引かず、カメラが回らなくなる
+	constexpr float CAMERA_SPRING_SLIDER_MAX            = 25.0f;
 
 	constexpr int   ENEMY_HIT_STOP_SLIDER_MAX_MILLISECONDS  = 250;
 	constexpr int   ENEMY_HIT_FLASH_SLIDER_MAX_MILLISECONDS = 300;
@@ -48,6 +50,7 @@ void DebugWindow::Draw()
 	ImGui::SliderFloat("Min Distance",    &m_values.m_cameraMinDistance,      CAMERA_DISTANCE_SLIDER_MIN,          m_values.m_cameraMaxDistance,        "%.1f", ImGuiSliderFlags_AlwaysClamp);
 	ImGui::SliderFloat("Max Distance",    &m_values.m_cameraMaxDistance,      m_values.m_cameraMinDistance,        CAMERA_DISTANCE_SLIDER_MAX,          "%.1f", ImGuiSliderFlags_AlwaysClamp);
 	ImGui::SliderFloat("Elevation (deg)", &m_values.m_cameraElevationDegrees, CAMERA_ELEVATION_SLIDER_MIN_DEGREES, CAMERA_ELEVATION_SLIDER_MAX_DEGREES, "%.1f", ImGuiSliderFlags_AlwaysClamp);
+	ImGui::SliderFloat("Rotation Spring", &m_values.m_cameraSpringConstant, CAMERA_SPRING_SLIDER_MIN, CAMERA_SPRING_SLIDER_MAX, "%.1f", ImGuiSliderFlags_AlwaysClamp);
 
 	ImGui::SeparatorText("Enemy");
 	ImGui::SliderInt  ("Hit Stop (ms)",   &m_values.m_enemyHitStopMilliseconds,        0, ENEMY_HIT_STOP_SLIDER_MAX_MILLISECONDS,                               "%d", ImGuiSliderFlags_AlwaysClamp);

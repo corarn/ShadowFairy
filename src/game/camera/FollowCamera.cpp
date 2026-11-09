@@ -10,7 +10,6 @@ namespace
 {
 	constexpr float RIGHT_ANGLE_DEGREES     = 90.0f;  // 上方向は見下ろす向きから直角に起こす
 	constexpr float MIN_SEPARATION          = 0.01f;  // これより近いと線の向きが決まらない
-	constexpr float AZIMUTH_SPRING_CONSTANT = 4.0f;   // 回転の速さ
 
 	// 2体が画面から出ないように引く・寄る
 	constexpr float ZOOM_OUT_EDGE         = 1.5f;    // 端までこれより近いと引く
@@ -50,10 +49,10 @@ void FollowCamera::Update(uint64_t deltaTimeMicroseconds)
 	}
 
 	// 臨界減衰（行き過ぎずに最速で着く）
-	const float dampening = 2.0f * std::sqrt(AZIMUTH_SPRING_CONSTANT);
+	const float dampening = 2.0f * std::sqrt(values.m_cameraSpringConstant);
 
 	// 離れているほど強く引き、速いほど強く止める
-	const float acceleration = AZIMUTH_SPRING_CONSTANT * diff - dampening * m_azimuthVelocity;
+	const float acceleration = values.m_cameraSpringConstant * diff - dampening * m_azimuthVelocity;
 
 	m_azimuthVelocity += acceleration * deltaTimeSeconds;
 	m_azimuthRadians  += m_azimuthVelocity * deltaTimeSeconds;
