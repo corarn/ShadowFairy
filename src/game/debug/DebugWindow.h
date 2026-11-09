@@ -6,6 +6,11 @@ struct DebugValues
 	float m_cameraMinDistance      = 10.0f;  // FollowCamera::Update：いちばん寄ったときの距離
 	float m_cameraMaxDistance      = 30.0f;  // FollowCamera::Update：いちばん引いたときの距離
 	float m_cameraElevationDegrees = 35.0f;  // FollowCamera::Update：真上から測る（見下ろし角 = 90 - これ）
+
+	int   m_enemyHitStopMilliseconds     = 50;     // Enemy::UpdateRingHit：当たった敵が止まる時間（倒した一撃はこの2倍）
+	int   m_enemyHitFlashMilliseconds    = 100;    // Enemy::UpdateRingHit：白く光る時間
+	float m_enemyKnockbackSpeedPerSecond = 16.0f;  // Enemy::UpdateRingHit：倒した瞬間に飛ぶ速さ
+	float m_enemyKnockbackDecayPerSecond = 7.0f;   // Enemy::UpdateKnockback：勢いを減らす強さ。大きいほど早く止まる
 };
 
 // 遊びながら数字を決めるための ImGui のウィンドウ。毎フレーム呼ぶのは先生の DebugUI::Render

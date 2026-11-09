@@ -11,6 +11,7 @@
 #include "game/common/FlatVector.h"
 #include "system/CShader.h"
 #include "game/common/ShaderKeys.h"
+#include "game/debug/DebugWindow.h"
 
 namespace
 {
@@ -21,8 +22,6 @@ namespace
 	constexpr float MOVE_SPEED_PER_SECOND = 3.0f;  // 速度
 
 	// ノックバック
-	constexpr float KNOCKBACK_SPEED_PER_SECOND     = 16.0f;  // 倒した瞬間の速さ
-	constexpr float KNOCKBACK_DECAY_PER_SECOND     = 7.0f;   // 減らす強さ。大きいほど早く止まる
 	constexpr float MIN_KNOCKBACK_SPEED_PER_SECOND = 0.5f;   // これより遅くなったら消す。float は == 0 で比べないので
 
 	// モデルの向き・大きさ
@@ -39,10 +38,8 @@ namespace
 	constexpr uint64_t COOLDOWN_DURATION_MICROSECONDS = 500  * MICROSECONDS_PER_MILLISECOND;  // すき
 	constexpr int      ATTACK_DAMAGE                  = 1;                                    // 共有HPから減らす量
 
-	// ヒットストップ（数字は仮。遊んでから調整する）
-	constexpr uint64_t HIT_STOP_DURATION_MICROSECONDS        = 50  * MICROSECONDS_PER_MILLISECOND;
-	constexpr uint64_t FINISH_HIT_STOP_DURATION_MICROSECONDS = 2   * HIT_STOP_DURATION_MICROSECONDS;  // 倒した一撃は「倒した」と伝わるように長く止める
-	constexpr uint64_t HIT_FLASH_DURATION_MICROSECONDS       = 100 * MICROSECONDS_PER_MILLISECOND;    // 止まる時間より長くして、動き出してからも少し白さを残す
+	// ヒットストップ（普通の当たりの時間とフラッシュの時間は DebugWindow のつまみで決める）
+	constexpr uint64_t FINISH_HIT_STOP_RATIO = 2;  // 倒した一撃は「倒した」と伝わるように、普通の何倍止めるか
 }
 
 Enemy::Enemy(SceneBase* scene)
@@ -163,8 +160,11 @@ void Enemy::UpdateRingHit(bool isRingHit, Vector3 ringWeaponPos)
 		m_hp.Damage(RingWeapon::DAMAGE);
 		m_hpBarMotion.StartChipHold();  // 減ったぶんを白く残す
 		m_damageTimerMicroseconds       = 0;
-		m_hitStopRemainingMicroseconds  = HIT_STOP_DURATION_MICROSECONDS;   // 当たった敵だけ止める
-		m_hitFlashRemainingMicroseconds = HIT_FLASH_DURATION_MICROSECONDS;  // 当たった敵だけ白く光らせる
+		// つまみはミリ秒の int なので、マイクロ秒の uint64_t に直す
+		const DebugValues& values = DebugWindow::GetValues();
+		const uint64_t hitStopMicroseconds = static_cast<uint64_t>(values.m_enemyHitStopMilliseconds) * MICROSECONDS_PER_MILLISECOND;
+		m_hitStopRemainingMicroseconds  = hitStopMicroseconds;  // 当たった敵だけ止める
+		m_hitFlashRemainingMicroseconds = static_cast<uint64_t>(values.m_enemyHitFlashMilliseconds) * MICROSECONDS_PER_MILLISECOND;  // 当たった敵だけ白く光らせる
 		std::cout << "敵にダメージ" << std::endl;
 
 		if (m_hp.IsEmpty())
@@ -174,8 +174,8 @@ void Enemy::UpdateRingHit(bool isRingHit, Vector3 ringWeaponPos)
 			// 飛ばす向き＝リングの中心 → 敵。高さは見ない
 			Vector3 ringToEnemy = ComputeFlatVector(ringWeaponPos, GetSRT().pos);
 			ringToEnemy.Normalize();                                                 // 長さを1にそろえる。遠くても近くても同じ強さで飛ばすため
-			m_knockbackVelocity = ringToEnemy * KNOCKBACK_SPEED_PER_SECOND;          // 向き（長さ１）×速さ
-			m_hitStopRemainingMicroseconds = FINISH_HIT_STOP_DURATION_MICROSECONDS;  // 普通の当たりの時間を上書きする
+			m_knockbackVelocity = ringToEnemy * values.m_enemyKnockbackSpeedPerSecond;  // 向き（長さ１）×速さ
+			m_hitStopRemainingMicroseconds = FINISH_HIT_STOP_RATIO * hitStopMicroseconds;  // 普通の当たりの時間を上書きする
 		}
 	}
 
@@ -326,7 +326,8 @@ void Enemy::UpdateKnockback(uint64_t deltaTimeMicroseconds)
 	m_srt.pos += m_knockbackVelocity * deltaTimeSeconds;
 
 	// 毎フレーム × 0.9 にしないのは、FPS で飛ぶ距離が変わってしまうから
-	const float keepRatio = std::exp(-KNOCKBACK_DECAY_PER_SECOND * deltaTimeSeconds);  // このフレームで残す割合
+	const float decayPerSecond = DebugWindow::GetValues().m_enemyKnockbackDecayPerSecond;
+	const float keepRatio = std::exp(-decayPerSecond * deltaTimeSeconds);  // このフレームで残す割合
 	m_knockbackVelocity *= keepRatio;
 
 	// 遅くなったら消す
