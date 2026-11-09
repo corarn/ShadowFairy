@@ -4,18 +4,15 @@
 #include <limits>     // std::numeric_limits
 #include "game/actor/Player.h"
 #include "main.h"  // SCREEN_WIDTH, SCREEN_HEIGHT
+#include "game/debug/DebugWindow.h"
 
 namespace
 {
-	// 中間点を見下ろす角度と距離
-	constexpr float ELEVATION_DEGREES = 35.0f;  // Y軸から測る（見下ろし角 = 90 - これ）
-
 	constexpr float RIGHT_ANGLE_DEGREES     = 90.0f;  // 上方向は見下ろす向きから直角に起こす
 	constexpr float MIN_SEPARATION          = 0.01f;  // これより近いと線の向きが決まらない
 	constexpr float AZIMUTH_SPRING_CONSTANT = 4.0f;   // 回転の速さ
 
 	// 2体が画面から出ないように引く・寄る
-	constexpr float MAX_DISTANCE          = 30.0f;   // 引きすぎてキャラが豆粒にならないように
 	constexpr float ZOOM_OUT_EDGE         = 1.5f;    // 端までこれより近いと引く
 	constexpr float ZOOM_IN_EDGE          = 3.0f;    // 端までこれより遠いと寄る。間は動かさない（無いと震える）
 	constexpr float ZOOM_SPEED_PER_SECOND = 10.0f;   // 引く・寄る速さ
@@ -30,13 +27,14 @@ namespace
 }
 
 FollowCamera::FollowCamera(Player* left, Player* right)
-	: m_leftPlayer(left), m_rightPlayer(right)
+	: m_leftPlayer(left), m_rightPlayer(right), m_distance(DebugWindow::GetValues().m_cameraMinDistance)
 {
 }
 
 void FollowCamera::Update(uint64_t deltaTimeMicroseconds)
 {
 	const Vector3 center = ComputeCenter();
+	const DebugValues& values = DebugWindow::GetValues();  // 毎フレーム読むので、つまみを動かすとすぐ変わる
 
 	const float deltaTimeSeconds = deltaTimeMicroseconds / MICROSECONDS_PER_SECOND;
 
@@ -70,10 +68,10 @@ void FollowCamera::Update(uint64_t deltaTimeMicroseconds)
 	{
 		m_distance -= ZOOM_SPEED_PER_SECOND * deltaTimeSeconds;
 	}
-	m_distance = std::clamp(m_distance, MIN_DISTANCE, MAX_DISTANCE);
+	m_distance = std::clamp(m_distance, values.m_cameraMinDistance, values.m_cameraMaxDistance);
 
 	// 度 → ラジアン
-	const float elevationRadians = -RADIANS_PER_DEGREE * ELEVATION_DEGREES;
+	const float elevationRadians = -RADIANS_PER_DEGREE * values.m_cameraElevationDegrees;
 
 	// ToCartesian は原点基準なので中間点まで動かす
 	const CPolor3D polar(m_distance, elevationRadians, m_azimuthRadians);

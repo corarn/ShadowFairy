@@ -28,7 +28,7 @@ private:
 	float m_azimuthRadians  = RADIANS_PER_DEGREE * AZIMUTH_OFFSET_DEGREES;  // 今の方位角。2体が重なったらこのまま
 	float m_azimuthVelocity = 0.0f;                                         // ばねなので速度を持ち越す
 	
-	float m_distance = MIN_DISTANCE;  // 今の距離。画面の端に近づいたら伸ばす
+	float m_distance = 0.0f;  // 今の距離。画面の端に近づいたら伸ばす（最初の値はコンストラクタで入れる）
 
 	Vector3 ComputeCenter() const;
 	float ComputeAzimuth() const;       // 2体を結ぶ線から出す
@@ -36,5 +36,4 @@ private:
 
 	// メンバの最初の値（宣言の所の = ）に使うので .h に置く
 	static constexpr float AZIMUTH_OFFSET_DEGREES = 90.0f;
-	static constexpr float MIN_DISTANCE           = 10.0f;  // これより寄らない（今までの距離）
 };
