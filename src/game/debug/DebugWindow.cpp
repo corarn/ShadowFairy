@@ -1,5 +1,6 @@
 ﻿#include "DebugWindow.h"
 #include "system/DebugUI.h"
+#include "system/Inputmanager.h"  // CInputManager, DIK_F1
 
 namespace
 {
@@ -16,11 +17,16 @@ namespace
 	constexpr float ENEMY_KNOCKBACK_SPEED_SLIDER_MAX        = 40.0f;
 	constexpr float ENEMY_KNOCKBACK_DECAY_SLIDER_MIN        = 1.0f;   // 0 だと勢いが減らず、いつまでも飛んで消えない
 	constexpr float ENEMY_KNOCKBACK_DECAY_SLIDER_MAX        = 20.0f;
+
+	constexpr int   TOGGLE_VISIBLE_KEY = DIK_F1;
+	constexpr float VISIBLE_ALPHA      = 1.0f;    // ImGui 全体の透明度。1 で見える
+	constexpr float HIDDEN_ALPHA       = 0.0f;    // 0 で見えない
 }
 
 // static メンバーの実体（クラスの中は宣言だけ）
 bool        DebugWindow::m_isRegistered = false;
 DebugValues DebugWindow::m_values;
+bool        DebugWindow::m_isVisible    = true;
 
 void DebugWindow::Register()
 {
@@ -41,6 +47,22 @@ const DebugValues& DebugWindow::GetValues()
 
 void DebugWindow::Draw()
 {
+	// 先生の DebugUI::Render が毎フレーム呼ぶのはここだけなので、キーもここで見る
+	if (CInputManager::GetInstance().IsKeyTriggered(TOGGLE_VISIBLE_KEY))
+	{
+		m_isVisible = !m_isVisible;
+	}
+
+	// 先生の Debug Information も一緒に消える。この窓より先に描かれているので、消えるのは次のフレームから
+	if (m_isVisible)
+	{
+		ImGui::GetStyle().Alpha = VISIBLE_ALPHA;
+	}
+	else
+	{
+		ImGui::GetStyle().Alpha = HIDDEN_ALPHA;
+	}
+
 	ImGui::Begin("Debug Window");
 
 	ImGui::SeparatorText("Camera");
@@ -50,7 +72,7 @@ void DebugWindow::Draw()
 	ImGui::SliderFloat("Min Distance",    &m_values.m_cameraMinDistance,      CAMERA_DISTANCE_SLIDER_MIN,          m_values.m_cameraMaxDistance,        "%.1f", ImGuiSliderFlags_AlwaysClamp);
 	ImGui::SliderFloat("Max Distance",    &m_values.m_cameraMaxDistance,      m_values.m_cameraMinDistance,        CAMERA_DISTANCE_SLIDER_MAX,          "%.1f", ImGuiSliderFlags_AlwaysClamp);
 	ImGui::SliderFloat("Elevation (deg)", &m_values.m_cameraElevationDegrees, CAMERA_ELEVATION_SLIDER_MIN_DEGREES, CAMERA_ELEVATION_SLIDER_MAX_DEGREES, "%.1f", ImGuiSliderFlags_AlwaysClamp);
-	ImGui::SliderFloat("Rotation Spring", &m_values.m_cameraSpringConstant, CAMERA_SPRING_SLIDER_MIN, CAMERA_SPRING_SLIDER_MAX, "%.1f", ImGuiSliderFlags_AlwaysClamp);
+	ImGui::SliderFloat("Rotation Spring", &m_values.m_cameraSpringConstant,   CAMERA_SPRING_SLIDER_MIN,            CAMERA_SPRING_SLIDER_MAX,            "%.1f", ImGuiSliderFlags_AlwaysClamp);
 
 	ImGui::SeparatorText("Enemy");
 	ImGui::SliderInt  ("Hit Stop (ms)",   &m_values.m_enemyHitStopMilliseconds,        0, ENEMY_HIT_STOP_SLIDER_MAX_MILLISECONDS,                               "%d", ImGuiSliderFlags_AlwaysClamp);

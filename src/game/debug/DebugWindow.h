@@ -27,4 +27,5 @@ private:
 
 	static bool        m_isRegistered;  // DebugUI には登録を消す関数がないので、2回登録しないための印
 	static DebugValues m_values;
+	static bool        m_isVisible;     // F1 で切り替える
 };
