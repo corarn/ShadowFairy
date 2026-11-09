@@ -11,6 +11,7 @@ struct DebugValues
 	int   m_enemyHitFlashMilliseconds    = 100;    // Enemy::UpdateRingHit：白く光る時間
 	float m_enemyKnockbackSpeedPerSecond = 16.0f;  // Enemy::UpdateRingHit：倒した瞬間に飛ぶ速さ
 	float m_enemyKnockbackDecayPerSecond = 7.0f;   // Enemy::UpdateKnockback：勢いを減らす強さ。大きいほど早く止まる
+	bool  m_isEnemyAiEnabled             = true;   // Enemy::Update：false だとカカシ（動かず攻撃もせず、プレイヤーのほうを向くだけ）
 };
 
 // 遊びながら数字を決めるための ImGui のウィンドウ。毎フレーム呼ぶのは先生の DebugUI::Render

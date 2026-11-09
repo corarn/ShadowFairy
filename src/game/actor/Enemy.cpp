@@ -90,7 +90,21 @@ void Enemy::Update(uint64_t deltaTimeMicroseconds)
 	switch (m_state)
 	{
 	case EnemyState::Alive:
-		UpdateAttackPhase(deltaTimeMicroseconds);
+		if (DebugWindow::GetValues().m_isEnemyAiEnabled)
+		{
+			UpdateAttackPhase(deltaTimeMicroseconds);
+		}
+		else
+		{
+			// カカシ：動かず攻撃もせず、プレイヤーのほうを向くだけ（カストロさんの Enemy AI OFF と同じ）
+			LookAtTarget();
+
+			// オンに戻した瞬間に、溜めの続きから攻撃が来ないように。毎フレーム戻すと std::cout が毎フレーム出るので、違うときだけ戻す
+			if (m_attackPhase != EnemyAI::Chase)
+			{
+				ChangeAttackPhase(EnemyAI::Chase);
+			}
+		}
 		break;
 
 	case EnemyState::Dying:

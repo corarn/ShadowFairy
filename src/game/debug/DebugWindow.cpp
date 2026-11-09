@@ -54,6 +54,7 @@ void DebugWindow::Draw()
 	ImGui::SliderInt  ("Hit Flash (ms)",  &m_values.m_enemyHitFlashMilliseconds,       0, ENEMY_HIT_FLASH_SLIDER_MAX_MILLISECONDS,                              "%d", ImGuiSliderFlags_AlwaysClamp);
 	ImGui::SliderFloat("Knockback Speed", &m_values.m_enemyKnockbackSpeedPerSecond, 0.0f, ENEMY_KNOCKBACK_SPEED_SLIDER_MAX,                                   "%.1f", ImGuiSliderFlags_AlwaysClamp);
 	ImGui::SliderFloat("Knockback Decay", &m_values.m_enemyKnockbackDecayPerSecond,       ENEMY_KNOCKBACK_DECAY_SLIDER_MIN, ENEMY_KNOCKBACK_DECAY_SLIDER_MAX, "%.1f", ImGuiSliderFlags_AlwaysClamp);
+	ImGui::Checkbox   ("Enemy AI",        &m_values.m_isEnemyAiEnabled);
 
 	ImGui::End();
 }
