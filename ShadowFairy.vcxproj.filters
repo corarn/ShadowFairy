@@ -246,6 +246,9 @@
     <ClInclude Include="src\game\ui\HpBarMotion.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="src\game\debug\DebugWindow.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="src\game\actor\Player.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -447,6 +450,9 @@
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="src\game\ui\HpBarMotion.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="src\game\debug\DebugWindow.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="src\game\actor\Player.cpp">

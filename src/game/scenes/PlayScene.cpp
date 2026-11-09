@@ -13,6 +13,7 @@
 #include "game/ui/HpBar.h"
 #include "game/ui/EnemyHpBar.h"
 #include "game/common/ShaderKeys.h"
+#include "game/debug/DebugWindow.h"
 #include "system/AudioEngine.h"
 #include "system/scenemanager.h"   // SceneManager::SetCurrentScene
 #include <iostream>                // std::cout
@@ -55,6 +56,9 @@ PlayScene::PlayScene()
 void PlayScene::Init()
 {
 	LoadResources();
+
+	// 調整用のウィンドウ（2回目のプレイでは登録しない）
+	DebugWindow::Register();
 
 	// ゲームの曲
 	AudioEngine::PlayBgm(L"game.wav");
