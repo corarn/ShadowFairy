@@ -29,7 +29,6 @@ public:
 private:
 	InputLayer() = default;
 
-	void PrintPadAxes();  // どの軸がどのスティックか確かめるため
 	Vector2 GetKeyboardMove
 	(
 		int upKey,
@@ -37,7 +36,8 @@ private:
 		int leftKey,
 		int rightKey
 	) const;
+	Vector2 GetStickMove(PlayerSide side) const;
+	Vector2 ApplyDeadZone(const Vector2& stick) const;
 
 	DirectInputPad m_directInputPad;
-	int            m_framesSincePrint = 0;
 };

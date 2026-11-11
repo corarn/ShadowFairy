@@ -110,7 +110,7 @@ float Player::GetSharedHpRatio()
 
 void Player::Move(uint64_t deltaTimeMicroseconds)
 {
-	// 画面の奥へ何歩・右へ何歩か（どのキーで動かすかは InputLayer::GetMove が知っている）
+	// 画面の奥へ何歩・右へ何歩か（キーかスティックかは InputLayer::GetMove が知っている）
 	const Vector2 move = InputLayer::GetInstance().GetMove(m_side);
 	float stepsForward = move.y;
 	float stepsRight   = move.x;
@@ -121,10 +121,13 @@ void Player::Move(uint64_t deltaTimeMicroseconds)
 		return;
 	}
 
-	// 斜めでも速くならないよう長さを1にする
+	// 1より長いとき（キーの斜め）だけ1にする。スティックを半分倒したら半分の速さのまま
 	const float length = std::sqrt(stepsForward * stepsForward + stepsRight * stepsRight);
-	stepsForward /= length;
-	stepsRight   /= length;
+	if (length > 1.0f)
+	{
+		stepsForward /= length;
+		stepsRight   /= length;
+	}
 
 	// 画面の向きをワールドの向きに直す
 	const float worldX = stepsForward * m_screenForward.x + stepsRight * m_screenRight.x;

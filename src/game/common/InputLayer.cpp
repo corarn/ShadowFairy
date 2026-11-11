@@ -1,11 +1,12 @@
 ﻿#include "InputLayer.h"
-#include <iostream>
 #include "system/Inputmanager.h"
 
 namespace
 {
-	// 毎フレーム出すと読めない速さで流れるので、30フレーム（約0.5秒）に１回にする
-	constexpr int PRINT_INTERVAL_FRAMES = 30;
+	// 手を離しても最大50ずれるので、ほかの人のコントローラーでも勝手に歩かないよう200にした
+	constexpr float STICK_DEAD_ZONE = 200.0f;
+	// スティックを端まで倒したときの値（DirectInputPad で −1000〜1000 にした）
+	constexpr float STICK_MAX_TILT  = 1000.0f;
 
 	// 左手のキー
 	constexpr int LEFT_SIDE_UP_KEY    = DIK_W;
@@ -35,7 +36,6 @@ void InputLayer::Init(HINSTANCE instance, HWND window)
 void InputLayer::Update()
 {
 	m_directInputPad.Update();
-	PrintPadAxes();
 }
 
 void InputLayer::Dispose()
@@ -43,30 +43,12 @@ void InputLayer::Dispose()
 	m_directInputPad.Dispose();
 }
 
-void InputLayer::PrintPadAxes()
-{
-	if (!m_directInputPad.IsConnected())
-	{
-		return;
-	}
-
-	++m_framesSincePrint;
-	if (m_framesSincePrint < PRINT_INTERVAL_FRAMES)
-	{
-		return;
-	}
-	m_framesSincePrint = 0;
-
-	const DIJOYSTATE2& state = m_directInputPad.GetState();
-	std::cout << "X:" << state.lX << " Y:" << state.lY << " Z:" << state.lZ
-		<< " Rx:" << state.lRx << " Ry:" << state.lRy << " Rz:" << state.lRz << std::endl;
-}
-
 Vector2 InputLayer::GetMove(PlayerSide side) const
 {
+	Vector2 keyboardMove = Vector2(0.0f, 0.0f);
 	if (side == PlayerSide::Left)
 	{
-		return GetKeyboardMove
+		keyboardMove = GetKeyboardMove
 		(
 			LEFT_SIDE_UP_KEY,
 			LEFT_SIDE_DOWN_KEY,
@@ -74,13 +56,19 @@ Vector2 InputLayer::GetMove(PlayerSide side) const
 			LEFT_SIDE_RIGHT_KEY
 		);
 	}
-	return GetKeyboardMove
-	(
-		RIGHT_SIDE_UP_KEY,
-		RIGHT_SIDE_DOWN_KEY,
-		RIGHT_SIDE_LEFT_KEY,
-		RIGHT_SIDE_RIGHT_KEY
-	);
+	else
+	{
+		keyboardMove = GetKeyboardMove
+		(
+			RIGHT_SIDE_UP_KEY,
+			RIGHT_SIDE_DOWN_KEY,
+			RIGHT_SIDE_LEFT_KEY,
+			RIGHT_SIDE_RIGHT_KEY
+		);
+	}
+
+	// ふつうはどちらか片方しか触らないので足すだけ（1を超えても Player::Move が1で止める）
+	return keyboardMove + GetStickMove(side);
 }
 
 Vector2 InputLayer::GetKeyboardMove(int upKey, int downKey, int leftKey, int rightKey) const
@@ -106,4 +94,46 @@ Vector2 InputLayer::GetKeyboardMove(int upKey, int downKey, int leftKey, int rig
 		move.x += 1.0f;
 	}
 	return move;
+}
+
+Vector2 InputLayer::GetStickMove(PlayerSide side) const
+{
+	if (!m_directInputPad.IsConnected())
+	{
+		return Vector2(0.0f, 0.0f);
+	}
+
+	// 左スティック＝lX・lY、右スティック＝lZ・lRz（11/11 に測った）
+	const DIJOYSTATE2& state = m_directInputPad.GetState();
+	LONG tiltRight = state.lX;
+	LONG tiltDown  = state.lY;
+	if (side == PlayerSide::Right)
+	{
+		tiltRight = state.lZ;
+		tiltDown  = state.lRz;
+	}
+
+	// 下に倒すとプラスなので、奥がプラスになるよう反対にする
+	const Vector2 stick = Vector2(static_cast<float>(tiltRight), static_cast<float>(-tiltDown));
+	return ApplyDeadZone(stick);
+}
+
+Vector2 InputLayer::ApplyDeadZone(const Vector2& stick) const
+{
+	// 円の内側（倒し方が小さい）なら止める
+	const float length = stick.Length();
+	if (length < STICK_DEAD_ZONE)
+	{
+		return Vector2(0.0f, 0.0f);
+	}
+
+	// 円のふちで 0、端で 1 になるよう直す（斜めの端は 1000 を超えるので 1 で止める）
+	float strength = (length - STICK_DEAD_ZONE) / (STICK_MAX_TILT - STICK_DEAD_ZONE);
+	if (strength > 1.0f)
+	{
+		strength = 1.0f;
+	}
+
+	// 向きはそのままで、長さだけ strength にする
+	return stick / length * strength;
 }
