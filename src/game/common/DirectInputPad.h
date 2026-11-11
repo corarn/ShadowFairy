@@ -12,15 +12,24 @@ public:
 	bool IsConnected() const;
 	const DIJOYSTATE2& GetState() const;
 
+	// 前のフレームは離していて、今押した
+	bool IsButtonTriggered(int button) const;
+	bool IsAnyButtonTriggered() const;
+	bool IsDpadUpTriggered() const;
+	bool IsDpadDownTriggered() const;
+
 private:
 	// EnumDevices が見つけたコントローラーごとに呼ばれる（DirectInput の決まりで static にする）
 	static BOOL CALLBACK OnDeviceFound(LPCDIDEVICEINSTANCE deviceInstance, LPVOID self);
 
 	bool SetAxisRange();
+	bool IsPovTriggered(DWORD angle) const;
+	void ClearState();  // 何も触っていない状態にする
 
 	LPDIRECTINPUT8       m_directInput = nullptr;
 	LPDIRECTINPUTDEVICE8 m_device      = nullptr;
 	GUID                 m_deviceGuid  = GUID_NULL;  // 見つけたコントローラーの名札
 	bool                 m_isReady     = false;
 	DIJOYSTATE2          m_state;                    // Init で 0 にする
+	DIJOYSTATE2          m_previousState;            // 前のフレームの m_state（押した瞬間を見分けるため）
 };

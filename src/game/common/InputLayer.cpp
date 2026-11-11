@@ -1,4 +1,5 @@
 ﻿#include "InputLayer.h"
+#include <iostream>
 #include "system/Inputmanager.h"
 
 namespace
@@ -7,6 +8,9 @@ namespace
 	constexpr float STICK_DEAD_ZONE = 200.0f;
 	// スティックを端まで倒したときの値（DirectInputPad で −1000〜1000 にした）
 	constexpr float STICK_MAX_TILT  = 1000.0f;
+
+	// PS5 の ×（11/11 に測った。○ は 2）
+	constexpr int DECIDE_BUTTON = 1;
 
 	// 左手のキー
 	constexpr int LEFT_SIDE_UP_KEY    = DIK_W;
@@ -36,6 +40,7 @@ void InputLayer::Init(HINSTANCE instance, HWND window)
 void InputLayer::Update()
 {
 	m_directInputPad.Update();
+	PrintPressedButtons();
 }
 
 void InputLayer::Dispose()
@@ -136,4 +141,25 @@ Vector2 InputLayer::ApplyDeadZone(const Vector2& stick) const
 
 	// 向きはそのままで、長さだけ strength にする
 	return stick / length * strength;
+}
+
+void InputLayer::PrintPressedButtons() const
+{
+	// 押した瞬間だけ1行出る（押し続けても1行だけなら成功）
+	if (m_directInputPad.IsAnyButtonTriggered())
+	{
+		std::cout << "何かのボタン" << std::endl;
+	}
+	if (m_directInputPad.IsButtonTriggered(DECIDE_BUTTON))
+	{
+		std::cout << "×" << std::endl;
+	}
+	if (m_directInputPad.IsDpadUpTriggered())
+	{
+		std::cout << "十字キー 上" << std::endl;
+	}
+	if (m_directInputPad.IsDpadDownTriggered())
+	{
+		std::cout << "十字キー 下" << std::endl;
+	}
 }

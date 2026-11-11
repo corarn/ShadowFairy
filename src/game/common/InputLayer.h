@@ -38,6 +38,7 @@ private:
 	) const;
 	Vector2 GetStickMove(PlayerSide side) const;
 	Vector2 ApplyDeadZone(const Vector2& stick) const;
+	void PrintPressedButtons() const;
 
 	DirectInputPad m_directInputPad;
 };

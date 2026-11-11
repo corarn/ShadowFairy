@@ -6,11 +6,23 @@ namespace
 	// スティックの傾きを、この範囲の数字で受け取る（真ん中が 0）
 	constexpr LONG AXIS_MIN = -1000;
 	constexpr LONG AXIS_MAX =  1000;
+
+	// DIJOYSTATE2 のボタンの数（rgbButtons[128]）
+	constexpr int  BUTTON_COUNT       = 128;
+	// rgbButtons は、押していると一番上のビットが立つ
+	constexpr BYTE BUTTON_PRESSED_BIT = 0x80;
+
+	// 十字キーの角度（100分の1度。11/11 に測った）
+	constexpr DWORD POV_UP       = 0;
+	constexpr DWORD POV_DOWN     = 18000;
+	// 十字キーを離しているときの値
+	constexpr DWORD POV_CENTERED = 0xFFFFFFFF;
 }
 
 bool DirectInputPad::Init(HINSTANCE instance, HWND window)
 {
-	ZeroMemory(&m_state, sizeof(m_state));
+	ClearState();
+	m_previousState = m_state;
 
 	// system/CDirectInput の中の DirectInput は外から使えないので、自分用を作る
 	HRESULT result = DirectInput8Create
@@ -71,6 +83,9 @@ void DirectInputPad::Update()
 		return;
 	}
 
+	// 押した瞬間を見分けるため、読む前に今の状態を「前のフレーム」として取っておく
+	m_previousState = m_state;
+
 	// 窓が後ろに回ると読めなくなるので、毎フレームつなぎ直す
 	m_device->Acquire();
 
@@ -80,7 +95,7 @@ void DirectInputPad::Update()
 	HRESULT result = m_device->GetDeviceState(sizeof(m_state), &m_state);
 	if (FAILED(result))
 	{
-		ZeroMemory(&m_state, sizeof(m_state));  // 抜けたときに、最後の傾きのまま動き続けないように
+		ClearState();  // 抜けたときに、最後の傾きのまま動き続けないように
 	}
 }
 
@@ -132,4 +147,49 @@ bool DirectInputPad::SetAxisRange()
 
 	HRESULT result = m_device->SetProperty(DIPROP_RANGE, &range.diph);
 	return SUCCEEDED(result);
+}
+
+bool DirectInputPad::IsButtonTriggered(int button) const
+{
+	const bool isPressed  = (m_state.rgbButtons[button] & BUTTON_PRESSED_BIT) != 0;
+	const bool wasPressed = (m_previousState.rgbButtons[button] & BUTTON_PRESSED_BIT) != 0;
+	return isPressed && !wasPressed;
+}
+
+bool DirectInputPad::IsAnyButtonTriggered() const
+{
+	for (int button = 0; button < BUTTON_COUNT; ++button)
+	{
+		if (IsButtonTriggered(button))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+bool DirectInputPad::IsDpadUpTriggered() const
+{
+	return IsPovTriggered(POV_UP);
+}
+
+bool DirectInputPad::IsDpadDownTriggered() const
+{
+	return IsPovTriggered(POV_DOWN);
+}
+
+bool DirectInputPad::IsPovTriggered(DWORD angle) const
+{
+	return m_state.rgdwPOV[0] == angle && m_previousState.rgdwPOV[0] != angle;
+}
+
+void DirectInputPad::ClearState()
+{
+	ZeroMemory(&m_state, sizeof(m_state));
+
+	// 十字キーは 0 が「上」なので、0 のままだと上を押し続けていることになる
+	for (DWORD& pov : m_state.rgdwPOV)
+	{
+		pov = POV_CENTERED;
+	}
 }
