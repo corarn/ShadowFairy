@@ -1,4 +1,5 @@
 ﻿#include "InputLayer.h"
+#include <iostream>
 #include "system/Inputmanager.h"
 
 namespace
@@ -10,6 +11,9 @@ namespace
 
 	// PS5 の ×（11/11 に測った。○ は 2）
 	constexpr int DECIDE_BUTTON = 1;
+
+	// 毎フレーム出すと読めない速さで流れるので、30フレーム（約0.5秒）に1回にする（4a の確かめ用）
+	constexpr int PRINT_INTERVAL_FRAMES = 30;
 
 	// DirectInput が見分けるキーの数（DIK_ の番号は 0〜255。KeyInput から引っ越し）
 	constexpr int KEYBOARD_KEY_COUNT = 256;
@@ -42,11 +46,20 @@ void InputLayer::Init(HINSTANCE instance, HWND window)
 {
 	// 見つからなくてもキーボードで遊べるので、結果は見ない
 	m_directInputPad.Init(instance, window);
+	m_xInputPad.Init();
 }
 
 void InputLayer::Update()
 {
 	m_directInputPad.Update();
+	m_xInputPad.Update();
+	PrintXboxPad();
+}
+
+bool InputLayer::IsDirectInputPadUsed() const
+{
+	// Xbox は DirectInput にも見える。1人用なので、XInput で見つかったらそちらだけを使う
+	return m_directInputPad.IsConnected() && !m_xInputPad.IsConnected();
 }
 
 void InputLayer::Dispose()
@@ -109,7 +122,7 @@ Vector2 InputLayer::GetKeyboardMove(int upKey, int downKey, int leftKey, int rig
 
 Vector2 InputLayer::GetStickMove(PlayerSide side) const
 {
-	if (!m_directInputPad.IsConnected())
+	if (!IsDirectInputPadUsed())
 	{
 		return Vector2(0.0f, 0.0f);
 	}
@@ -152,26 +165,27 @@ Vector2 InputLayer::ApplyDeadZone(const Vector2& stick) const
 bool InputLayer::IsDecideTriggered() const
 {
 	const bool isKeyTriggered    = CInputManager::GetInstance().IsKeyTriggered(DECIDE_KEY);
-	const bool isButtonTriggered = m_directInputPad.IsButtonTriggered(DECIDE_BUTTON);
+	const bool isButtonTriggered = IsDirectInputPadUsed() && m_directInputPad.IsButtonTriggered(DECIDE_BUTTON);
 	return isKeyTriggered || isButtonTriggered;
 }
 
 bool InputLayer::IsAnyTriggered() const
 {
-	return IsAnyKeyTriggered() || m_directInputPad.IsAnyButtonTriggered();
+	const bool isButtonTriggered = IsDirectInputPadUsed() && m_directInputPad.IsAnyButtonTriggered();
+	return IsAnyKeyTriggered() || isButtonTriggered;
 }
 
 bool InputLayer::IsMenuUpTriggered() const
 {
 	const bool isKeyTriggered  = CInputManager::GetInstance().IsKeyTriggered(MENU_UP_KEY);
-	const bool isDpadTriggered = m_directInputPad.IsDpadUpTriggered();
+	const bool isDpadTriggered = IsDirectInputPadUsed() && m_directInputPad.IsDpadUpTriggered();
 	return isKeyTriggered || isDpadTriggered;
 }
 
 bool InputLayer::IsMenuDownTriggered() const
 {
 	const bool isKeyTriggered  = CInputManager::GetInstance().IsKeyTriggered(MENU_DOWN_KEY);
-	const bool isDpadTriggered = m_directInputPad.IsDpadDownTriggered();
+	const bool isDpadTriggered = IsDirectInputPadUsed() && m_directInputPad.IsDpadDownTriggered();
 	return isKeyTriggered || isDpadTriggered;
 }
 
@@ -187,4 +201,24 @@ bool InputLayer::IsAnyKeyTriggered() const
 		}
 	}
 	return false;
+}
+
+void InputLayer::PrintXboxPad()
+{
+	if (!m_xInputPad.IsConnected())
+	{
+		return;
+	}
+
+	++m_framesSincePrint;
+	if (m_framesSincePrint < PRINT_INTERVAL_FRAMES)
+	{
+		return;
+	}
+	m_framesSincePrint = 0;
+
+	const XINPUT_GAMEPAD& gamepad = m_xInputPad.GetGamepad();
+	std::cout << "LX:" << gamepad.sThumbLX << " LY:" << gamepad.sThumbLY
+		<< " RX:" << gamepad.sThumbRX << " RY:" << gamepad.sThumbRY
+		<< " Buttons:" << gamepad.wButtons << std::endl;
 }

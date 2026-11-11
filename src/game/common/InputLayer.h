@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "DirectInputPad.h"
+#include "XInputPad.h"
 #include "system/commontypes.h"
 
 // どちらの手で動かすプレイヤーか（左手＝WASD・左スティック、右手＝矢印・右スティック）
@@ -45,6 +46,10 @@ private:
 	Vector2 GetStickMove(PlayerSide side) const;
 	Vector2 ApplyDeadZone(const Vector2& stick) const;
 	bool IsAnyKeyTriggered() const;
+	bool IsDirectInputPadUsed() const;
+	void PrintXboxPad();  // 4a の確かめ用（4c で消す）
 
 	DirectInputPad m_directInputPad;
+	XInputPad      m_xInputPad;
+	int            m_framesSincePrint = 0;  // 4a の確かめ用（4c で消す）
 };

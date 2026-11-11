@@ -155,6 +155,7 @@
     <ClInclude Include="src\game\collision\Collision.h" />
     <ClInclude Include="src\game\common\DirectInputPad.h" />
     <ClInclude Include="src\game\common\InputLayer.h" />
+    <ClInclude Include="src\game\common\XInputPad.h" />
     <ClInclude Include="src\game\common\ShaderKeys.h" />
     <ClInclude Include="src\game\field\Field.h" />
     <ClInclude Include="src\game\scenes\ClearScene.h" />
@@ -248,6 +249,7 @@
     <ClCompile Include="src\game\collision\Collision.cpp" />
     <ClCompile Include="src\game\common\DirectInputPad.cpp" />
     <ClCompile Include="src\game\common\InputLayer.cpp" />
+    <ClCompile Include="src\game\common\XInputPad.cpp" />
     <ClCompile Include="src\game\field\Field.cpp" />
     <ClCompile Include="src\game\scenes\ClearScene.cpp" />
     <ClCompile Include="src\game\ui\EnemyHpBar.cpp" />
