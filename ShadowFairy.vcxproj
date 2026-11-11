@@ -153,6 +153,8 @@
     <ClInclude Include="src\game\actor\RingWeapon.h" />
     <ClInclude Include="src\game\camera\FollowCamera.h" />
     <ClInclude Include="src\game\collision\Collision.h" />
+    <ClInclude Include="src\game\common\DirectInputPad.h" />
+    <ClInclude Include="src\game\common\InputLayer.h" />
     <ClInclude Include="src\game\common\KeyInput.h" />
     <ClInclude Include="src\game\common\ShaderKeys.h" />
     <ClInclude Include="src\game\field\Field.h" />
@@ -245,6 +247,8 @@
     <ClCompile Include="src\game\actor\RingWeapon.cpp" />
     <ClCompile Include="src\game\camera\FollowCamera.cpp" />
     <ClCompile Include="src\game\collision\Collision.cpp" />
+    <ClCompile Include="src\game\common\DirectInputPad.cpp" />
+    <ClCompile Include="src\game\common\InputLayer.cpp" />
     <ClCompile Include="src\game\common\KeyInput.cpp" />
     <ClCompile Include="src\game\field\Field.cpp" />
     <ClCompile Include="src\game\scenes\ClearScene.cpp" />

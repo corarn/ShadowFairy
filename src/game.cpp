@@ -8,6 +8,7 @@
 #include	"fpscontrol.h"
 #include	"system/inputmanager.h"
 #include	"system/AudioEngine.h"
+#include	"game/common/InputLayer.h"  
 
 void gameinit() 
 {
@@ -22,6 +23,9 @@ void gameinit()
 		Application::GetWindow(),
 		Application::GetWidth(),
 		Application::GetHeight());
+
+	// コントローラーの初期化（キーボードは上の CDirectInput）
+	InputLayer::GetInstance().Init(Application::GetHInstance(), Application::GetWindow());
 
 	// デバッグUIの初期化
 	DebugUI::Init(Renderer::GetDevice(), Renderer::GetDeviceContext());
@@ -38,6 +42,8 @@ void gameupdate(uint64_t deltatime)
 {
 
 	CInputManager::GetInstance().Update();
+
+	InputLayer::GetInstance().Update();
 
 		// シーンマネージャの更新
 	SceneManager::Update(deltatime);
@@ -63,6 +69,9 @@ void gamedraw(uint64_t deltatime)
 
 void gamedispose() 
 {
+	// コントローラーの終了処理
+	InputLayer::GetInstance().Dispose();
+
 	// デバッグUIの終了処理
 	DebugUI::DisposeUI();
 
