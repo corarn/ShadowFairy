@@ -1,6 +1,5 @@
 ﻿#include "Player.h"
 #include <cmath>  // std::sin, std::sqrt, std::atan2
-#include "system/Inputmanager.h"
 #include "system/meshmanager.h"
 #include "system/CStaticMeshRenderer.h"
 #include "system/renderer.h"
@@ -78,12 +77,9 @@ void Player::Dispose()
 {
 }
 
-void Player::SetMoveKeys(int up, int down, int left, int right)
+void Player::SetSide(PlayerSide side)
 {
-	m_upKey    = up;
-	m_downKey  = down;
-	m_leftKey  = left;
-	m_rightKey = right;
+	m_side = side;
 }
 
 void Player::SetCameraDirections(const Vector3& forward, const Vector3& right)
@@ -114,28 +110,10 @@ float Player::GetSharedHpRatio()
 
 void Player::Move(uint64_t deltaTimeMicroseconds)
 {
-	CInputManager& input = CInputManager::GetInstance();
-
-	// 画面の奥へ何歩・右へ何歩か（反対のキーは打ち消し合う）
-	float stepsForward = 0.0f;
-	float stepsRight   = 0.0f;
-
-	if (input.IsKeyPressed(m_upKey))
-	{
-		stepsForward += 1.0f;
-	}
-	if (input.IsKeyPressed(m_downKey))
-	{
-		stepsForward -= 1.0f;
-	}
-	if (input.IsKeyPressed(m_leftKey))
-	{
-		stepsRight -= 1.0f;
-	}
-	if (input.IsKeyPressed(m_rightKey))
-	{
-		stepsRight += 1.0f;
-	}
+	// 画面の奥へ何歩・右へ何歩か（どのキーで動かすかは InputLayer::GetMove が知っている）
+	const Vector2 move = InputLayer::GetInstance().GetMove(m_side);
+	float stepsForward = move.y;
+	float stepsRight   = move.x;
 
 	// 止まっていたら何もしない（0 で割れない・向きも変えない）
 	if (stepsForward == 0.0f && stepsRight == 0.0f)

@@ -1,10 +1,11 @@
 ﻿#pragma once
 #include "gameobject/gameobject.h"
 #include "game/common/Hp.h"
+#include "game/common/InputLayer.h"
 
 class CStaticMeshRenderer;
 
-// プレイヤー1体。キーを生成後に渡すので、同じクラスから2体を別々に動かせる
+// プレイヤー1体。側（左・右）を生成後に渡すので、同じクラスから2体を別々に動かせる
 class Player : public GameObject
 {
 public:
@@ -15,7 +16,7 @@ public:
 	void Draw(uint64_t deltaTimeMicroseconds) override;
 	void Dispose() override;
 	
-	void SetMoveKeys(int up, int down, int left, int right);                 // 生成後に PlayScene が呼ぶ
+	void SetSide(PlayerSide side);                                           // 生成後に PlayScene が呼ぶ
 	void SetCameraDirections(const Vector3& forward, const Vector3& right);  // カメラが回っても「画面の奥」へ進むため
 
 	static void RefillSharedHp();            // PlayScene::init で呼ぶ（static は前のプレイの値が残る）
@@ -33,11 +34,7 @@ public:
 private:
 	static Hp m_sharedHp;  // 2体で1つ（普通のメンバーだと2個できる）
 
-	// 操作に使うキー
-	int m_upKey    = 0;
-	int m_downKey  = 0;
-	int m_leftKey  = 0;
-	int m_rightKey = 0;
+	PlayerSide m_side = PlayerSide::Left;  // どちらの手で動かすか
 
 	// 描画に使うモデル（持ち主は MeshManager）
 	CStaticMeshRenderer* m_meshRenderer      = nullptr;

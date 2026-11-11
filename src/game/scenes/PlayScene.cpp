@@ -3,7 +3,6 @@
 #include "system/CStaticMesh.h"
 #include "system/CStaticMeshRenderer.h"
 #include "system/CShader.h"
-#include "system/Inputmanager.h"   // DIK_W などのキー定数
 #include "game/actor/Player.h"
 #include "game/actor/RingWeapon.h"
 #include "game/actor/Enemy.h"
@@ -16,7 +15,7 @@
 #include "game/debug/DebugWindow.h"
 #include "system/AudioEngine.h"
 #include "system/scenemanager.h"   // SceneManager::SetCurrentScene
-#include <iostream>                // std::cout
+#include <iostream>
 
 namespace
 {
@@ -71,25 +70,15 @@ void PlayScene::Init()
 
 	// 左手用のプレイヤー（addGameObject の中で init は済んでいる）
 	m_leftPlayer = AddGameObject<Player>(PLAYER_LAYER);
-	m_leftPlayer->SetMoveKeys
-	(
-		DIK_W,
-		DIK_S,
-		DIK_A,
-		DIK_D
-	);
-	m_leftPlayer->SetPosition(Vector3(-PLAYER_START_OFFSET_X, 0.0f, 0.0f));
+	m_leftPlayer->SetSide(PlayerSide::Left);
+	m_leftPlayer->SetPosition(Vector3(
+		-PLAYER_START_OFFSET_X, 0.0f, 0.0f));
 
-	// 右手用のプレイヤー（違うキーを渡すだけで別々に動く）
+	// 右手用のプレイヤー（違う側を渡すだけで別々に動く）
 	m_rightPlayer = AddGameObject<Player>(PLAYER_LAYER);
-	m_rightPlayer->SetMoveKeys
-	(
-		DIK_UP,
-		DIK_DOWN,
-		DIK_LEFT,
-		DIK_RIGHT
-	);
-	m_rightPlayer->SetPosition(Vector3(PLAYER_START_OFFSET_X, 0.0f, 0.0f));
+	m_rightPlayer->SetSide(PlayerSide::Right);
+	m_rightPlayer->SetPosition(Vector3(
+		PLAYER_START_OFFSET_X, 0.0f, 0.0f));
 
 	// 2体がそろってからカメラを作る（コンストラクタで両方渡すため）
 	m_camera = std::make_unique<FollowCamera>(m_leftPlayer, m_rightPlayer);
