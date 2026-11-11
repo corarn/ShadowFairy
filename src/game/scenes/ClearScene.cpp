@@ -2,7 +2,7 @@
 #include "main.h"                   // SCREEN_WIDTH
 #include "system/renderer.h"
 #include "system/scenemanager.h"
-#include "game/common/KeyInput.h"
+#include "game/common/InputLayer.h"
 
 namespace
 {
@@ -31,7 +31,7 @@ void ClearScene::Init()
 
 void ClearScene::Update(uint64_t /*deltaTimeMicroseconds*/)
 {
-	if (IsDecideKeyTriggered())
+	if (InputLayer::GetInstance().IsDecideTriggered())
 	{
 		SceneManager::SetCurrentScene("TitleScene");
 	}

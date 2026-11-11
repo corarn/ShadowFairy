@@ -26,6 +26,12 @@ public:
 
 	Vector2 GetMove(PlayerSide side) const;  // x＝右へ、y＝奥へ。どちらも −1〜1
 
+	// 押した瞬間（キーボードとコントローラーのどちらでも）
+	bool IsDecideTriggered() const;    // スペース・×
+	bool IsAnyTriggered() const;       // 何かのキー・何かのボタン
+	bool IsMenuUpTriggered() const;    // ↑キー・十字キーの上
+	bool IsMenuDownTriggered() const;  // ↓キー・十字キーの下
+
 private:
 	InputLayer() = default;
 
@@ -38,7 +44,7 @@ private:
 	) const;
 	Vector2 GetStickMove(PlayerSide side) const;
 	Vector2 ApplyDeadZone(const Vector2& stick) const;
-	void PrintPressedButtons() const;
+	bool IsAnyKeyTriggered() const;
 
 	DirectInputPad m_directInputPad;
 };

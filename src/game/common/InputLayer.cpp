@@ -1,5 +1,4 @@
 ﻿#include "InputLayer.h"
-#include <iostream>
 #include "system/Inputmanager.h"
 
 namespace
@@ -11,6 +10,14 @@ namespace
 
 	// PS5 の ×（11/11 に測った。○ は 2）
 	constexpr int DECIDE_BUTTON = 1;
+
+	// DirectInput が見分けるキーの数（DIK_ の番号は 0〜255。KeyInput から引っ越し）
+	constexpr int KEYBOARD_KEY_COUNT = 256;
+
+	// 決定とメニューのキー（KeyInput・TitleScene から引っ越し）
+	constexpr int DECIDE_KEY    = DIK_SPACE;
+	constexpr int MENU_UP_KEY   = DIK_UP;
+	constexpr int MENU_DOWN_KEY = DIK_DOWN;
 
 	// 左手のキー
 	constexpr int LEFT_SIDE_UP_KEY    = DIK_W;
@@ -40,7 +47,6 @@ void InputLayer::Init(HINSTANCE instance, HWND window)
 void InputLayer::Update()
 {
 	m_directInputPad.Update();
-	PrintPressedButtons();
 }
 
 void InputLayer::Dispose()
@@ -143,23 +149,42 @@ Vector2 InputLayer::ApplyDeadZone(const Vector2& stick) const
 	return stick / length * strength;
 }
 
-void InputLayer::PrintPressedButtons() const
+bool InputLayer::IsDecideTriggered() const
 {
-	// 押した瞬間だけ1行出る（押し続けても1行だけなら成功）
-	if (m_directInputPad.IsAnyButtonTriggered())
+	const bool isKeyTriggered    = CInputManager::GetInstance().IsKeyTriggered(DECIDE_KEY);
+	const bool isButtonTriggered = m_directInputPad.IsButtonTriggered(DECIDE_BUTTON);
+	return isKeyTriggered || isButtonTriggered;
+}
+
+bool InputLayer::IsAnyTriggered() const
+{
+	return IsAnyKeyTriggered() || m_directInputPad.IsAnyButtonTriggered();
+}
+
+bool InputLayer::IsMenuUpTriggered() const
+{
+	const bool isKeyTriggered  = CInputManager::GetInstance().IsKeyTriggered(MENU_UP_KEY);
+	const bool isDpadTriggered = m_directInputPad.IsDpadUpTriggered();
+	return isKeyTriggered || isDpadTriggered;
+}
+
+bool InputLayer::IsMenuDownTriggered() const
+{
+	const bool isKeyTriggered  = CInputManager::GetInstance().IsKeyTriggered(MENU_DOWN_KEY);
+	const bool isDpadTriggered = m_directInputPad.IsDpadDownTriggered();
+	return isKeyTriggered || isDpadTriggered;
+}
+
+bool InputLayer::IsAnyKeyTriggered() const
+{
+	CInputManager& input = CInputManager::GetInstance();
+
+	for (int key = 0; key < KEYBOARD_KEY_COUNT; ++key)
 	{
-		std::cout << "何かのボタン" << std::endl;
+		if (input.IsKeyTriggered(key))
+		{
+			return true;
+		}
 	}
-	if (m_directInputPad.IsButtonTriggered(DECIDE_BUTTON))
-	{
-		std::cout << "×" << std::endl;
-	}
-	if (m_directInputPad.IsDpadUpTriggered())
-	{
-		std::cout << "十字キー 上" << std::endl;
-	}
-	if (m_directInputPad.IsDpadDownTriggered())
-	{
-		std::cout << "十字キー 下" << std::endl;
-	}
+	return false;
 }

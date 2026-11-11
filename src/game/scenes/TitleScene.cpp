@@ -6,9 +6,8 @@
 #include "main.h"                   // SCREEN_WIDTH / SCREEN_HEIGHT
 #include "system/renderer.h"
 #include "system/scenemanager.h"
-#include "system/Inputmanager.h"    // DIK_UP などのキー定数
 #include "game/common/Units.h"
-#include "game/common/KeyInput.h"
+#include "game/common/InputLayer.h"
 #include "system/AudioEngine.h"
 
 namespace
@@ -399,7 +398,7 @@ void TitleScene::Dispose()
 
 void TitleScene::WaitForAnyKey()
 {
-	if (IsAnyKeyTriggered())
+	if (InputLayer::GetInstance().IsAnyTriggered())
 	{
 		m_hasPressedAnyKey = true;
 	}
@@ -407,16 +406,16 @@ void TitleScene::WaitForAnyKey()
 
 void TitleScene::MoveSelection()
 {
-	CInputManager& input = CInputManager::GetInstance();
+	InputLayer& input = InputLayer::GetInstance();
 
 	// 一番下で↓なら一番上へ（% BUTTON_COUNT）
-	if (input.IsKeyTriggered(DIK_DOWN))
+	if (input.IsMenuDownTriggered())
 	{
 		m_selectedButton = (m_selectedButton + 1) % BUTTON_COUNT;
 	}
 
 	// 先に BUTTON_COUNT を足してマイナスを防ぐ
-	if (input.IsKeyTriggered(DIK_UP))
+	if (input.IsMenuUpTriggered())
 	{
 		m_selectedButton = (m_selectedButton + BUTTON_COUNT - 1) % BUTTON_COUNT;
 	}
@@ -424,7 +423,7 @@ void TitleScene::MoveSelection()
 
 void TitleScene::Decide()
 {
-	if (!IsDecideKeyTriggered())
+	if (!InputLayer::GetInstance().IsDecideTriggered())
 	{
 		return;
 	}
