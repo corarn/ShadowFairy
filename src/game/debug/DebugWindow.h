@@ -1,12 +1,12 @@
 ﻿#pragma once
 
-// DebugWindow のつまみで動かす数字。最初の値は、つまみを作る前の定数と同じ
+// DebugWindow のつまみで動かす数字。最初の値は、つまみで遊んで決めた数字
 struct DebugValues
 {
-	float m_cameraMinDistance       = 10.0f;  // FollowCamera::Update：いちばん寄ったときの距離
-	float m_cameraMaxDistance       = 30.0f;  // FollowCamera::Update：いちばん引いたときの距離
-	float m_cameraElevationDegrees  = 35.0f;  // FollowCamera::Update：真上から測る（見下ろし角 = 90 - これ）
-	float m_cameraSpringConstant    = 4.0f;   // FollowCamera::Update：回る速さ（ばねの強さ）。4倍にすると追いつく時間が半分
+	float m_cameraMinDistance       = 14.7f;  // FollowCamera::Update：いちばん寄ったときの距離
+	float m_cameraMaxDistance       = 22.9f;  // FollowCamera::Update：いちばん引いたときの距離
+	float m_cameraElevationDegrees  = 38.7f;  // FollowCamera::Update：真上から測る（見下ろし角 = 90 - これ）
+	float m_cameraSpringConstant    = 8.8f;   // FollowCamera::Update：回る速さ（ばねの強さ）。4倍にすると追いつく時間が半分
 	bool  m_isCameraRotationEnabled = true;   // FollowCamera::Update：false だと今の向きで止まる
 
 	int   m_enemyHitStopMilliseconds     = 50;     // Enemy::UpdateRingHit：当たった敵が止まる時間（倒した一撃はこの2倍）
