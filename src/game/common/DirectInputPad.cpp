@@ -12,6 +12,9 @@ namespace
 	// rgbButtons は、押していると一番上のビットが立つ
 	constexpr BYTE BUTTON_PRESSED_BIT = 0x80;
 
+	// PS5 の ×（11/11 に測った。○ は 2）
+	constexpr int SOUTH_BUTTON = 1;
+
 	// 十字キーの角度（100分の1度。11/11 に測った）
 	constexpr DWORD POV_UP       = 0;
 	constexpr DWORD POV_DOWN     = 18000;
@@ -120,9 +123,24 @@ bool DirectInputPad::IsConnected() const
 	return m_isReady;
 }
 
-const DIJOYSTATE2& DirectInputPad::GetState() const
+Vector2 DirectInputPad::GetLeftStick() const
 {
-	return m_state;
+	return ToStickRatio(m_state.lX, m_state.lY);
+}
+
+Vector2 DirectInputPad::GetRightStick() const
+{
+	// PS5 の右スティックは lZ・lRz（11/11 に測った）
+	return ToStickRatio(m_state.lZ, m_state.lRz);
+}
+
+Vector2 DirectInputPad::ToStickRatio(LONG tiltRight, LONG tiltDown) const
+{
+	const float maxTilt = static_cast<float>(AXIS_MAX);
+	const float right   = static_cast<float>(tiltRight) / maxTilt;
+	// 下に倒すとプラスなので、上がプラスになるよう反対にする
+	const float up      = static_cast<float>(-tiltDown) / maxTilt;
+	return Vector2(right, up);
 }
 
 BOOL CALLBACK DirectInputPad::OnDeviceFound(LPCDIDEVICEINSTANCE deviceInstance, LPVOID self)
@@ -149,18 +167,23 @@ bool DirectInputPad::SetAxisRange()
 	return SUCCEEDED(result);
 }
 
-bool DirectInputPad::IsButtonTriggered(int button) const
+bool DirectInputPad::IsButtonTriggered(PadButton button) const
 {
-	const bool isPressed  = (m_state.rgbButtons[button] & BUTTON_PRESSED_BIT) != 0;
-	const bool wasPressed = (m_previousState.rgbButtons[button] & BUTTON_PRESSED_BIT) != 0;
-	return isPressed && !wasPressed;
+	// コントローラーの言葉（PadButton）を、PS5 のボタン番号・十字キーの角度に直す
+	switch (button)
+	{
+	case PadButton::South:    return IsButtonNumberTriggered(SOUTH_BUTTON);
+	case PadButton::DpadUp:   return IsPovTriggered(POV_UP);
+	case PadButton::DpadDown: return IsPovTriggered(POV_DOWN);
+	}
+	return false;
 }
 
 bool DirectInputPad::IsAnyButtonTriggered() const
 {
 	for (int button = 0; button < BUTTON_COUNT; ++button)
 	{
-		if (IsButtonTriggered(button))
+		if (IsButtonNumberTriggered(button))
 		{
 			return true;
 		}
@@ -168,14 +191,11 @@ bool DirectInputPad::IsAnyButtonTriggered() const
 	return false;
 }
 
-bool DirectInputPad::IsDpadUpTriggered() const
+bool DirectInputPad::IsButtonNumberTriggered(int button) const
 {
-	return IsPovTriggered(POV_UP);
-}
-
-bool DirectInputPad::IsDpadDownTriggered() const
-{
-	return IsPovTriggered(POV_DOWN);
+	const bool isPressed  = (m_state.rgbButtons[button] & BUTTON_PRESSED_BIT) != 0;
+	const bool wasPressed = (m_previousState.rgbButtons[button] & BUTTON_PRESSED_BIT) != 0;
+	return isPressed && !wasPressed;
 }
 
 bool DirectInputPad::IsPovTriggered(DWORD angle) const

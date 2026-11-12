@@ -291,6 +291,9 @@
     <ClInclude Include="src\game\common\DirectInputPad.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="src\game\common\GamePad.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="src\game\common\InputLayer.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>

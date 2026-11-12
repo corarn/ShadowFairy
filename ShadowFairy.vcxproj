@@ -154,6 +154,7 @@
     <ClInclude Include="src\game\camera\FollowCamera.h" />
     <ClInclude Include="src\game\collision\Collision.h" />
     <ClInclude Include="src\game\common\DirectInputPad.h" />
+    <ClInclude Include="src\game\common\GamePad.h" />
     <ClInclude Include="src\game\common\InputLayer.h" />
     <ClInclude Include="src\game\common\XInputPad.h" />
     <ClInclude Include="src\game\common\ShaderKeys.h" />

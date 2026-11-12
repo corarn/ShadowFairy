@@ -4,13 +4,15 @@
 
 namespace
 {
-	// 手を離しても最大50ずれるので、ほかの人のコントローラーでも勝手に歩かないよう200にした
-	constexpr float STICK_DEAD_ZONE = 200.0f;
-	// スティックを端まで倒したときの値（DirectInputPad で −1000〜1000 にした）
-	constexpr float STICK_MAX_TILT  = 1000.0f;
+	// 手を離しても PS5 は最大 0.05（50/1000）、Xbox は約 0.066（2163/32767）ずれるので、ほかの人のコントローラーでも勝手に歩かないよう 0.2 にした
+	constexpr float STICK_DEAD_ZONE = 0.2f;
+	// スティックを端まで倒したとき（GamePad は割合で返す）
+	constexpr float STICK_MAX_TILT  = 1.0f;
 
-	// PS5 の ×（11/11 に測った。○ は 2）
-	constexpr int DECIDE_BUTTON = 1;
+	// ボタンの割り当て（変えるときはここだけ直せば、全部の機種に効く）
+	constexpr PadButton DECIDE_BUTTON    = PadButton::South;
+	constexpr PadButton MENU_UP_BUTTON   = PadButton::DpadUp;
+	constexpr PadButton MENU_DOWN_BUTTON = PadButton::DpadDown;
 
 	// 毎フレーム出すと読めない速さで流れるので、30フレーム（約0.5秒）に1回にする（4a の確かめ用）
 	constexpr int PRINT_INTERVAL_FRAMES = 30;
@@ -47,6 +49,12 @@ void InputLayer::Init(HINSTANCE instance, HWND window)
 	// 見つからなくてもキーボードで遊べるので、結果は見ない
 	m_directInputPad.Init(instance, window);
 	m_xInputPad.Init();
+
+	// Xbox は DirectInput にも見えるので、XInput で見つかっていないときだけ PS5 として使う（4c-2 で Xbox も選べるようにする）
+	if (m_directInputPad.IsConnected() && !m_xInputPad.IsConnected())
+	{
+		m_activePad = &m_directInputPad;
+	}
 }
 
 void InputLayer::Update()
@@ -54,12 +62,6 @@ void InputLayer::Update()
 	m_directInputPad.Update();
 	m_xInputPad.Update();
 	PrintXboxPad();
-}
-
-bool InputLayer::IsDirectInputPadUsed() const
-{
-	// Xbox は DirectInput にも見える。1人用なので、XInput で見つかったらそちらだけを使う
-	return m_directInputPad.IsConnected() && !m_xInputPad.IsConnected();
 }
 
 void InputLayer::Dispose()
@@ -122,23 +124,17 @@ Vector2 InputLayer::GetKeyboardMove(int upKey, int downKey, int leftKey, int rig
 
 Vector2 InputLayer::GetStickMove(PlayerSide side) const
 {
-	if (!IsDirectInputPadUsed())
+	if (m_activePad == nullptr)
 	{
 		return Vector2(0.0f, 0.0f);
 	}
 
-	// 左スティック＝lX・lY、右スティック＝lZ・lRz（11/11 に測った）
-	const DIJOYSTATE2& state = m_directInputPad.GetState();
-	LONG tiltRight = state.lX;
-	LONG tiltDown  = state.lY;
+	// 左手のプレイヤー＝左スティック、右手のプレイヤー＝右スティック
+	Vector2 stick = m_activePad->GetLeftStick();
 	if (side == PlayerSide::Right)
 	{
-		tiltRight = state.lZ;
-		tiltDown  = state.lRz;
+		stick = m_activePad->GetRightStick();
 	}
-
-	// 下に倒すとプラスなので、奥がプラスになるよう反対にする
-	const Vector2 stick = Vector2(static_cast<float>(tiltRight), static_cast<float>(-tiltDown));
 	return ApplyDeadZone(stick);
 }
 
@@ -151,7 +147,7 @@ Vector2 InputLayer::ApplyDeadZone(const Vector2& stick) const
 		return Vector2(0.0f, 0.0f);
 	}
 
-	// 円のふちで 0、端で 1 になるよう直す（斜めの端は 1000 を超えるので 1 で止める）
+	// 円のふちで 0、端で 1 になるよう直す（斜めの端は 1 を超えるので 1 で止める）
 	float strength = (length - STICK_DEAD_ZONE) / (STICK_MAX_TILT - STICK_DEAD_ZONE);
 	if (strength > 1.0f)
 	{
@@ -165,27 +161,27 @@ Vector2 InputLayer::ApplyDeadZone(const Vector2& stick) const
 bool InputLayer::IsDecideTriggered() const
 {
 	const bool isKeyTriggered    = CInputManager::GetInstance().IsKeyTriggered(DECIDE_KEY);
-	const bool isButtonTriggered = IsDirectInputPadUsed() && m_directInputPad.IsButtonTriggered(DECIDE_BUTTON);
+	const bool isButtonTriggered = m_activePad != nullptr && m_activePad->IsButtonTriggered(DECIDE_BUTTON);
 	return isKeyTriggered || isButtonTriggered;
 }
 
 bool InputLayer::IsAnyTriggered() const
 {
-	const bool isButtonTriggered = IsDirectInputPadUsed() && m_directInputPad.IsAnyButtonTriggered();
+	const bool isButtonTriggered = m_activePad != nullptr && m_activePad->IsAnyButtonTriggered();
 	return IsAnyKeyTriggered() || isButtonTriggered;
 }
 
 bool InputLayer::IsMenuUpTriggered() const
 {
 	const bool isKeyTriggered  = CInputManager::GetInstance().IsKeyTriggered(MENU_UP_KEY);
-	const bool isDpadTriggered = IsDirectInputPadUsed() && m_directInputPad.IsDpadUpTriggered();
+	const bool isDpadTriggered = m_activePad != nullptr && m_activePad->IsButtonTriggered(MENU_UP_BUTTON);
 	return isKeyTriggered || isDpadTriggered;
 }
 
 bool InputLayer::IsMenuDownTriggered() const
 {
 	const bool isKeyTriggered  = CInputManager::GetInstance().IsKeyTriggered(MENU_DOWN_KEY);
-	const bool isDpadTriggered = IsDirectInputPadUsed() && m_directInputPad.IsDpadDownTriggered();
+	const bool isDpadTriggered = m_activePad != nullptr && m_activePad->IsButtonTriggered(MENU_DOWN_BUTTON);
 	return isKeyTriggered || isDpadTriggered;
 }
 
