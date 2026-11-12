@@ -11,7 +11,6 @@ public:
 	void Update() override;
 
 	bool IsConnected() const;
-	const XINPUT_GAMEPAD& GetGamepad() const;
 
 	Vector2 GetLeftStick() const override;
 	Vector2 GetRightStick() const override;

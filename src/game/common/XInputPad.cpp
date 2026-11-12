@@ -52,11 +52,6 @@ bool XInputPad::IsConnected() const
 	return m_isConnected;
 }
 
-const XINPUT_GAMEPAD& XInputPad::GetGamepad() const
-{
-	return m_state.Gamepad;
-}
-
 Vector2 XInputPad::GetLeftStick() const
 {
 	return ToStickRatio(m_state.Gamepad.sThumbLX, m_state.Gamepad.sThumbLY);

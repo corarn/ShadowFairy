@@ -1,5 +1,4 @@
 ﻿#include "InputLayer.h"
-#include <iostream>
 #include "system/Inputmanager.h"
 
 namespace
@@ -13,9 +12,6 @@ namespace
 	constexpr PadButton DECIDE_BUTTON    = PadButton::South;
 	constexpr PadButton MENU_UP_BUTTON   = PadButton::DpadUp;
 	constexpr PadButton MENU_DOWN_BUTTON = PadButton::DpadDown;
-
-	// 毎フレーム出すと読めない速さで流れるので、30フレーム（約0.5秒）に1回にする（4a の確かめ用）
-	constexpr int PRINT_INTERVAL_FRAMES = 30;
 
 	// DirectInput が見分けるキーの数（DIK_ の番号は 0〜255。KeyInput から引っ越し）
 	constexpr int KEYBOARD_KEY_COUNT = 256;
@@ -68,7 +64,6 @@ void InputLayer::Update()
 	{
 		m_activePad->Update();
 	}
-	PrintXboxPad();
 }
 
 void InputLayer::Dispose()
@@ -204,24 +199,4 @@ bool InputLayer::IsAnyKeyTriggered() const
 		}
 	}
 	return false;
-}
-
-void InputLayer::PrintXboxPad()
-{
-	if (!m_xInputPad.IsConnected())
-	{
-		return;
-	}
-
-	++m_framesSincePrint;
-	if (m_framesSincePrint < PRINT_INTERVAL_FRAMES)
-	{
-		return;
-	}
-	m_framesSincePrint = 0;
-
-	const XINPUT_GAMEPAD& gamepad = m_xInputPad.GetGamepad();
-	std::cout << "LX:" << gamepad.sThumbLX << " LY:" << gamepad.sThumbLY
-		<< " RX:" << gamepad.sThumbRX << " RY:" << gamepad.sThumbRY
-		<< " Buttons:" << gamepad.wButtons << std::endl;
 }

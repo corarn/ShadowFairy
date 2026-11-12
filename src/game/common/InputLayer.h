@@ -46,10 +46,8 @@ private:
 	Vector2 GetStickMove(PlayerSide side) const;
 	Vector2 ApplyDeadZone(const Vector2& stick) const;
 	bool IsAnyKeyTriggered() const;
-	void PrintXboxPad();  // 4a の確かめ用（4c で消す）
 
 	DirectInputPad m_directInputPad;
 	XInputPad      m_xInputPad;
-	int            m_framesSincePrint = 0;  // 4a の確かめ用（4c で消す）
 	GamePad*       m_activePad = nullptr;   // Init で選んだ、いま使っているパッド（なければキーボードだけ）
 };
