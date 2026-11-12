@@ -3,6 +3,7 @@
 #include "system/CStaticMesh.h"
 #include "system/CStaticMeshRenderer.h"
 #include "system/CShader.h"
+#include "system/CylinderDrawer.h"
 #include "game/actor/Player.h"
 #include "game/actor/RingWeapon.h"
 #include "game/actor/Enemy.h"
@@ -173,6 +174,9 @@ void PlayScene::LoadResources()
 	auto hitFlashShader = std::make_unique<CShader>();
 	hitFlashShader->Create("shader/vertexLightingVS.hlsl", "shader/hitFlashPS.hlsl");
 	ShaderManager::RegisterShader<CShader>(Enemy::HIT_FLASH_SHADER_KEY, std::move(hitFlashShader));
+
+	// 攻撃の予告の円を描く準備
+	CylinderDrawerInit();
 
 	RegisterModel(Player::MESH_KEY,            PLAYER_MODEL_PATH,            PLAYER_TEXTURE_DIRECTORY);
 	RegisterModel(Player::WING_LEFT_MESH_KEY,  PLAYER_WING_LEFT_MODEL_PATH,  PLAYER_TEXTURE_DIRECTORY);

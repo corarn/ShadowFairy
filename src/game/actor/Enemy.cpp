@@ -12,6 +12,7 @@
 #include "system/CShader.h"
 #include "game/common/ShaderKeys.h"
 #include "game/debug/DebugWindow.h"
+#include "system/CylinderDrawer.h"
 
 namespace
 {
@@ -37,6 +38,10 @@ namespace
 	constexpr uint64_t ACTIVE_DURATION_MICROSECONDS   = 200  * MICROSECONDS_PER_MILLISECOND;  // 当たり判定が出ている
 	constexpr uint64_t COOLDOWN_DURATION_MICROSECONDS = 500  * MICROSECONDS_PER_MILLISECOND;  // すき
 	constexpr int      ATTACK_DAMAGE                  = 1;                                    // 共有HPから減らす量
+
+	// 攻撃の予告の円
+	constexpr float WARNING_CIRCLE_HEIGHT = 0.02f;                           // 薄い板にする
+	const Color     WARNING_CIRCLE_COLOR  = Color(1.0f, 0.0f, 0.0f, 0.4f);  // 赤・半透明
 
 	// ヒットストップ（普通の当たりの時間とフラッシュの時間は DebugWindow のつまみで決める）
 	constexpr uint64_t FINISH_HIT_STOP_RATIO = 2;  // 倒した一撃は「倒した」と伝わるように、普通の何倍止めるか
@@ -144,6 +149,21 @@ void Enemy::Draw(uint64_t deltaTimeMicroseconds)
 	{
 		ShaderManager::getShader<CShader>(SHADER_3D_KEY)->SetGPU();
 	}
+
+	// 死にかけ（Dying）のあいだは、溜めの途中で倒されても出さない
+	const bool isWindingUp = (m_state == EnemyState::Alive) && (m_attackPhase == EnemyAI::Windup);
+	if (isWindingUp == true)
+	{
+		const Vector3 position = GetSRT().pos;
+		CylinderDrawerDraw
+		(
+			BODY_RADIUS,
+			WARNING_CIRCLE_HEIGHT,
+			WARNING_CIRCLE_COLOR,
+			position.x, 0.0f, position.z  // 円柱の底が y=0 になる
+		);
+		ShaderManager::getShader<CShader>(SHADER_3D_KEY)->SetGPU();  // CylinderDrawerDraw が自分のシェーダーに切り替えるので戻す
+	}
 }
 
 void Enemy::Dispose()
@@ -177,7 +197,7 @@ void Enemy::UpdateRingHit(bool isRingHit, Vector3 ringWeaponPos)
 		// つまみはミリ秒の int なので、マイクロ秒の uint64_t に直す
 		const DebugValues& values = DebugWindow::GetValues();
 		const uint64_t hitStopMicroseconds = static_cast<uint64_t>(values.m_enemyHitStopMilliseconds) * MICROSECONDS_PER_MILLISECOND;
-		m_hitStopRemainingMicroseconds  = hitStopMicroseconds;  // 当たった敵だけ止める
+		m_hitStopRemainingMicroseconds  = hitStopMicroseconds;                                                                       // 当たった敵だけ止める
 		m_hitFlashRemainingMicroseconds = static_cast<uint64_t>(values.m_enemyHitFlashMilliseconds) * MICROSECONDS_PER_MILLISECOND;  // 当たった敵だけ白く光らせる
 		std::cout << "敵にダメージ" << std::endl;
 
@@ -187,8 +207,8 @@ void Enemy::UpdateRingHit(bool isRingHit, Vector3 ringWeaponPos)
 			m_state = EnemyState::Dying;
 			// 飛ばす向き＝リングの中心 → 敵。高さは見ない
 			Vector3 ringToEnemy = ComputeFlatVector(ringWeaponPos, GetSRT().pos);
-			ringToEnemy.Normalize();                                                 // 長さを1にそろえる。遠くても近くても同じ強さで飛ばすため
-			m_knockbackVelocity = ringToEnemy * values.m_enemyKnockbackSpeedPerSecond;  // 向き（長さ１）×速さ
+			ringToEnemy.Normalize();                                                       // 長さを1にそろえる。遠くても近くても同じ強さで飛ばすため
+			m_knockbackVelocity = ringToEnemy * values.m_enemyKnockbackSpeedPerSecond;     // 向き（長さ１）×速さ
 			m_hitStopRemainingMicroseconds = FINISH_HIT_STOP_RATIO * hitStopMicroseconds;  // 普通の当たりの時間を上書きする
 		}
 	}
