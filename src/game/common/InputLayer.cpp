@@ -50,8 +50,12 @@ void InputLayer::Init(HINSTANCE instance, HWND window)
 	m_directInputPad.Init(instance, window);
 	m_xInputPad.Init();
 
-	// Xbox は DirectInput にも見えるので、XInput で見つかっていないときだけ PS5 として使う（4c-2 で Xbox も選べるようにする）
-	if (m_directInputPad.IsConnected() && !m_xInputPad.IsConnected())
+	// Xbox は DirectInput にも見えるので、XInput で見つかったほうを先に選ぶ
+	if (m_xInputPad.IsConnected())
+	{
+		m_activePad = &m_xInputPad;
+	}
+	else if (m_directInputPad.IsConnected())
 	{
 		m_activePad = &m_directInputPad;
 	}
@@ -59,8 +63,11 @@ void InputLayer::Init(HINSTANCE instance, HWND window)
 
 void InputLayer::Update()
 {
-	m_directInputPad.Update();
-	m_xInputPad.Update();
+	// 使っているパッドだけ読む（中身が PS5 でも Xbox でも、この1行で済む）
+	if (m_activePad != nullptr)
+	{
+		m_activePad->Update();
+	}
 	PrintXboxPad();
 }
 
