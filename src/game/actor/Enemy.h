@@ -36,7 +36,8 @@ public:
 	static constexpr const char* MESH_KEY             = "Enemy";
 	static constexpr const char* HIT_FLASH_SHADER_KEY = "ShaderHitFlash";  // 当たった瞬間に白く塗るシェーダーの登録名
 	
-	static constexpr float BODY_RADIUS = 0.5f;  // 当たりの大きさ
+	static constexpr float BODY_RADIUS   = 0.5f;  // 当たりの大きさ
+	static constexpr float ATTACK_RADIUS = 1.5f;  // 足元の円もこの大きさで描く
 
 private:
 	// 敵の状態
@@ -90,6 +91,7 @@ private:
 	void ChangeAttackPhase(EnemyAI nextPhase);               // 段階を変えて、時間を0から数え直す
 	void UpdateKnockback(uint64_t deltaTimeMicroseconds);    // 倒れてから消えるまでだけ呼ぶ
 	bool IsOverlappingAnyPlayer();                           // 2体のどちらかに重なっているか
+	bool IsAnyPlayerInAttackRange();                         // 2体のどちらかが攻撃の円に触れているか
 
 	// メンバの最初の値（宣言の所の = ）に使うので .h に置く
 	static constexpr uint64_t DAMAGE_INTERVAL_MICROSECONDS = 100 * MICROSECONDS_PER_MILLISECOND;  // 折り返しで入り直しても2回にしない。ヒットフラッシュと同じ長さ

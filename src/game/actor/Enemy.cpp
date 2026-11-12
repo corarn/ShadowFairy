@@ -41,7 +41,8 @@ namespace
 
 	// 攻撃の予告の円
 	constexpr float WARNING_CIRCLE_HEIGHT = 0.02f;                           // 薄い板にする
-	const Color     WARNING_CIRCLE_COLOR  = Color(1.0f, 0.0f, 0.0f, 0.4f);  // 赤・半透明
+	const Color     WARNING_RANGE_COLOR   = Color(1.0f, 0.0f, 0.0f, 0.2f);  // 外枠：届く範囲。薄い赤
+	const Color     WARNING_FILL_COLOR    = Color(1.0f, 0.0f, 0.0f, 0.5f);  // 中：溜まり具合。濃い赤
 
 	// ヒットストップ（普通の当たりの時間とフラッシュの時間は DebugWindow のつまみで決める）
 	constexpr uint64_t FINISH_HIT_STOP_RATIO = 2;  // 倒した一撃は「倒した」と伝わるように、普通の何倍止めるか
@@ -155,12 +156,23 @@ void Enemy::Draw(uint64_t deltaTimeMicroseconds)
 	if (isWindingUp == true)
 	{
 		const Vector3 position = GetSRT().pos;
+		const float windupRatio = static_cast<float>(m_attackPhaseTimerMicroseconds) / static_cast<float>(WINDUP_DURATION_MICROSECONDS);  // 0.0＝溜め始め、1.0＝攻撃
+
+		// 外枠：最初から最後の大きさで出す
 		CylinderDrawerDraw
 		(
-			BODY_RADIUS,
+			ATTACK_RADIUS,
 			WARNING_CIRCLE_HEIGHT,
-			WARNING_CIRCLE_COLOR,
+			WARNING_RANGE_COLOR,
 			position.x, 0.0f, position.z  // 円柱の底が y=0 になる
+		);
+		// 中：外枠に届いた瞬間に攻撃。外枠と同じ高さだと重なってチラつくので、外枠の上に乗せる
+		CylinderDrawerDraw
+		(
+			ATTACK_RADIUS * windupRatio,
+			WARNING_CIRCLE_HEIGHT,
+			WARNING_FILL_COLOR,
+			position.x, WARNING_CIRCLE_HEIGHT, position.z
 		);
 		ShaderManager::getShader<CShader>(SHADER_3D_KEY)->SetGPU();  // CylinderDrawerDraw が自分のシェーダーに切り替えるので戻す
 	}
@@ -321,7 +333,7 @@ void Enemy::UpdateAttackPhase(uint64_t deltaTimeMicroseconds)
 
 	case EnemyAI::Active:
 		// 当たり判定が出ているあいだに入ってきても当たる。1回の攻撃で１回だけ
-		if (!m_isAttackLanded && IsOverlappingAnyPlayer())
+		if (!m_isAttackLanded && IsAnyPlayerInAttackRange())
 		{
 			Player::DamageSharedHp(ATTACK_DAMAGE);
 			m_isAttackLanded = true;
@@ -376,4 +388,11 @@ bool Enemy::IsOverlappingAnyPlayer()
 	const bool isOverlappingLeft  = IsEnemyOverlappingPlayer(this, m_leftPlayer);
 	const bool isOverlappingRight = IsEnemyOverlappingPlayer(this, m_rightPlayer);
 	return isOverlappingLeft || isOverlappingRight;
+}
+
+bool Enemy::IsAnyPlayerInAttackRange()
+{
+	const bool isLeftInRange  = IsPlayerInEnemyAttackRange(this, m_leftPlayer);
+	const bool isRightInRange = IsPlayerInEnemyAttackRange(this, m_rightPlayer);
+	return isLeftInRange || isRightInRange;
 }

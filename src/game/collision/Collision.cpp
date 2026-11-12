@@ -84,3 +84,23 @@ bool IsEnemyOverlappingPlayer(Enemy* enemy, Player* player)
 	}
 	return false;
 }
+
+bool IsPlayerInEnemyAttackRange(Enemy* enemy, Player* player)
+{
+	// どちらかがまだいなければ、届いていないことにする
+	if (enemy == nullptr || player == nullptr)
+	{
+		return false;
+	}
+
+	const Vector3 enemyToPlayer = ComputeFlatVector(enemy->GetSRT().pos, player->GetSRT().pos);
+
+	const float distance  = enemyToPlayer.Length();
+	const float radiusSum = Enemy::ATTACK_RADIUS + Player::BODY_RADIUS;  // 体のはしが円に触れたら当たり
+
+	if (distance <= radiusSum)
+	{
+		return true;
+	}
+	return false;
+}
