@@ -40,9 +40,9 @@ namespace
 	constexpr int      ATTACK_DAMAGE                  = 1;                                    // 共有HPから減らす量
 
 	// 攻撃の予告の円
-	constexpr float WARNING_CIRCLE_HEIGHT = 0.02f;                           // 薄い板にする
-	const Color     WARNING_RANGE_COLOR   = Color(1.0f, 0.0f, 0.0f, 0.2f);  // 外枠：届く範囲。薄い赤
-	const Color     WARNING_FILL_COLOR    = Color(1.0f, 0.0f, 0.0f, 0.5f);  // 中：溜まり具合。濃い赤
+	constexpr float WARNING_CIRCLE_HEIGHT = 0.02f;                          // 薄い板にする
+	const Color     WARNING_RANGE_COLOR   = Color(1.0f, 0.6f, 0.0f, 0.2f);  // 外枠：届く範囲
+	const Color     WARNING_FILL_COLOR    = Color(1.0f, 0.3f, 0.0f, 0.2f);  // 中：溜まり具合
 
 	// ヒットストップ（普通の当たりの時間とフラッシュの時間は DebugWindow のつまみで決める）
 	constexpr uint64_t FINISH_HIT_STOP_RATIO = 2;  // 倒した一撃は「倒した」と伝わるように、普通の何倍止めるか
@@ -102,7 +102,7 @@ void Enemy::Update(uint64_t deltaTimeMicroseconds)
 		}
 		else
 		{
-			// カカシ：動かず攻撃もせず、プレイヤーのほうを向くだけ（カストロさんの Enemy AI OFF と同じ）
+			// カカシ：動かず攻撃もせず、プレイヤーのほうを向くだけ
 			LookAtTarget();
 
 			// オンに戻した瞬間に、溜めの続きから攻撃が来ないように。毎フレーム戻すと std::cout が毎フレーム出るので、違うときだけ戻す
