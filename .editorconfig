@@ -1,0 +1,5 @@
+root = true
+
+# シェーダーのコンパイラは先頭の BOM を読めないので、BOM なしで保存する
+[*.hlsl]
+charset = utf-8
