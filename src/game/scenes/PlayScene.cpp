@@ -175,6 +175,11 @@ void PlayScene::LoadResources()
 	hitFlashShader->Create("shader/vertexLightingVS.hlsl", "shader/hitFlashPS.hlsl");
 	ShaderManager::RegisterShader<CShader>(Enemy::HIT_FLASH_SHADER_KEY, std::move(hitFlashShader));
 
+	// プレイヤーのふちを光らせるシェーダー
+	auto rimLightShader = std::make_unique<CShader>();
+	rimLightShader->Create("shader/rimLightVS.hlsl", "shader/rimLightPS.hlsl");
+	ShaderManager::RegisterShader<CShader>(Player::RIM_LIGHT_SHADER_KEY, std::move(rimLightShader));
+
 	// 攻撃の予告の円を描く準備
 	CylinderDrawerInit();
 	Enemy::CreateWarningDepthState();

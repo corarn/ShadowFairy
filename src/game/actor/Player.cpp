@@ -4,6 +4,8 @@
 #include "system/CStaticMeshRenderer.h"
 #include "system/renderer.h"
 #include "game/common/Units.h"
+#include "system/CShader.h"          // ShaderManager から取り出すシェーダーの形
+#include "game/common/ShaderKeys.h"  // 元に戻すシェーダーの名前 SHADER_3D_KEY
 
 namespace
 {
@@ -65,12 +67,16 @@ void Player::Draw(uint64_t deltaTimeMicroseconds)
 		return;
 	}
 
+	// 体も羽も、ふちを光らせるシェーダーで描く
+	ShaderManager::getShader<CShader>(RIM_LIGHT_SHADER_KEY)->SetGPU();
+
 	Matrix4x4 worldMatrix = m_srt.GetMatrix();
 
 	Renderer::SetWorldMatrix(&worldMatrix);   // 自分がどこにいるかをGPUへ
 	m_meshRenderer->Draw();
 
 	DrawWings(worldMatrix);
+	ShaderManager::getShader<CShader>(SHADER_3D_KEY)->SetGPU();  // 戻さないと、このあとに描く敵やリングまでふちが光る
 }
 
 void Player::Dispose()

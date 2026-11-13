@@ -29,6 +29,8 @@ public:
 	static constexpr const char* WING_LEFT_MESH_KEY  = "playerWingLeft";
 	static constexpr const char* WING_RIGHT_MESH_KEY = "playerWingRight";
 
+	static constexpr const char* RIM_LIGHT_SHADER_KEY = "ShaderRimLight";  // ふちを光らせるシェーダーの登録名
+
 	static constexpr float BODY_RADIUS = 0.33f;  // 当たりの大きさ。キャラの大きさが変わったら見直す
 
 private:
