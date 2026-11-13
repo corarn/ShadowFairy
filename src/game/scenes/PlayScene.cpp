@@ -177,6 +177,7 @@ void PlayScene::LoadResources()
 
 	// 攻撃の予告の円を描く準備
 	CylinderDrawerInit();
+	Enemy::CreateWarningDepthState();
 
 	RegisterModel(Player::MESH_KEY,            PLAYER_MODEL_PATH,            PLAYER_TEXTURE_DIRECTORY);
 	RegisterModel(Player::WING_LEFT_MESH_KEY,  PLAYER_WING_LEFT_MODEL_PATH,  PLAYER_TEXTURE_DIRECTORY);

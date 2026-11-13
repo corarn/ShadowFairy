@@ -48,6 +48,25 @@ namespace
 	constexpr uint64_t FINISH_HIT_STOP_RATIO = 2;  // 倒した一撃は「倒した」と伝わるように、普通の何倍止めるか
 }
 
+// .h で宣言した static メンバの本体。ここで1つだけ作られる
+Microsoft::WRL::ComPtr<ID3D11DepthStencilState> Enemy::m_warningDepthState;
+
+void Enemy::CreateWarningDepthState()
+{
+	D3D11_DEPTH_STENCIL_DESC depthStencilDesc;
+	ZeroMemory(&depthStencilDesc, sizeof(depthStencilDesc));
+	depthStencilDesc.DepthEnable    = TRUE;                         // 比べる：ステージやプレイヤーの後ろには隠れる
+	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;  // 書き込まない：これがチラつき対策の本体
+	depthStencilDesc.DepthFunc      = D3D11_COMPARISON_LESS_EQUAL;  // Renderer の普段の設定と同じ
+	depthStencilDesc.StencilEnable  = FALSE;
+
+	const HRESULT result = Renderer::GetDevice()->CreateDepthStencilState(&depthStencilDesc, m_warningDepthState.GetAddressOf());
+	if (FAILED(result))
+	{
+		std::cout << "予告の円の深度設定を作れなかった" << std::endl;
+	}
+}
+
 Enemy::Enemy(SceneBase* scene)
 	: GameObject(scene)
 	, m_hp(MAX_HP)
@@ -158,6 +177,9 @@ void Enemy::Draw(uint64_t deltaTimeMicroseconds)
 		const Vector3 position = GetSRT().pos;
 		const float windupRatio = static_cast<float>(m_attackPhaseTimerMicroseconds) / static_cast<float>(WINDUP_DURATION_MICROSECONDS);  // 0.0＝溜め始め、1.0＝攻撃
 
+		// 円を描くあいだだけ、奥行きを書かない設定にする
+		Renderer::GetDeviceContext()->OMSetDepthStencilState(m_warningDepthState.Get(), 0);
+
 		// 外枠：最初から最後の大きさで出す
 		CylinderDrawerDraw
 		(
@@ -175,6 +197,7 @@ void Enemy::Draw(uint64_t deltaTimeMicroseconds)
 			position.x, WARNING_CIRCLE_HEIGHT, position.z
 		);
 		ShaderManager::getShader<CShader>(SHADER_3D_KEY)->SetGPU();  // CylinderDrawerDraw が自分のシェーダーに切り替えるので戻す
+		Renderer::SetDepthEnable(true);  // 戻さないと、このあとに描く敵やプレイヤーが奥行きを書かず、前後が逆に見える
 	}
 }
 

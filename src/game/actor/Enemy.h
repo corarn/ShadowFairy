@@ -3,6 +3,8 @@
 #include "game/common/Hp.h"
 #include "game/common/Units.h"
 #include "game/ui/HpBarMotion.h"
+#include <d3d11.h>       // ID3D11DepthStencilState
+#include <wrl/client.h>  // Microsoft::WRL::ComPtr
 
 class Player;
 class CStaticMeshRenderer;
@@ -38,6 +40,9 @@ public:
 	
 	static constexpr float BODY_RADIUS   = 0.5f;  // 当たりの大きさ
 	static constexpr float ATTACK_RADIUS = 1.5f;  // 足元の円もこの大きさで描く
+
+	// 予告の円を描くときの設定を作る。PlayScene::LoadResources から1回だけ呼ぶ
+	static void CreateWarningDepthState();
 
 private:
 	// 敵の状態
@@ -82,6 +87,9 @@ private:
 	EnemyAI  m_attackPhase                  = EnemyAI::Chase;  // 同時に一つだけ。m_state とは別に回る
 	uint64_t m_attackPhaseTimerMicroseconds = 0;               // 段階が変わるたびに0から数えなおす
 	bool     m_isAttackLanded               = false;           // 今の攻撃でもう減らしたか。1回の攻撃で1回だけにする
+
+	// 重なった円どうしで奥行きを奪い合ってチラつかないように、奥行きは比べるが書き込まない。敵みんなで1つを使う
+	static Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_warningDepthState;
 
 	Player* FindNearestPlayer() const;  // 近いほうを選ぶ
 
