@@ -17,6 +17,7 @@
 #include "system/AudioEngine.h"
 #include "system/scenemanager.h"   // SceneManager::SetCurrentScene
 #include <iostream>
+#include <chrono>
 
 namespace
 {
@@ -49,12 +50,16 @@ namespace
 	constexpr int HP_BAR_LAYER = 3;
 }
 
+// static メンバーの実体（クラスの中は宣言だけ）
+bool PlayScene::m_isResourceLoaded = false;
+
 PlayScene::PlayScene()
 {
 }
 
 void PlayScene::Init()
 {
+	const auto startTime = std::chrono::steady_clock::now();  // ロード全体の測り始め
 	LoadResources();
 
 	// 調整用のウィンドウ（2回目のプレイでは登録しない）
@@ -68,6 +73,9 @@ void PlayScene::Init()
 
 	// 地面（生成後に渡す設定がないので返り値は使わない）
 	AddGameObject<Field>(FIELD_LAYER);
+	const auto endTime = std::chrono::steady_clock::now();  // 測り終わり
+	const uint64_t elapsedMicroseconds = std::chrono::duration_cast<std::chrono::microseconds>(endTime - startTime).count();
+	DebugWindow::SetLoadTime(elapsedMicroseconds);
 
 	// 左手用のプレイヤー（addGameObject の中で init は済んでいる）
 	m_leftPlayer = AddGameObject<Player>(PLAYER_LAYER);
@@ -165,6 +173,12 @@ void PlayScene::Dispose()
 
 void PlayScene::LoadResources()
 {
+	// MeshManager と ShaderManager は次のプレイでも持ち続けているので、2回目からは読まない
+	if (m_isResourceLoaded)
+	{
+		return;
+	}
+
 	// 3Dモデル用の頂点ライティングシェーダー
 	auto shader = std::make_unique<CShader>();
 	shader->Create("shader/vertexLightingVS.hlsl", "shader/vertexLightingPS.hlsl");
@@ -189,6 +203,8 @@ void PlayScene::LoadResources()
 	RegisterModel(Player::WING_RIGHT_MESH_KEY, PLAYER_WING_RIGHT_MODEL_PATH, PLAYER_TEXTURE_DIRECTORY);
 	RegisterModel(RingWeapon::MESH_KEY,        RING_MODEL_PATH,              RING_TEXTURE_DIRECTORY);
 	RegisterModel(Enemy::MESH_KEY,             ENEMY_MODEL_PATH,             ENEMY_TEXTURE_DIRECTORY);
+
+	m_isResourceLoaded = true;
 }
 
 void PlayScene::UpdateGameObjects(uint64_t deltaTimeMicroseconds)

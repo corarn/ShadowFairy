@@ -21,12 +21,15 @@ namespace
 	constexpr int   TOGGLE_VISIBLE_KEY = DIK_F1;
 	constexpr float VISIBLE_ALPHA      = 1.0f;    // ImGui 全体の透明度。1 で見える
 	constexpr float HIDDEN_ALPHA       = 0.0f;    // 0 で見えない
+
+	constexpr uint64_t MICROSECONDS_PER_MILLISECOND = 1000;
 }
 
 // static メンバーの実体（クラスの中は宣言だけ）
-bool        DebugWindow::m_isRegistered = false;
+bool        DebugWindow::m_isRegistered     = false;
 DebugValues DebugWindow::m_values;
-bool        DebugWindow::m_isVisible    = true;
+bool        DebugWindow::m_isVisible        = true;
+uint64_t    DebugWindow::m_loadMicroseconds = 0;
 
 void DebugWindow::Register()
 {
@@ -43,6 +46,11 @@ void DebugWindow::Register()
 const DebugValues& DebugWindow::GetValues()
 {
 	return m_values;
+}
+
+void DebugWindow::SetLoadTime(uint64_t loadMicroseconds)
+{
+	m_loadMicroseconds = loadMicroseconds;
 }
 
 void DebugWindow::Draw()
@@ -82,5 +90,7 @@ void DebugWindow::Draw()
 	ImGui::SliderFloat("Knockback Decay", &m_values.m_enemyKnockbackDecayPerSecond,       ENEMY_KNOCKBACK_DECAY_SLIDER_MIN, ENEMY_KNOCKBACK_DECAY_SLIDER_MAX, "%.1f", ImGuiSliderFlags_AlwaysClamp);
 	ImGui::Checkbox   ("Enemy AI",        &m_values.m_isEnemyAiEnabled);
 
+	ImGui::SeparatorText("Load");
+	ImGui::Text("Load Time: %llu ms", m_loadMicroseconds / MICROSECONDS_PER_MILLISECOND);  // タイトル → ゲームのロード全体
 	ImGui::End();
 }

@@ -39,6 +39,8 @@ private:
 	HpBar* m_hpBar = nullptr;
 
 	std::unique_ptr<EnemySpawner> m_enemySpawner;  // 敵を出す係
+
+	static bool m_isResourceLoaded;  // MeshManager は消えないので、2回目のプレイで読み直さないための印
 	
 	void LoadResources();  // init から1回だけ呼ぶ
 

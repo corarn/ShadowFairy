@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <cstdint>
 
 // DebugWindow のつまみで動かす数字。最初の値は、つまみで遊んで決めた数字
 struct DebugValues
@@ -20,13 +21,15 @@ struct DebugValues
 class DebugWindow
 {
 public:
-	static void Register();                 // PlayScene::Init で呼ぶ。2回目からは何もしない
-	static const DebugValues& GetValues();  // 読むだけ。書き換えるのは Draw のつまみだけ
+	static void Register();                              // PlayScene::Init で呼ぶ。2回目からは何もしない
+	static const DebugValues& GetValues();               // 読むだけ。書き換えるのは Draw のつまみだけ
+	static void SetLoadTime(uint64_t loadMicroseconds);  // PlayScene::Init が、測ったロード時間を渡す
 
 private:
 	static void Draw();
 
-	static bool        m_isRegistered;  // DebugUI には登録を消す関数がないので、2回登録しないための印
+	static bool        m_isRegistered;      // DebugUI には登録を消す関数がないので、2回登録しないための印
 	static DebugValues m_values;
-	static bool        m_isVisible;     // F1 で切り替える
+	static bool        m_isVisible;         // F1 で切り替える
+	static uint64_t    m_loadMicroseconds;  // 表示するだけ。つまみではないので DebugValues に入れない
 };
