@@ -20,6 +20,8 @@ public:
 
 	static constexpr const char* MESH_KEY = "RingWeapon";  // PlayScene がこの名前でモデルを預ける
 
+	static constexpr const char* RING_PBR_SHADER_KEY = "ShaderRingPbr";  // PlayScene がこの名前で登録し、Draw で取り出す
+
 	static constexpr float HIT_RADIUS = 0.2f;              // 当たり判定の大きさ
 
 	static constexpr int DAMAGE = 10;                      // 1回通ったときに減らすHP

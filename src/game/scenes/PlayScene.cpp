@@ -194,6 +194,11 @@ void PlayScene::LoadResources()
 	rimLightShader->Create("shader/rimLightVS.hlsl", "shader/rimLightPS.hlsl");
 	ShaderManager::RegisterShader<CShader>(Player::RIM_LIGHT_SHADER_KEY, std::move(rimLightShader));
 
+	// リングを PBR で描くシェーダー
+	auto ringPbrShader = std::make_unique<CShader>();
+	ringPbrShader->Create("shader/ringPbrVS.hlsl", "shader/ringPbrPS.hlsl");
+	ShaderManager::RegisterShader<CShader>(RingWeapon::RING_PBR_SHADER_KEY, std::move(ringPbrShader));
+
 	// 攻撃の予告の円を描く準備
 	CylinderDrawerInit();
 	Enemy::CreateWarningDepthState();

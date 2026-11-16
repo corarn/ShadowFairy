@@ -5,6 +5,8 @@
 #include "system/CStaticMeshRenderer.h"
 #include "system/renderer.h"
 #include "game/common/Units.h"
+#include "system/CShader.h"          // ShaderManager から取り出すシェーダーの形
+#include "game/common/ShaderKeys.h"  // 元に戻すシェーダーの名前 SHADER_3D_KEY
 
 namespace
 {
@@ -40,10 +42,14 @@ void RingWeapon::Draw(uint64_t deltaTimeMicroseconds)
 		return;
 	}
 
+	ShaderManager::getShader<CShader>(RING_PBR_SHADER_KEY)->SetGPU();
+
 	Matrix4x4 worldMatrix = m_srt.GetMatrix();
 
 	Renderer::SetWorldMatrix(&worldMatrix);  // 自分がどこにいるかをGPUへ
 	m_meshRenderer->Draw();
+
+	ShaderManager::getShader<CShader>(SHADER_3D_KEY)->SetGPU();  // 戻さないと、このあとに描く物まで PBR のシェーダーで描かれる
 }
 
 void RingWeapon::Dispose()
