@@ -1,9 +1,9 @@
 // リング（RingWeapon）を PBR で描く頂点シェーダー
-#include "common.hlsl"
+#include "ringPbr.hlsl"
 
-PS_IN main(in VS_IN In)
+RING_PBR_PS_IN main(in VS_IN In)
 {
-    PS_IN Out;
+    RING_PBR_PS_IN Out;
 
 	matrix wvp;
 	wvp = mul(World, View);
@@ -33,6 +33,12 @@ PS_IN main(in VS_IN In)
 
 	Out.Position = mul(In.Position, wvp);
 	Out.TexCoord = In.TexCoord;
+
+    // PBR に使う N・V・L のもとを、カメラから見た座標にしてピクセルシェーダーへ渡す
+    float4 worldPosition = mul(In.Position, World);                    // モデルの点を世界の位置へ
+    Out.ViewPosition     = mul(worldPosition, View).xyz;               // 世界の位置を、カメラから見た位置へ
+    Out.ViewNormal       = mul(worldNormal, (float3x3)View);           // 法線も、カメラから見た向きへ（View は回転だけなので 3x3 で足りる）
+    Out.ViewToLight      = mul(-Light.Direction.xyz, (float3x3)View);  // Light.Direction は「光が進む向き」。L はその逆なのでマイナスを付ける
 
     return Out;
 }
