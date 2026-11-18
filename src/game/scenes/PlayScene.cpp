@@ -2,6 +2,8 @@
 #include "system/meshmanager.h"
 #include "system/CStaticMesh.h"
 #include "system/CStaticMeshRenderer.h"
+#include "system/CGmdlMesh.h"
+#include "system/CGmdlMeshRenderer.h"
 #include "system/CShader.h"
 #include "system/CylinderDrawer.h"
 #include "game/actor/Player.h"
@@ -22,7 +24,7 @@
 namespace
 {
 	// 羽なし体
-	constexpr const char* PLAYER_MODEL_PATH            = "assets/model/ShadowFairy_R5/ShadowFairy_R5_Body.fbx";
+	constexpr const char* PLAYER_MODEL_PATH            = "assets/model/ShadowFairy_R5/ShadowFairy_R5_Body.gmdl";
 	// 羽は付け根が原点なので、回すと付け根が軸になる
 	constexpr const char* PLAYER_WING_LEFT_MODEL_PATH  = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingL.fbx";
 	constexpr const char* PLAYER_WING_RIGHT_MODEL_PATH = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingR.fbx";
@@ -203,7 +205,7 @@ void PlayScene::LoadResources()
 	CylinderDrawerInit();
 	Enemy::CreateWarningDepthState();
 
-	RegisterModel(Player::MESH_KEY,            PLAYER_MODEL_PATH,            PLAYER_TEXTURE_DIRECTORY);
+	RegisterGmdlModel(Player::MESH_KEY,        PLAYER_MODEL_PATH);
 	RegisterModel(Player::WING_LEFT_MESH_KEY,  PLAYER_WING_LEFT_MODEL_PATH,  PLAYER_TEXTURE_DIRECTORY);
 	RegisterModel(Player::WING_RIGHT_MESH_KEY, PLAYER_WING_RIGHT_MODEL_PATH, PLAYER_TEXTURE_DIRECTORY);
 	RegisterModel(RingWeapon::MESH_KEY,        RING_MODEL_PATH,              RING_TEXTURE_DIRECTORY);
@@ -279,4 +281,22 @@ void PlayScene::RegisterModel(const char* meshKey,const char* modelPath,const ch
 
 	MeshManager::RegisterMesh<CStaticMesh>(meshKey, std::move(mesh));
 	MeshManager::RegisterMeshRenderer<CStaticMeshRenderer>(meshKey, std::move(meshRenderer));
+}
+
+void PlayScene::RegisterGmdlModel(const char* meshKey, const char* modelPath)
+{
+	// 先生のコンバーターで作った .gmdl（パースはゲームの外で済んでいる）
+	auto mesh = std::make_unique<CGmdlMesh>();
+	if (!mesh->Load(modelPath))
+	{
+		// 読めない理由は CGmdlMesh::GetLastError が持っている
+		std::cout << "読めなかった：" << modelPath << " " << mesh->GetLastError() << std::endl;
+	}
+
+	// GPU に描かせる道具
+	auto meshRenderer = std::make_unique<CGmdlMeshRenderer>();
+	meshRenderer->Init(*mesh);
+
+	MeshManager::RegisterMesh<CGmdlMesh>(meshKey, std::move(mesh));
+	MeshManager::RegisterMeshRenderer<CGmdlMeshRenderer>(meshKey, std::move(meshRenderer));
 }

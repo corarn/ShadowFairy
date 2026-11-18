@@ -45,7 +45,7 @@ Player::Player(SceneBase* scene)
 void Player::Init()
 {
 	// PlayScene が MeshManager に預けたモデルを借りる
-	m_meshRenderer      = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
+	m_meshRenderer      = MeshManager::getRenderer<CMeshRenderer>(MESH_KEY);
 	m_wingLeftRenderer  = MeshManager::getRenderer<CStaticMeshRenderer>(WING_LEFT_MESH_KEY);
 	m_wingRightRenderer = MeshManager::getRenderer<CStaticMeshRenderer>(WING_RIGHT_MESH_KEY);
 

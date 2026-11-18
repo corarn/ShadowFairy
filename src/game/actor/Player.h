@@ -4,6 +4,7 @@
 #include "game/common/InputLayer.h"
 
 class CStaticMeshRenderer;
+class CMeshRenderer;
 
 // プレイヤー1体。側（左・右）を生成後に渡すので、同じクラスから2体を別々に動かせる
 class Player : public GameObject
@@ -39,7 +40,7 @@ private:
 	PlayerSide m_side = PlayerSide::Left;  // どちらの手で動かすか
 
 	// 描画に使うモデル（持ち主は MeshManager）
-	CStaticMeshRenderer* m_meshRenderer      = nullptr;
+	CMeshRenderer*       m_meshRenderer      = nullptr;
 	CStaticMeshRenderer* m_wingLeftRenderer  = nullptr;
 	CStaticMeshRenderer* m_wingRightRenderer = nullptr;
 
