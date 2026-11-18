@@ -19,5 +19,10 @@ public:
 	const std::vector<unsigned int>& GetIndices() const {
 		return m_indices;
 	}
+
+	// 頂点データ変更
+	void SetVertices(const std::vector<VERTEX_3D>& vertices) {
+		m_vertices = vertices;
+	}
 };
 

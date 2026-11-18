@@ -1,21 +1,21 @@
-#pragma once
+﻿#pragma once
 
 #include	<d3d11.h>
 #include	<string>
-#include	<wrl/client.h>							// ComPtr�̒�`���܂ރw�b�_�t�@�C��
+#include	<wrl/client.h>							// ComPtrの定義を含むヘッダファイル
 #include	<filesystem>
 #include	"NonCopyable.h"
 
 using Microsoft::WRL::ComPtr;
 
-// �e�N�X�`���������N���X
+// テクスチャを扱うクラス
 class CTexture : NonCopyable
 {
-	std::string m_texname{};						// �t�@�C����
-	ComPtr<ID3D11ShaderResourceView> m_srv{};		// �V�F�[�_�[���\�[�X�r���[
+	std::string m_texname{};						// ファイル名
+	ComPtr<ID3D11ShaderResourceView> m_srv{};		// シェーダーリソースビュー
 
-	int m_width{};									// ��
-	int m_height{};									// ����
+	int m_width{};									// 幅
+	int m_height{};									// 高さ
 	int m_bpp{};									// BPP
 public:
 	bool Load(const std::string& filename);
@@ -24,8 +24,13 @@ public:
 	bool Load(const std::u8string& filename);		// 20250711
 
 	void SetGPU();
+	void SetGPU(int slot);							// 任意のスロットへセット（法線マップ t4 など）
 
 	int GetWidth() { return m_width; }				// 20260414
 	int GetHeight() { return m_height; }			// 20260414
+
+	// 読み込み済みテクスチャ（SRV）のキャッシュを全て破棄する
+	// （デバイスを解放する前に呼んでおくと行儀がよい）
+	static void ClearCache();						// 20261016 高速化
 
 };

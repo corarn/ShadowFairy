@@ -189,6 +189,8 @@
     <ClInclude Include="src\system\CConeMesh.h" />
     <ClInclude Include="src\system\CCylinderMesh.h" />
     <ClInclude Include="src\system\CDirectInput.h" />
+    <ClInclude Include="src\system\CGmdlMesh.h" />
+    <ClInclude Include="src\system\CGmdlMeshRenderer.h" />
     <ClInclude Include="src\system\CIndexBuffer.h" />
     <ClInclude Include="src\system\CLineMesh.h" />
     <ClInclude Include="src\system\CMaterial.h" />
@@ -197,6 +199,7 @@
     <ClInclude Include="src\system\collision.h" />
     <ClInclude Include="src\system\commontypes.h" />
     <ClInclude Include="src\system\ConeDrawer.h" />
+    <ClInclude Include="src\system\CPbrMaterial.h" />
     <ClInclude Include="src\system\CPlane.h" />
     <ClInclude Include="src\system\CPlaneMesh.h" />
     <ClInclude Include="src\system\CPolar3D.h" />
@@ -212,6 +215,8 @@
     <ClInclude Include="src\system\DebugUI.h" />
     <ClInclude Include="src\system\DirectWrite.h" />
     <ClInclude Include="src\system\dx11helper.h" />
+    <ClInclude Include="src\system\gmdl\ModelBinary.h" />
+    <ClInclude Include="src\system\gmdl\ModelFormat.h" />
     <ClInclude Include="src\system\imgui\imconfig.h" />
     <ClInclude Include="src\system\imgui\imgui.h" />
     <ClInclude Include="src\system\imgui\imgui_impl_dx11.h" />
@@ -278,9 +283,12 @@
     <ClCompile Include="src\system\CapsuleDrawer.cpp" />
     <ClCompile Include="src\system\CConeMesh.cpp" />
     <ClCompile Include="src\system\CCylinderMesh.cpp" />
+    <ClCompile Include="src\system\CGmdlMesh.cpp" />
+    <ClCompile Include="src\system\CGmdlMeshRenderer.cpp" />
     <ClCompile Include="src\system\CLineMesh.cpp" />
     <ClCompile Include="src\system\collision.cpp" />
     <ClCompile Include="src\system\ConeDrawer.cpp" />
+    <ClCompile Include="src\system\CPbrMaterial.cpp" />
     <ClCompile Include="src\system\CPlane.cpp" />
     <ClCompile Include="src\system\CPlaneMesh.cpp" />
     <ClCompile Include="src\system\CShader.cpp" />
@@ -292,6 +300,8 @@
     <ClCompile Include="src\system\DebugUI.cpp" />
     <ClCompile Include="src\system\DirectWrite.cpp" />
     <ClCompile Include="src\system\dx11helper.cpp" />
+    <ClCompile Include="src\system\gmdl\ModelBinary.cpp" />
+    <ClCompile Include="src\system\gmdl\ModelFormat.cpp" />
     <ClCompile Include="src\system\imgui\imgui.cpp" />
     <ClCompile Include="src\system\imgui\imgui_demo.cpp" />
     <ClCompile Include="src\system\imgui\imgui_draw.cpp" />
