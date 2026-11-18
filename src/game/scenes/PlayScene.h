@@ -48,13 +48,6 @@ private:
 
 	void DrawGameObjects(uint64_t deltaTimeMicroseconds);
 
-	void RegisterModel   // モデル1つの読み込みと登録
-	(
-		const char* meshKey,
-		const char* modelPath,
-		const char* textureDirectory
-	);
-
 	void RegisterGmdlModel  // .gmdl のモデル1つの読み込みと登録
 	(
 		const char* meshKey,

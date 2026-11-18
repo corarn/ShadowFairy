@@ -1,7 +1,5 @@
 ﻿#include "PlayScene.h"
 #include "system/meshmanager.h"
-#include "system/CStaticMesh.h"
-#include "system/CStaticMeshRenderer.h"
 #include "system/CGmdlMesh.h"
 #include "system/CGmdlMeshRenderer.h"
 #include "system/CShader.h"
@@ -269,21 +267,6 @@ void PlayScene::DrawGameObjects(uint64_t deltaTimeMicroseconds)
 			object->Draw(deltaTimeMicroseconds);
 		}
 	}
-}
-
-// モデル1つを読み込んで名前で預ける（テクスチャの置き場所はモデルごとに違う）
-void PlayScene::RegisterModel(const char* meshKey,const char* modelPath,const char* textureDirectory)
-{
-	// モデルのデータ本体
-	auto mesh = std::make_unique<CStaticMesh>();
-	mesh->Load(modelPath, textureDirectory);
-	
-	// GPU に描かせる道具
-	auto meshRenderer = std::make_unique<CStaticMeshRenderer>();
-	meshRenderer->Init(*mesh);
-
-	MeshManager::RegisterMesh<CStaticMesh>(meshKey, std::move(mesh));
-	MeshManager::RegisterMeshRenderer<CStaticMeshRenderer>(meshKey, std::move(meshRenderer));
 }
 
 void PlayScene::RegisterGmdlModel(const char* meshKey, const char* modelPath)
