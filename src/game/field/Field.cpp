@@ -1,11 +1,9 @@
 ﻿#include "Field.h"
 #include "system/renderer.h"
+#include "system/meshmanager.h"
 
 namespace
 {
-	constexpr const char* MODEL_PATH        = "assets/model/stage model/stagemodel.fbx";
-	constexpr const char* TEXTURE_DIRECTORY = "assets/model/stage model";
-
 	constexpr float STAGE_SCALE        = 65.0f;
 	constexpr float STAGE_FLOOR_HEIGHT = 0.23f;  // モデルの中での床の高さ。この分だけ下げて床を y=0 に合わせる
 }
@@ -22,9 +20,8 @@ void Field::Init()
 	m_srt.rot   = Vector3(0.0f, 0.0f, 0.0f);
 	m_srt.scale = Vector3(STAGE_SCALE, STAGE_SCALE, STAGE_SCALE);
 
-	// モデルを読んで、GPU に描かせる道具を作る（PlayScene::RegisterModel と同じ）
-	m_stageMesh.Load(MODEL_PATH, TEXTURE_DIRECTORY);
-	m_stageRenderer.Init(m_stageMesh);
+	// PlayScene が MeshManager に預けたモデルを借りる
+	m_meshRenderer = MeshManager::getRenderer<CMeshRenderer>(MESH_KEY);
 }
 
 void Field::Update(uint64_t deltaTimeMicroseconds)
@@ -34,11 +31,17 @@ void Field::Update(uint64_t deltaTimeMicroseconds)
 
 void Field::Draw(uint64_t deltaTimeMicroseconds)
 {
+	// 借りそこねたら描かない（落ちるより原因を追いやすい）
+	if (m_meshRenderer == nullptr)
+	{
+		return;
+	}
+
 	Matrix4x4 worldMatrix = m_srt.GetMatrix();
 	Renderer::SetWorldMatrix(&worldMatrix);
 
-	// マテリアルとテクスチャは CStaticMeshRenderer が自分で設定（敵と同じ）
-	m_stageRenderer.Draw();
+	// マテリアルとテクスチャは CGmdlMeshRenderer::Draw が自分で設定する
+	m_meshRenderer->Draw();
 }
 
 void Field::Dispose()

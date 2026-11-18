@@ -41,6 +41,9 @@ namespace
 	// 敵モデル
 	constexpr const char* ENEMY_MODEL_PATH        = "assets/model/enemy01_model/enemy01.gmdl";
 
+	// ステージ
+	constexpr const char* FIELD_MODEL_PATH = "assets/model/stage model/stagemodel.gmdl";
+
 	// 地面は一番奥（先に描いて上から塗り重ねる）
 	constexpr int FIELD_LAYER = 0;
 
@@ -208,6 +211,8 @@ void PlayScene::LoadResources()
 	RegisterGmdlModel(RingWeapon::MESH_KEY, RING_MODEL_PATH);
 
 	RegisterGmdlModel(Enemy::MESH_KEY, ENEMY_MODEL_PATH);
+
+	RegisterGmdlModel(Field::MESH_KEY, FIELD_MODEL_PATH);
 
 	m_isResourceLoaded = true;
 }
