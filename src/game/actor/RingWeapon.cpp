@@ -2,7 +2,6 @@
 #include <algorithm>  // std::clamp
 #include "Player.h"
 #include "system/meshmanager.h"
-#include "system/CStaticMeshRenderer.h"
 #include "system/renderer.h"
 #include "game/common/Units.h"
 #include "system/CShader.h"          // ShaderManager から取り出すシェーダーの形
@@ -22,7 +21,7 @@ RingWeapon::RingWeapon(SceneBase* scene)
 void RingWeapon::Init()
 {
 	// PlayScene が MeshManager に預けたモデルを借りる
-	m_meshRenderer = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
+	m_meshRenderer = MeshManager::getRenderer<CMeshRenderer>(MESH_KEY);
 
 	// 位置はまだ決められない（SetPlayers は init の後）
 	m_srt.scale = Vector3(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);

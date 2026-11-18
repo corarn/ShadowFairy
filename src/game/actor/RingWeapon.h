@@ -2,7 +2,7 @@
 #include "gameobject/gameobject.h"
 
 class Player;
-class CStaticMeshRenderer;
+class CMeshRenderer;
 
 // 2体を結ぶ線の上を往復する武器
 // プレイヤーは往復中も動くので、座標ではなく「左からの距離」と「向き」で持ち、座標は毎フレーム計算する
@@ -34,7 +34,7 @@ private:
 	float m_distanceFromLeft = 0.0f;  // 左のプレイヤーからの距離
 	float m_direction        = 1.0f;  // +1 = 右へ、-1 = 左へ
 
-	CStaticMeshRenderer* m_meshRenderer = nullptr;  // 持ち主は MeshManager
+	CMeshRenderer* m_meshRenderer = nullptr;  // 持ち主は MeshManager
 
 	void UpdateMovement(uint64_t deltaTimeMicroseconds);  // 端に着いたら折り返す
 	Vector3 ComputePosition() const;                      // 距離から線の上の座標を出す

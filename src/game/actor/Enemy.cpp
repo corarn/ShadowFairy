@@ -4,7 +4,6 @@
 #include "Player.h"
 #include "RingWeapon.h"
 #include "system/meshmanager.h"
-#include "system/CStaticMeshRenderer.h"
 #include "system/renderer.h"
 #include "game/common/Units.h"
 #include "game/collision/Collision.h"
@@ -77,7 +76,7 @@ Enemy::Enemy(SceneBase* scene)
 void Enemy::Init()
 {
 	// PlayScene が MeshManager に預けたモデルを借りる
-	m_meshRenderer = MeshManager::getRenderer<CStaticMeshRenderer>(MESH_KEY);
+	m_meshRenderer = MeshManager::getRenderer<CMeshRenderer>(MESH_KEY);
 
 	m_srt.scale = Vector3(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
 	m_srt.rot.x = RADIANS_PER_DEGREE * MODEL_PITCH_DEGREES;

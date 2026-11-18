@@ -7,7 +7,7 @@
 #include <wrl/client.h>  // Microsoft::WRL::ComPtr
 
 class Player;
-class CStaticMeshRenderer;
+class CMeshRenderer;
 
 // 追いかけてくる敵。近いほうのプレイヤーへ向いて進み、リングが通ると HP が減る
 class Enemy : public GameObject
@@ -63,7 +63,7 @@ private:
 	};
 
 	// 描画に使うモデル。持ち主は MeshManager
-	CStaticMeshRenderer* m_meshRenderer  = nullptr;
+	CMeshRenderer* m_meshRenderer  = nullptr;
 
 	// 追いかける候補の2体（持ち主はシーン）
 	Player* m_leftPlayer  = nullptr;

@@ -35,14 +35,11 @@ namespace
 	// 原点をはさんで左右に置く
 	constexpr float PLAYER_START_OFFSET_X = 2.0f;
 
-	constexpr const char* RING_MODEL_PATH        = "assets/model/obj/cylinder.obj";
-	// .mtl が外部の画像を指すので置き場所がいる
-	constexpr const char* RING_TEXTURE_DIRECTORY = "assets/model/obj";
+	constexpr const char* RING_MODEL_PATH        = "assets/model/obj/cylinder.gmdl";
 	constexpr int         RING_LAYER             = 2;
 
 	// 敵モデル
-	constexpr const char* ENEMY_MODEL_PATH        = "assets/model/enemy01_model/enemy01.fbx";
-	constexpr const char* ENEMY_TEXTURE_DIRECTORY = "assets/model/enemy01_model";
+	constexpr const char* ENEMY_MODEL_PATH        = "assets/model/enemy01_model/enemy01.gmdl";
 
 	// 地面は一番奥（先に描いて上から塗り重ねる）
 	constexpr int FIELD_LAYER = 0;
@@ -208,9 +205,9 @@ void PlayScene::LoadResources()
 	RegisterGmdlModel(Player::WING_LEFT_MESH_KEY,  PLAYER_WING_LEFT_MODEL_PATH);
 	RegisterGmdlModel(Player::WING_RIGHT_MESH_KEY, PLAYER_WING_RIGHT_MODEL_PATH);
 
-	RegisterModel(RingWeapon::MESH_KEY, RING_MODEL_PATH, RING_TEXTURE_DIRECTORY);
+	RegisterGmdlModel(RingWeapon::MESH_KEY, RING_MODEL_PATH);
 
-	RegisterModel(Enemy::MESH_KEY, ENEMY_MODEL_PATH, ENEMY_TEXTURE_DIRECTORY);
+	RegisterGmdlModel(Enemy::MESH_KEY, ENEMY_MODEL_PATH);
 
 	m_isResourceLoaded = true;
 }
