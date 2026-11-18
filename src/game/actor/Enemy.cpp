@@ -27,7 +27,7 @@ namespace
 	// モデルの向き・大きさ
 	constexpr float MODEL_FACING_OFFSET_DEGREES = 180.0f;  // モデルの正面が -Z なので反転
 	constexpr float MODEL_SCALE                 = 1.0f;
-	constexpr float MODEL_PITCH_DEGREES         = 90.0f;   // 頭が -Zを向いているので起こす
+	constexpr float MODEL_PITCH_DEGREES         = 0.0f;
 
 	// HP
 	constexpr int MAX_HP = 30;
