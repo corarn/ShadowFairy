@@ -1,7 +1,6 @@
 ﻿#include "Player.h"
 #include <cmath>  // std::sin, std::sqrt, std::atan2
 #include "system/meshmanager.h"
-#include "system/CStaticMeshRenderer.h"
 #include "system/renderer.h"
 #include "game/common/Units.h"
 #include "system/CShader.h"          // ShaderManager から取り出すシェーダーの形
@@ -34,7 +33,7 @@ namespace
 	constexpr float FLAP_AMPLITUDE_DEGREES = 32.5f;
 }
 
-// static メンバーの実体（クラスの中は宣言だけ）
+// static メンバーの実体
 Hp Player::m_sharedHp(SHARED_MAX_HP);
 
 Player::Player(SceneBase* scene)
@@ -44,10 +43,9 @@ Player::Player(SceneBase* scene)
 
 void Player::Init()
 {
-	// PlayScene が MeshManager に預けたモデルを借りる
 	m_meshRenderer      = MeshManager::getRenderer<CMeshRenderer>(MESH_KEY);
-	m_wingLeftRenderer  = MeshManager::getRenderer<CStaticMeshRenderer>(WING_LEFT_MESH_KEY);
-	m_wingRightRenderer = MeshManager::getRenderer<CStaticMeshRenderer>(WING_RIGHT_MESH_KEY);
+	m_wingLeftRenderer  = MeshManager::getRenderer<CMeshRenderer>(WING_LEFT_MESH_KEY);
+	m_wingRightRenderer = MeshManager::getRenderer<CMeshRenderer>(WING_RIGHT_MESH_KEY);
 
 	m_srt.scale = Vector3(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
 	m_srt.rot.x = RADIANS_PER_DEGREE * MODEL_PITCH_DEGREES;

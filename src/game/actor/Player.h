@@ -3,7 +3,6 @@
 #include "game/common/Hp.h"
 #include "game/common/InputLayer.h"
 
-class CStaticMeshRenderer;
 class CMeshRenderer;
 
 // プレイヤー1体。側（左・右）を生成後に渡すので、同じクラスから2体を別々に動かせる
@@ -30,19 +29,18 @@ public:
 	static constexpr const char* WING_LEFT_MESH_KEY  = "playerWingLeft";
 	static constexpr const char* WING_RIGHT_MESH_KEY = "playerWingRight";
 
-	static constexpr const char* RIM_LIGHT_SHADER_KEY = "ShaderRimLight";  // ふちを光らせるシェーダーの登録名
+	static constexpr const char* RIM_LIGHT_SHADER_KEY = "ShaderRimLight";
 
 	static constexpr float BODY_RADIUS = 0.33f;  // 当たりの大きさ。キャラの大きさが変わったら見直す
 
 private:
-	static Hp m_sharedHp;  // 2体で1つ（普通のメンバーだと2個できる）
+	static Hp m_sharedHp;
 
 	PlayerSide m_side = PlayerSide::Left;  // どちらの手で動かすか
 
-	// 描画に使うモデル（持ち主は MeshManager）
-	CMeshRenderer*       m_meshRenderer      = nullptr;
-	CStaticMeshRenderer* m_wingLeftRenderer  = nullptr;
-	CStaticMeshRenderer* m_wingRightRenderer = nullptr;
+	CMeshRenderer* m_meshRenderer      = nullptr;
+	CMeshRenderer* m_wingLeftRenderer  = nullptr;
+	CMeshRenderer* m_wingRightRenderer = nullptr;
 
 	float m_elapsedSeconds = 0.0f;  // 浮遊と羽ばたきの sin のもと
 

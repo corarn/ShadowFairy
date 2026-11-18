@@ -26,12 +26,11 @@ namespace
 	// 羽なし体
 	constexpr const char* PLAYER_MODEL_PATH            = "assets/model/ShadowFairy_R5/ShadowFairy_R5_Body.gmdl";
 	// 羽は付け根が原点なので、回すと付け根が軸になる
-	constexpr const char* PLAYER_WING_LEFT_MODEL_PATH  = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingL.fbx";
-	constexpr const char* PLAYER_WING_RIGHT_MODEL_PATH = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingR.fbx";
-	// テクスチャは FBX に埋め込み済み
-	constexpr const char* PLAYER_TEXTURE_DIRECTORY     = "";
+	constexpr const char* PLAYER_WING_LEFT_MODEL_PATH  = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingL.gmdl";
+	constexpr const char* PLAYER_WING_RIGHT_MODEL_PATH = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingR.gmdl";
+	
 	// レイヤー：0=背景 1=敵 2=プレイヤー 3=UI
-	constexpr int         PLAYER_LAYER                 = 2;
+	constexpr int PLAYER_LAYER = 2;
 
 	// 原点をはさんで左右に置く
 	constexpr float PLAYER_START_OFFSET_X = 2.0f;
@@ -205,11 +204,13 @@ void PlayScene::LoadResources()
 	CylinderDrawerInit();
 	Enemy::CreateWarningDepthState();
 
-	RegisterGmdlModel(Player::MESH_KEY,        PLAYER_MODEL_PATH);
-	RegisterModel(Player::WING_LEFT_MESH_KEY,  PLAYER_WING_LEFT_MODEL_PATH,  PLAYER_TEXTURE_DIRECTORY);
-	RegisterModel(Player::WING_RIGHT_MESH_KEY, PLAYER_WING_RIGHT_MODEL_PATH, PLAYER_TEXTURE_DIRECTORY);
-	RegisterModel(RingWeapon::MESH_KEY,        RING_MODEL_PATH,              RING_TEXTURE_DIRECTORY);
-	RegisterModel(Enemy::MESH_KEY,             ENEMY_MODEL_PATH,             ENEMY_TEXTURE_DIRECTORY);
+	RegisterGmdlModel(Player::MESH_KEY,            PLAYER_MODEL_PATH);
+	RegisterGmdlModel(Player::WING_LEFT_MESH_KEY,  PLAYER_WING_LEFT_MODEL_PATH);
+	RegisterGmdlModel(Player::WING_RIGHT_MESH_KEY, PLAYER_WING_RIGHT_MODEL_PATH);
+
+	RegisterModel(RingWeapon::MESH_KEY, RING_MODEL_PATH, RING_TEXTURE_DIRECTORY);
+
+	RegisterModel(Enemy::MESH_KEY, ENEMY_MODEL_PATH, ENEMY_TEXTURE_DIRECTORY);
 
 	m_isResourceLoaded = true;
 }
