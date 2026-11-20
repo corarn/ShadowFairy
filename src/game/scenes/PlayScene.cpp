@@ -2,6 +2,7 @@
 #include "system/meshmanager.h"
 #include "system/CGmdlMesh.h"
 #include "system/CGmdlMeshRenderer.h"
+#include "system/CCylinderMesh.h"
 #include "system/CShader.h"
 #include "system/CylinderDrawer.h"
 #include "game/actor/Player.h"
@@ -9,6 +10,7 @@
 #include "game/actor/Enemy.h"
 #include "game/actor/EnemySpawner.h"
 #include "game/field/Field.h"
+#include "game/field/FieldProp.h"
 #include "game/collision/Collision.h"
 #include "game/ui/HpBar.h"
 #include "game/ui/EnemyHpBar.h"
@@ -18,6 +20,7 @@
 #include "system/scenemanager.h"   // SceneManager::SetCurrentScene
 #include <iostream>
 #include <chrono>
+#include <string>
 
 namespace
 {
@@ -39,14 +42,15 @@ namespace
 	// 敵モデル
 	constexpr const char* ENEMY_MODEL_PATH = "assets/model/enemy01_model/enemy01.gmdl";
 
-	// ステージ
-	constexpr const char* FIELD_MODEL_PATH = "assets/model/moon_plaza/stage_plaza.gmdl";
-
 	// 地面は一番奥（先に描いて上から塗り重ねる）
 	constexpr int FIELD_LAYER = 0;
 
 	// HPバーは一番手前（3D を全部描いた後に重ねる）
 	constexpr int HP_BAR_LAYER = 3;
+
+	// ステージの床の色と、円のなめらかさ
+	const Color   FLOOR_COLOR    = Color(0.13f, 0.135f, 0.17f, 1.0f);  // 少し青い灰色（AI 版の石畳の色を、模様がないぶん暗くした）
+	constexpr int FLOOR_DIVISION = 64;                                  // ふちの角の数
 }
 
 // static メンバーの実体（クラスの中は宣言だけ）
@@ -198,6 +202,15 @@ void PlayScene::LoadResources()
 	ringPbrShader->Create("shader/ringPbrVS.hlsl", "shader/ringPbrPS.hlsl");
 	ShaderManager::RegisterShader<CShader>(RingWeapon::RING_PBR_SHADER_KEY, std::move(ringPbrShader));
 
+	// ステージを月の光で照らすシェーダーと、ステージの光る部分を描くシェーダー
+	auto stageShader = std::make_unique<CShader>();
+	stageShader->Create("shader/stageVS.hlsl", "shader/stagePS.hlsl");
+	ShaderManager::RegisterShader<CShader>(FieldProp::STAGE_SHADER_KEY, std::move(stageShader));
+
+	auto stageGlowShader = std::make_unique<CShader>();
+	stageGlowShader->Create("shader/stageGlowVS.hlsl", "shader/stagePS.hlsl");
+	ShaderManager::RegisterShader<CShader>(FieldProp::STAGE_GLOW_SHADER_KEY, std::move(stageGlowShader));
+
 	// 攻撃の予告の円を描く準備
 	CylinderDrawerInit();
 	Enemy::CreateWarningDepthState();
@@ -210,7 +223,20 @@ void PlayScene::LoadResources()
 
 	RegisterGmdlModel(Enemy::MESH_KEY, ENEMY_MODEL_PATH);
 
-	RegisterGmdlModel(Field::MESH_KEY, FIELD_MODEL_PATH);
+	// ステージの部品（名前をそのまま MeshManager のキーにする）
+	for (const char* modelName : Field::MODEL_NAMES)
+	{
+		const std::string modelPath = std::string(Field::MODEL_FOLDER) + modelName + ".gmdl";
+		RegisterGmdlModel(modelName, modelPath.c_str());
+	}
+
+	// ステージの床（.gmdl ではないので、先生の円柱を薄くして作る）
+	auto floorMesh = std::make_unique<CCylinderMesh>();
+	floorMesh->Init(FLOOR_DIVISION, Field::FLOOR_RADIUS, Field::FLOOR_THICKNESS, FLOOR_COLOR);
+	auto floorRenderer = std::make_unique<CMeshRenderer>();
+	floorRenderer->Init(*floorMesh);
+	MeshManager::RegisterMesh<CCylinderMesh>(Field::FLOOR_MESH_KEY, std::move(floorMesh));
+	MeshManager::RegisterMeshRenderer<CMeshRenderer>(Field::FLOOR_MESH_KEY, std::move(floorRenderer));
 
 	m_isResourceLoaded = true;
 }

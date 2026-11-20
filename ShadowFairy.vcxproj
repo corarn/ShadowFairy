@@ -159,6 +159,7 @@
     <ClInclude Include="src\game\common\XInputPad.h" />
     <ClInclude Include="src\game\common\ShaderKeys.h" />
     <ClInclude Include="src\game\field\Field.h" />
+    <ClInclude Include="src\game\field\FieldProp.h" />
     <ClInclude Include="src\game\scenes\ClearScene.h" />
     <ClInclude Include="src\game\ui\HpBar.h" />
     <ClInclude Include="src\game\scenes\GameOverScene.h" />
@@ -168,6 +169,7 @@
     <ClInclude Include="src\game\common\Units.h" />
     <ClInclude Include="src\game\common\AverageTimer.h" />
     <ClInclude Include="src\game\common\Hp.h" />
+    <ClInclude Include="src\game\common\SeededRandom.h" />
     <ClInclude Include="src\game\common\FlatVector.h" />
     <ClInclude Include="src\game\ui\HpBarMotion.h" />
     <ClInclude Include="src\game\debug\DebugWindow.h" />
@@ -257,6 +259,7 @@
     <ClCompile Include="src\game\common\InputLayer.cpp" />
     <ClCompile Include="src\game\common\XInputPad.cpp" />
     <ClCompile Include="src\game\field\Field.cpp" />
+    <ClCompile Include="src\game\field\FieldProp.cpp" />
     <ClCompile Include="src\game\scenes\ClearScene.cpp" />
     <ClCompile Include="src\game\ui\EnemyHpBar.cpp" />
     <ClCompile Include="src\game\ui\HpBar.cpp" />
@@ -266,6 +269,7 @@
     <ClCompile Include="src\game\effect\FloatingLights.cpp" />
     <ClCompile Include="src\game\common\AverageTimer.cpp" />
     <ClCompile Include="src\game\common\Hp.cpp" />
+    <ClCompile Include="src\game\common\SeededRandom.cpp" />
     <ClCompile Include="src\game\common\FlatVector.cpp" />
     <ClCompile Include="src\game\ui\HpBarMotion.cpp" />
     <ClCompile Include="src\game\debug\DebugWindow.cpp" />
