@@ -33,14 +33,14 @@ namespace
 	// 原点をはさんで左右に置く
 	constexpr float PLAYER_START_OFFSET_X = 2.0f;
 
-	constexpr const char* RING_MODEL_PATH        = "assets/model/obj/cylinder.gmdl";
-	constexpr int         RING_LAYER             = 2;
+	constexpr const char* RING_MODEL_PATH = "assets/model/obj/cylinder.gmdl";
+	constexpr int         RING_LAYER      = 2;
 
 	// 敵モデル
-	constexpr const char* ENEMY_MODEL_PATH        = "assets/model/enemy01_model/enemy01.gmdl";
+	constexpr const char* ENEMY_MODEL_PATH = "assets/model/enemy01_model/enemy01.gmdl";
 
 	// ステージ
-	constexpr const char* FIELD_MODEL_PATH = "assets/model/stage model/stagemodel.gmdl";
+	constexpr const char* FIELD_MODEL_PATH = "assets/model/moon_plaza/stage_plaza.gmdl";
 
 	// 地面は一番奥（先に描いて上から塗り重ねる）
 	constexpr int FIELD_LAYER = 0;

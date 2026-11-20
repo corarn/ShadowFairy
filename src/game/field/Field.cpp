@@ -4,8 +4,8 @@
 
 namespace
 {
-	constexpr float STAGE_SCALE        = 65.0f;
-	constexpr float STAGE_FLOOR_HEIGHT = 0.23f;  // モデルの中での床の高さ。この分だけ下げて床を y=0 に合わせる
+	constexpr float STAGE_SCALE        = 1.0f;   // 月の広場は 1単位＝1m で作られている
+	constexpr float STAGE_FLOOR_HEIGHT = 0.0f;   // モデルの中での床の高さ。この分だけ下げて床を y=0 に合わせる
 }
 
 Field::Field(SceneBase* scene)
