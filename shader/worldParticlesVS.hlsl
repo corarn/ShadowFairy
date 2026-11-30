@@ -1,11 +1,14 @@
 #include "common.hlsl"
 
-// 粒1つぶん（C++ の WorldParticles::InstanceData と同じ並び・32バイト）
+// 粒1つぶん（C++ の WorldParticles::InstanceData と同じ並び・48バイト）
 struct ParticleInstance
 {
-    float3 center;  // 広場の座標（メートル）
-    float  size;    // 四角の一辺（メートル）
-    float4 color;   // 色と濃さ
+    float3 center;      // 広場の座標（メートル）
+    float  size;        // 四角の一辺（メートル）
+    float4 color;       // 色と濃さ
+    float  rotation;    // 画面の中で回す角度（ラジアン）
+    float  widthScale;  // 横幅の倍率
+    float2 padding;     // 16バイトにそろえるための空き
 };
 
 // 全部の粒の情報（C++ が毎フレーム書き込む）
@@ -20,10 +23,18 @@ PS_IN main(uint vertexId : SV_VertexID, uint instanceId : SV_InstanceID)
     ParticleInstance particle = Particles[instanceId];
 
     // 2D は下が +y、3D は上が +y なので y を逆にする（左上の角が画面でも左上に来る）
-    float3 cornerOffset = float3(corner.x - 0.5f, 0.5f - corner.y, 0.0f) * particle.size;
+    float2 cornerOffset = float2(corner.x - 0.5f, 0.5f - corner.y) * particle.size;
 
-    // 角をカメラの正面に向けてから、粒の中心に足す（w=0 なので行列の移動は効かない）
-    float3 worldPosition = particle.center + mul(float4(cornerOffset, 0.0f), World).xyz;
+    // ① 横幅を縮める → ② 回す（この順番だと、縮めた向きも一緒に回るので、斜めに裏返って見える）
+    // 例：角 (-0.5, +0.5)、横幅 0.5、90° → ① (-0.25, +0.5) → ② (-0.5, -0.25)
+    cornerOffset.x *= particle.widthScale;
+    float sinRotation = sin(particle.rotation);
+    float cosRotation = cos(particle.rotation);
+    float2 rotatedOffset = float2(cornerOffset.x * cosRotation - cornerOffset.y * sinRotation,
+                                  cornerOffset.x * sinRotation + cornerOffset.y * cosRotation);
+
+    // ③ 角をカメラの正面に向けてから、粒の中心に足す（w=0 なので行列の移動は効かない）
+    float3 worldPosition = particle.center + mul(float4(rotatedOffset, 0.0f, 0.0f), World).xyz;
 
     PS_IN Out;
     Out.Position = mul(mul(float4(worldPosition, 1.0f), View), Projection);

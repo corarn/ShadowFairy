@@ -44,10 +44,12 @@ void WorldParticles::Draw(const Matrix4x4& viewMatrix)
 	{
 		const Particle& particle = m_particles[index];
 
-		InstanceData& instance = m_instances[index];
-		instance.m_center      = particle.m_position;
-		instance.m_size        = particle.m_size;
-		instance.m_color       = Color(particle.m_color.x, particle.m_color.y, particle.m_color.z, particle.m_alpha);
+		InstanceData& instance     = m_instances[index];
+		instance.m_center          = particle.m_position;
+		instance.m_size            = particle.m_size;
+		instance.m_color           = Color(particle.m_color.x, particle.m_color.y, particle.m_color.z, particle.m_alpha);
+		instance.m_rotationRadians = particle.m_rotationRadians;
+		instance.m_widthScale      = particle.m_widthScale;
 	}
 
 	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
@@ -74,8 +76,17 @@ void WorldParticles::Draw(const Matrix4x4& viewMatrix)
 	context->VSSetShaderResources(0, 1, m_instanceView.GetAddressOf());
 	m_texture.SetGPU();
 
-	// 加算合成（重なるほど明るく光って見える。足し算なので描く順番を並べ替えなくてよい）
-	Renderer::SetBlendState(BS_ADDITIVE);
+	switch (m_blend)
+	{
+	case ParticleBlend::Additive:
+		// 重なるほど明るく光って見える。足し算なので描く順番を並べ替えなくてよい
+		Renderer::SetBlendState(BS_ADDITIVE);
+		break;
+	case ParticleBlend::AlphaBlend:
+		// 奥から順に並べ替えていないので、重なった粒の前後が逆に見えることがある（花びらは薄く小さいので目立たない）
+		Renderer::SetBlendState(BS_ALPHABLEND);
+		break;
+	}
 	context->OMSetDepthStencilState(m_depthTestOnlyState.Get(), 0);
 
 	// ⑤ 四角形を粒の数だけ、1回の命令で描く
@@ -100,8 +111,9 @@ void WorldParticles::Dispose()
 	m_vertexShader.Reset();
 }
 
-void WorldParticles::CreateParticles(int count, const char* texturePath)
+void WorldParticles::CreateParticles(int count, const char* texturePath, ParticleBlend blend)
 {
+	m_blend = blend;
 	m_particles.resize(count);
 	m_instances.resize(count);
 

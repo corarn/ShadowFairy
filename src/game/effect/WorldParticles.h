@@ -19,6 +19,13 @@ public:
 	void Dispose();
 
 protected:
+	// 粒の重ね方。光る粒は足し算、光らない粒（花びら）は明るい床の上で白く飛ばないよう、ふつうに重ねる
+	enum class ParticleBlend
+	{
+		Additive,    // 足し算（重なるほど明るく光る）
+		AlphaBlend,  // 下の色に、透明度のぶんだけかぶせる
+	};
+
 	// 粒1つの、描くのに要る値（どの子でも同じ）
 	struct Particle
 	{
@@ -27,12 +34,16 @@ protected:
 		Color   m_color    = Color(1.0f, 1.0f, 1.0f, 1.0f);  // 色だけ使う（濃さは m_alpha）
 		float   m_alpha    = 0.0f;
 
+		float m_rotationRadians = 0.0f;  // 画面の中で回す角度（カメラから見て時計の針のように回る）
+		float m_widthScale      = 1.0f;  // 横幅の倍率。縮めると裏返る・羽ばたくように見える
+
 		float m_ageSeconds  = 0.0f;  // 親が進める
 		float m_lifeSeconds = 1.0f;  // 子が Respawn で決める
 	};
 
 	// 子の Init から呼ぶ。中で子の Respawn と Move を呼ぶので、子は自分の列を先に count 個にしておく
-	void CreateParticles(int count, const char* texturePath);
+	// 重ね方は作ったあと変わらないので、ここで1回だけ受け取る
+	void CreateParticles(int count, const char* texturePath, ParticleBlend blend);
 
 	Particle& GetParticle(int index);
 	int GetParticleCount() const;
@@ -55,18 +66,23 @@ protected:
 	virtual void Move(int index, float deltaTimeSeconds) = 0;
 
 private:
-	// GPU に渡す粒1つぶん（worldParticlesVS.hlsl の ParticleInstance と同じ並び・32バイト）
+	// GPU に渡す粒1つぶん（worldParticlesVS.hlsl の ParticleInstance と同じ並び・48バイト）
 	struct InstanceData
 	{
-		Vector3 m_center = Vector3(0.0f, 0.0f, 0.0f);
-		float   m_size   = 0.0f;
-		Color   m_color  = Color(1.0f, 1.0f, 1.0f, 1.0f);  // 色と濃さ
+		Vector3 m_center          = Vector3(0.0f, 0.0f, 0.0f);
+		float   m_size            = 0.0f;
+		Color   m_color           = Color(1.0f, 1.0f, 1.0f, 1.0f);  // 色と濃さ
+		float   m_rotationRadians = 0.0f;
+		float   m_widthScale      = 1.0f;
+		Vector2 m_padding         = Vector2(0.0f, 0.0f);            // 16バイトにそろえるための空き
 	};
 
 	std::vector<Particle> m_particles;
 	std::vector<InstanceData> m_instances;  // 毎フレーム作り直さないよう持っておく
 
 	CTexture m_texture;  // 1つの子の粒は全部同じ画像
+
+	ParticleBlend m_blend = ParticleBlend::Additive;
 
 	// インスタンシング用（借り物の CShader は頂点バッファがある前提なので自分で持つ）
 	Microsoft::WRL::ComPtr<ID3D11VertexShader>       m_vertexShader;

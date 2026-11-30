@@ -22,7 +22,7 @@ void WorldFloatingLights::Init(const Settings& lightSettings)
 
 	// 親が CreateParticles の中で Respawn と Move を呼ぶので、自分の列を先に用意する（逆だと無い番号を書いて落ちる）
 	m_motions.resize(m_settings.m_count);
-	CreateParticles(m_settings.m_count, LIGHT_DOT_PATH);
+	CreateParticles(m_settings.m_count, LIGHT_DOT_PATH, ParticleBlend::Additive);
 }
 
 void WorldFloatingLights::Respawn(int index)

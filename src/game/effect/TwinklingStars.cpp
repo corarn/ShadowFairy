@@ -27,7 +27,7 @@ void TwinklingStars::Init(const Settings& starSettings)
 
 	// 親が CreateParticles の中で Respawn と Move を呼ぶので、自分の列を先に用意する（逆だと無い番号を書いて落ちる）
 	m_motions.resize(m_settings.m_count);
-	CreateParticles(m_settings.m_count, SPARKLE_STAR_PATH);
+	CreateParticles(m_settings.m_count, SPARKLE_STAR_PATH, ParticleBlend::Additive);
 }
 
 void TwinklingStars::Respawn(int index)
