@@ -94,6 +94,33 @@ namespace
 		.m_minLifeSeconds = 0.8f,
 		.m_maxLifeSeconds = 2.0f,
 	};
+
+	// 上から落ちてくる花びら。多いと敵が見えにくくなるので少なめ
+	constexpr FallingPetals::Settings FALLING_PETALS =
+	{
+		.m_count                   = 40,
+		.m_spawnCenterX            = Field::ARENA_CENTER_X,
+		.m_spawnCenterZ            = Field::ARENA_CENTER_Z,
+		.m_spawnRadius             = Field::ARENA_RADIUS,
+		.m_minSpawnHeight          = 2.0f,
+		.m_maxSpawnHeight          = 5.0f,
+		.m_minFallSpeedPerSecond   = 0.3f,
+		.m_maxFallSpeedPerSecond   = 0.6f,
+		.m_minSwayAmplitude        = 0.1f,
+		.m_maxSwayAmplitude        = 0.4f,
+		.m_minSwayCycleSeconds     = 2.0f,
+		.m_maxSwayCycleSeconds     = 4.0f,
+		.m_minSpinRadiansPerSecond = 0.5f,
+		.m_maxSpinRadiansPerSecond = 2.0f,
+		.m_minFlipCycleSeconds     = 1.5f,
+		.m_maxFlipCycleSeconds     = 3.0f,
+		.m_minSize                 = 0.12f,
+		.m_maxSize                 = 0.2f,
+		.m_minPeakAlpha            = 0.8f,
+		.m_maxPeakAlpha            = 1.0f,
+		.m_minLifeSeconds          = 6.0f,
+		.m_maxLifeSeconds          = 12.0f,
+	};
 }
 
 // static メンバーの実体（クラスの中は宣言だけ）
@@ -156,6 +183,7 @@ void PlayScene::Init()
 
 	m_ambientLights.Init(AMBIENT_LIGHTS);
 	m_twinklingStars.Init(TWINKLING_STARS);
+	m_fallingPetals.Init(FALLING_PETALS);
 }
 
 void PlayScene::Update(uint64_t deltaTimeMicroseconds)
@@ -206,6 +234,7 @@ void PlayScene::Update(uint64_t deltaTimeMicroseconds)
 	const float deltaTimeSeconds = deltaTimeMicroseconds / MICROSECONDS_PER_SECOND;
 	m_ambientLights.Update(deltaTimeSeconds);
 	m_twinklingStars.Update(deltaTimeSeconds);
+	m_fallingPetals.Update(deltaTimeSeconds);
 }
 
 void PlayScene::Draw(uint64_t deltaTimeMicroseconds)
@@ -223,6 +252,7 @@ void PlayScene::Draw(uint64_t deltaTimeMicroseconds)
 	const Matrix4x4 viewMatrix = m_camera->GetViewMatrix();
 	m_ambientLights.Draw(viewMatrix);
 	m_twinklingStars.Draw(viewMatrix);
+	m_fallingPetals.Draw(viewMatrix);
 
 	// UI（HP バー）
 	DrawGameObjects(deltaTimeMicroseconds, HP_BAR_LAYER, HP_BAR_LAYER);
@@ -232,6 +262,7 @@ void PlayScene::Dispose()
 {
 	m_ambientLights.Dispose();
 	m_twinklingStars.Dispose();
+	m_fallingPetals.Dispose();
 }
 
 
