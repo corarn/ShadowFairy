@@ -4,6 +4,7 @@
 #include "gameobject/gameobject.h"
 #include "game/camera/FollowCamera.h"
 #include "game/actor/EnemySpawner.h"
+#include "game/effect/WorldFloatingLights.h"
 
 class Player;
 class RingWeapon;
@@ -40,13 +41,15 @@ private:
 
 	std::unique_ptr<EnemySpawner> m_enemySpawner;  // 敵を出す係
 
+	WorldFloatingLights m_ambientLights;  // 広場全体にただよう光の粒
+
 	static bool m_isResourceLoaded;  // MeshManager は消えないので、2回目のプレイで読み直さないための印
 	
 	void LoadResources();  // init から1回だけ呼ぶ
 
 	void UpdateGameObjects(uint64_t deltaTimeMicroseconds);
 
-	void DrawGameObjects(uint64_t deltaTimeMicroseconds);
+	void DrawGameObjects(uint64_t deltaTimeMicroseconds, int firstLayer, int lastLayer);  // firstLayer〜lastLayer だけ描く（両方とも含む）
 
 	void RegisterGmdlModel  // .gmdl のモデル1つの読み込みと登録
 	(

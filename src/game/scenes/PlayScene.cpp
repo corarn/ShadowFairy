@@ -51,6 +51,30 @@ namespace
 	// ステージの床の色と、円のなめらかさ
 	const Color   FLOOR_COLOR    = Color(0.13f, 0.135f, 0.17f, 1.0f);  // 少し青い灰色（AI 版の石畳の色を、模様がないぶん暗くした）
 	constexpr int FLOOR_DIVISION = 64;                                  // ふちの角の数
+
+	// 広場全体の光の粒。タイトルの AMBIENT_LIGHTS を、1m＝約100ピクセル（プレイ画面の写真から目で測った値）でメートルに直した
+	// 数はタイトルの90個（画面1枚ぶん）を、手すりの内側の広さ（画面1枚の約4倍）に合わせて増やした
+	constexpr WorldFloatingLights::Settings AMBIENT_LIGHTS =
+	{
+		.m_count                 = 300,
+		.m_spawnCenterX          = Field::ARENA_CENTER_X,
+		.m_spawnCenterZ          = Field::ARENA_CENTER_Z,
+		.m_spawnRadius           = Field::ARENA_RADIUS,
+		.m_minSpawnHeight        = 0.2f,
+		.m_maxSpawnHeight        = 4.0f,
+		.m_minRiseSpeedPerSecond = 0.12f,
+		.m_maxRiseSpeedPerSecond = 0.35f,
+		.m_minSwayAmplitude      = 0.08f,
+		.m_maxSwayAmplitude      = 0.3f,
+		.m_minSwayCycleSeconds   = 3.0f,
+		.m_maxSwayCycleSeconds   = 6.0f,
+		.m_minSize               = 0.06f,
+		.m_maxSize               = 0.2f,
+		.m_minPeakAlpha          = 0.35f,
+		.m_maxPeakAlpha          = 0.9f,
+		.m_minLifeSeconds        = 5.0f,
+		.m_maxLifeSeconds        = 10.0f,
+	};
 }
 
 // static メンバーの実体（クラスの中は宣言だけ）
@@ -110,6 +134,8 @@ void PlayScene::Init()
 	enemyHpBar->SetEnemies(m_enemySpawner->GetEnemies());
 	enemyHpBar->SetCamera(m_camera.get());
 	m_hpBar = AddGameObject<HpBar>(HP_BAR_LAYER);
+
+	m_ambientLights.Init(AMBIENT_LIGHTS);
 }
 
 void PlayScene::Update(uint64_t deltaTimeMicroseconds)
@@ -156,6 +182,9 @@ void PlayScene::Update(uint64_t deltaTimeMicroseconds)
 	m_rightPlayer->SetCameraDirections(screenForward, screenRight);
 
 	m_hpBar->SetRatio(Player::GetSharedHpRatio());
+
+	const float deltaTimeSeconds = deltaTimeMicroseconds / MICROSECONDS_PER_SECOND;
+	m_ambientLights.Update(deltaTimeSeconds);
 }
 
 void PlayScene::Draw(uint64_t deltaTimeMicroseconds)
@@ -166,11 +195,19 @@ void PlayScene::Draw(uint64_t deltaTimeMicroseconds)
 	// 全部このシェーダーで描く（オブジェクトごとに言い直さない）
 	ShaderManager::getShader<CShader>(SHADER_3D_KEY)->SetGPU();
 
-	DrawGameObjects(deltaTimeMicroseconds);
+	// 3D の物（地面〜プレイヤーとリング）
+	DrawGameObjects(deltaTimeMicroseconds, FIELD_LAYER, PLAYER_LAYER);
+
+	// 光の粒は 3D の後・UI の前（HpBar・EnemyHpBar が行列を 2D に書き換えるので、UI の後だと広場に出ない）
+	m_ambientLights.Draw(m_camera->GetViewMatrix());
+
+	// UI（HP バー）
+	DrawGameObjects(deltaTimeMicroseconds, HP_BAR_LAYER, HP_BAR_LAYER);
 }
 
 void PlayScene::Dispose()
 {
+	m_ambientLights.Dispose();
 }
 
 
@@ -278,12 +315,12 @@ void PlayScene::UpdateGameObjects(uint64_t deltaTimeMicroseconds)
 	}
 }
 
-void PlayScene::DrawGameObjects(uint64_t deltaTimeMicroseconds)
+void PlayScene::DrawGameObjects(uint64_t deltaTimeMicroseconds, int firstLayer, int lastLayer)
 {
 	// 奥のレイヤーから描いて手前で上書きする
-	for (auto& objectList : m_gameobjects)
+	for (int layer = firstLayer; layer <= lastLayer; ++layer)
 	{
-		for (auto& object : objectList)
+		for (auto& object : m_gameobjects[layer])
 		{
 			if (!object || object->IsDestroyed())
 			{
