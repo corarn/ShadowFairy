@@ -53,10 +53,10 @@ namespace
 	constexpr int FLOOR_DIVISION = 64;                                  // ふちの角の数
 
 	// 広場全体の光の粒。タイトルの AMBIENT_LIGHTS を、1m＝約100ピクセル（プレイ画面の写真から目で測った値）でメートルに直した
-	// 数はタイトルの90個（画面1枚ぶん）を、手すりの内側の広さ（画面1枚の約4倍）に合わせて増やした
+	// 数と濃さは、タイトルのまま広さに合わせた 300個・0.35〜0.9 だと雪に見えたので、半分の数と薄めの濃さにして落ち着かせた
 	constexpr WorldFloatingLights::Settings AMBIENT_LIGHTS =
 	{
-		.m_count                 = 300,
+		.m_count                 = 150,
 		.m_spawnCenterX          = Field::ARENA_CENTER_X,
 		.m_spawnCenterZ          = Field::ARENA_CENTER_Z,
 		.m_spawnRadius           = Field::ARENA_RADIUS,
@@ -70,8 +70,8 @@ namespace
 		.m_maxSwayCycleSeconds   = 6.0f,
 		.m_minSize               = 0.06f,
 		.m_maxSize               = 0.2f,
-		.m_minPeakAlpha          = 0.35f,
-		.m_maxPeakAlpha          = 0.9f,
+		.m_minPeakAlpha          = 0.25f,
+		.m_maxPeakAlpha          = 0.6f,
 		.m_minLifeSeconds        = 5.0f,
 		.m_maxLifeSeconds        = 10.0f,
 	};

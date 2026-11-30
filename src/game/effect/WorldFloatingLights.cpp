@@ -6,12 +6,12 @@ namespace
 {
 	constexpr const char* LIGHT_DOT_PATH = "assets/texture/effect/light_dot.png";
 
-	// 粒の色（薄紫・桃色・白）。タイトルの FloatingLights と同じ色にして、同じ世界に見せる
+	// 粒の色（薄紫・桃色・淡い橙）。白は雪に見えたので、広場のランタンの灯りの色にして落ち着かせた
 	const std::vector<Color> LIGHT_COLORS =
 	{
 		Color(0.85f, 0.70f, 1.00f, 1.0f),
 		Color(1.00f, 0.75f, 0.95f, 1.0f),
-		Color(1.00f, 1.00f, 1.00f, 1.0f),
+		Color(1.00f, 0.72f, 0.40f, 1.0f),
 	};
 	const int LIGHT_COLOR_COUNT = static_cast<int>(LIGHT_COLORS.size());
 }
