@@ -11,6 +11,7 @@
 #include "game/actor/EnemySpawner.h"
 #include "game/field/Field.h"
 #include "game/field/FieldProp.h"
+#include "game/field/StoneFloor.h"
 #include "game/collision/Collision.h"
 #include "game/ui/HpBar.h"
 #include "game/ui/EnemyHpBar.h"
@@ -48,8 +49,9 @@ namespace
 	// HPバーは一番手前（3D を全部描いた後に重ねる）
 	constexpr int HP_BAR_LAYER = 3;
 
-	// ステージの床の色と、円のなめらかさ
-	const Color   FLOOR_COLOR    = Color(0.13f, 0.135f, 0.17f, 1.0f);  // 少し青い灰色（AI 版の石畳の色を、模様がないぶん暗くした）
+	// ステージの床の明るさと、円のなめらかさ
+	// 色は大理石の画像で決まるので、ここは画像に掛ける明るさ。月の光が強いので 1.0 だと床が白く飛ぶ。暗すぎると黒いプレイヤーが床に溶けるので、大理石が明るい灰色に見えるくらいにした
+	const Color   FLOOR_COLOR    = Color(0.25f, 0.25f, 0.25f, 1.0f);
 	constexpr int FLOOR_DIVISION = 64;                                  // ふちの角の数
 
 	// 広場全体の光の粒。タイトルの AMBIENT_LIGHTS を、1m＝約100ピクセル（プレイ画面の写真から目で測った値）でメートルに直した
@@ -269,6 +271,11 @@ void PlayScene::LoadResources()
 	auto stageGlowShader = std::make_unique<CShader>();
 	stageGlowShader->Create("shader/stageGlowVS.hlsl", "shader/stagePS.hlsl");
 	ShaderManager::RegisterShader<CShader>(FieldProp::STAGE_GLOW_SHADER_KEY, std::move(stageGlowShader));
+
+	// 床を月の光で照らし、大理石の画像を敷くシェーダー
+	auto stageFloorShader = std::make_unique<CShader>();
+	stageFloorShader->Create("shader/stageFloorVS.hlsl", "shader/stageFloorPS.hlsl");
+	ShaderManager::RegisterShader<CShader>(StoneFloor::FLOOR_SHADER_KEY, std::move(stageFloorShader));
 
 	// 攻撃の予告の円を描く準備
 	CylinderDrawerInit();

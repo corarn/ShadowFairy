@@ -19,7 +19,7 @@ public:
 	static constexpr float ARENA_CENTER_Z = 0.0f;
 	static constexpr float ARENA_RADIUS   = 11.0f;  // 手すりの内側の面（AI 版の Game::ARENA_RADIUS と同じ）
 
-	// 床（石畳の色の円い板）。PlayScene が作って MeshManager に預ける
+	// 床の円い板。PlayScene が作って MeshManager に預け、StoneFloor が大理石の画像を敷いて描く
 	static constexpr const char* FLOOR_MESH_KEY  = "stage_floor";
 	static constexpr float       FLOOR_RADIUS    = ARENA_RADIUS + 1.2f;  // 手すりの外まで少し広く（手すりの足元で床が切れて見えないように）
 	static constexpr float       FLOOR_THICKNESS = 0.03f;                // 岩の上の面（y=-0.04）より上に収まる薄さ

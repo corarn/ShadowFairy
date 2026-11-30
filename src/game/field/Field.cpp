@@ -1,6 +1,7 @@
 ﻿#include "Field.h"
 #include <cmath>  // std::sin, std::cos, std::atan2, std::sqrt
 #include "FieldProp.h"
+#include "StoneFloor.h"
 #include "game/common/SeededRandom.h"
 #include "game/common/Units.h"
 
@@ -111,8 +112,8 @@ void Field::Init()
 	// 地面（月の広場の、上が平らな岩）
 	AddProp(PLAZA_MODEL, Vector3(0.0f, 0.0f, 0.0f), 0.0f);
 
-	// 床。上の面が y=0 に来るように、厚みのぶん下げる（先生の円柱は y=0 から上に伸びる）
-	AddProp(FLOOR_MESH_KEY, Vector3(0.0f, -FLOOR_THICKNESS, 0.0f), 0.0f);
+	// 床（大理石）。画像と床のシェーダーを使うので FieldProp ではなく StoneFloor（置く高さは StoneFloor が決める）
+	m_ownerscene->AddGameObject<StoneFloor>(PROP_LAYER);
 
 	PlaceRim(random);
 
