@@ -1,5 +1,6 @@
 ﻿#include "WorldParticles.h"
 #include <cassert>
+#include <cmath>                    // std::sin, std::cos, std::sqrt
 #include <cstring>                  // std::memcpy
 #include "system/renderer.h"
 #include "system/dx11helper.h"
@@ -129,6 +130,18 @@ WorldParticles::Particle& WorldParticles::GetParticle(int index)
 int WorldParticles::GetParticleCount() const
 {
 	return static_cast<int>(m_particles.size());
+}
+
+Vector3 WorldParticles::RandomPointInCylinder(float centerX, float centerZ, float radius, float minHeight, float maxHeight)
+{
+	// 半径は平方根をとる（そのままだと、外側ほど円周が長いのに同じ数しか置かれず、真ん中に集まる）
+	const float angleRadians = RandomRange(0.0f, 2.0f * PI);
+	const float radiusRatio  = std::sqrt(RandomRange(0.0f, 1.0f));
+
+	const float x = centerX + radius * radiusRatio * std::cos(angleRadians);
+	const float y = RandomRange(minHeight, maxHeight);
+	const float z = centerZ + radius * radiusRatio * std::sin(angleRadians);
+	return Vector3(x, y, z);
 }
 
 float WorldParticles::RandomRange(float min, float max)

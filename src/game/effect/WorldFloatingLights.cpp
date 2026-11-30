@@ -30,12 +30,7 @@ void WorldFloatingLights::Respawn(int index)
 	Particle& particle = GetParticle(index);
 	Motion&   motion   = m_motions[index];
 
-	// 円の中にむらなく散らす（半径は平方根をとらないと中心に集まる）
-	const float angleRadians = RandomRange(0.0f, 2.0f * PI);
-	const float radiusRatio  = std::sqrt(RandomRange(0.0f, 1.0f));
-	motion.m_swayCenter.x    = m_settings.m_spawnCenterX + m_settings.m_spawnRadius * radiusRatio * std::cos(angleRadians);
-	motion.m_swayCenter.y    = RandomRange(m_settings.m_minSpawnHeight, m_settings.m_maxSpawnHeight);
-	motion.m_swayCenter.z    = m_settings.m_spawnCenterZ + m_settings.m_spawnRadius * radiusRatio * std::sin(angleRadians);
+	motion.m_swayCenter = RandomPointInCylinder(m_settings.m_spawnCenterX, m_settings.m_spawnCenterZ, m_settings.m_spawnRadius, m_settings.m_minSpawnHeight, m_settings.m_maxSpawnHeight);
 
 	// 揺れる向きも粒ごとに変える（全部が同じ向きに揺れると、風に流されているように見える）
 	const float swayAngleRadians = RandomRange(0.0f, 2.0f * PI);

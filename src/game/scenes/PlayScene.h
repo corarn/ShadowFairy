@@ -5,6 +5,7 @@
 #include "game/camera/FollowCamera.h"
 #include "game/actor/EnemySpawner.h"
 #include "game/effect/WorldFloatingLights.h"
+#include "game/effect/TwinklingStars.h"
 
 class Player;
 class RingWeapon;
@@ -41,7 +42,9 @@ private:
 
 	std::unique_ptr<EnemySpawner> m_enemySpawner;  // 敵を出す係
 
-	WorldFloatingLights m_ambientLights;  // 広場全体にただよう光の粒
+	// 広場に浮かぶ粒（3D の後・UI の前に描く）
+	WorldFloatingLights m_ambientLights;    // 広場全体にただよう光の点
+	TwinklingStars      m_twinklingStars;   // 空中でまたたく星
 
 	static bool m_isResourceLoaded;  // MeshManager は消えないので、2回目のプレイで読み直さないための印
 	

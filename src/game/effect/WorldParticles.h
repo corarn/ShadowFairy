@@ -37,7 +37,16 @@ protected:
 	Particle& GetParticle(int index);
 	int GetParticleCount() const;
 
-	static float RandomRange(float min, float max);  // 子が全員使うので親に1つだけ置く
+	// 子が全員使うので親に1つだけ置く
+	static float RandomRange(float min, float max);
+	static Vector3 RandomPointInCylinder  // 円柱の中にむらなく1点（真ん中に集まらない）
+	(
+		float centerX,
+		float centerZ,
+		float radius,
+		float minHeight,
+		float maxHeight
+	);
 
 	// index 番目を、生まれたばかりの粒にする（年齢は親が 0 にしてから呼ぶ。一生・大きさ・色も子が決める）
 	virtual void Respawn(int index) = 0;

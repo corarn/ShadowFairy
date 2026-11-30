@@ -75,6 +75,23 @@ namespace
 		.m_minLifeSeconds        = 5.0f,
 		.m_maxLifeSeconds        = 10.0f,
 	};
+
+	// 空中でまたたく星。多いとまたたきではなく、ちらつきに見えるので、光の点より少なくする
+	constexpr TwinklingStars::Settings TWINKLING_STARS =
+	{
+		.m_count          = 60,
+		.m_spawnCenterX   = Field::ARENA_CENTER_X,
+		.m_spawnCenterZ   = Field::ARENA_CENTER_Z,
+		.m_spawnRadius    = Field::ARENA_RADIUS,
+		.m_minSpawnHeight = 0.3f,
+		.m_maxSpawnHeight = 4.0f,
+		.m_minSize        = 0.15f,
+		.m_maxSize        = 0.4f,
+		.m_minPeakAlpha   = 0.7f,
+		.m_maxPeakAlpha   = 1.0f,
+		.m_minLifeSeconds = 0.8f,
+		.m_maxLifeSeconds = 2.0f,
+	};
 }
 
 // static メンバーの実体（クラスの中は宣言だけ）
@@ -136,6 +153,7 @@ void PlayScene::Init()
 	m_hpBar = AddGameObject<HpBar>(HP_BAR_LAYER);
 
 	m_ambientLights.Init(AMBIENT_LIGHTS);
+	m_twinklingStars.Init(TWINKLING_STARS);
 }
 
 void PlayScene::Update(uint64_t deltaTimeMicroseconds)
@@ -185,6 +203,7 @@ void PlayScene::Update(uint64_t deltaTimeMicroseconds)
 
 	const float deltaTimeSeconds = deltaTimeMicroseconds / MICROSECONDS_PER_SECOND;
 	m_ambientLights.Update(deltaTimeSeconds);
+	m_twinklingStars.Update(deltaTimeSeconds);
 }
 
 void PlayScene::Draw(uint64_t deltaTimeMicroseconds)
@@ -199,7 +218,9 @@ void PlayScene::Draw(uint64_t deltaTimeMicroseconds)
 	DrawGameObjects(deltaTimeMicroseconds, FIELD_LAYER, PLAYER_LAYER);
 
 	// 光の粒は 3D の後・UI の前（HpBar・EnemyHpBar が行列を 2D に書き換えるので、UI の後だと広場に出ない）
-	m_ambientLights.Draw(m_camera->GetViewMatrix());
+	const Matrix4x4 viewMatrix = m_camera->GetViewMatrix();
+	m_ambientLights.Draw(viewMatrix);
+	m_twinklingStars.Draw(viewMatrix);
 
 	// UI（HP バー）
 	DrawGameObjects(deltaTimeMicroseconds, HP_BAR_LAYER, HP_BAR_LAYER);
@@ -208,6 +229,7 @@ void PlayScene::Draw(uint64_t deltaTimeMicroseconds)
 void PlayScene::Dispose()
 {
 	m_ambientLights.Dispose();
+	m_twinklingStars.Dispose();
 }
 
 
