@@ -234,6 +234,9 @@
     <ClInclude Include="src\game\effect\WorldFloatingLights.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="src\game\effect\WorldParticles.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="src\game\common\Units.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -474,6 +477,9 @@
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="src\game\effect\WorldFloatingLights.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="src\game\effect\WorldParticles.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="src\game\common\AverageTimer.cpp">

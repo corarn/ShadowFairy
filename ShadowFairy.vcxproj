@@ -167,6 +167,7 @@
     <ClInclude Include="src\game\scenes\TitleScene.h" />
     <ClInclude Include="src\game\effect\FloatingLights.h" />
     <ClInclude Include="src\game\effect\WorldFloatingLights.h" />
+    <ClInclude Include="src\game\effect\WorldParticles.h" />
     <ClInclude Include="src\game\common\Units.h" />
     <ClInclude Include="src\game\common\AverageTimer.h" />
     <ClInclude Include="src\game\common\Hp.h" />
@@ -269,6 +270,7 @@
     <ClCompile Include="src\game\scenes\TitleScene.cpp" />
     <ClCompile Include="src\game\effect\FloatingLights.cpp" />
     <ClCompile Include="src\game\effect\WorldFloatingLights.cpp" />
+    <ClCompile Include="src\game\effect\WorldParticles.cpp" />
     <ClCompile Include="src\game\common\AverageTimer.cpp" />
     <ClCompile Include="src\game\common\Hp.cpp" />
     <ClCompile Include="src\game\common\SeededRandom.cpp" />
