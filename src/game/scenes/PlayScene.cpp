@@ -121,6 +121,35 @@ namespace
 		.m_minLifeSeconds          = 6.0f,
 		.m_maxLifeSeconds          = 12.0f,
 	};
+
+	// 広場をふらふら飛ぶ光る蝶。目を引くので、数は少なく（多いとプレイヤーや敵から目がそれる）
+	constexpr FlutteringButterflies::Settings FLUTTERING_BUTTERFLIES =
+	{
+		.m_count                   = 10,
+		.m_spawnCenterX            = Field::ARENA_CENTER_X,
+		.m_spawnCenterZ            = Field::ARENA_CENTER_Z,
+		.m_spawnRadius             = Field::ARENA_RADIUS,
+		.m_minSpawnHeight          = 0.5f,
+		.m_maxSpawnHeight          = 3.0f,
+		.m_minSpeedPerSecond       = 0.5f,
+		.m_maxSpeedPerSecond       = 1.0f,
+		.m_minTurnRadiansPerSecond = 0.8f,
+		.m_maxTurnRadiansPerSecond = 2.0f,
+		.m_minTurnCycleSeconds     = 2.0f,
+		.m_maxTurnCycleSeconds     = 5.0f,
+		.m_minFlapCycleSeconds     = 0.25f,
+		.m_maxFlapCycleSeconds     = 0.4f,
+		.m_minBobAmplitude         = 0.1f,
+		.m_maxBobAmplitude         = 0.3f,
+		.m_minBobCycleSeconds      = 1.5f,
+		.m_maxBobCycleSeconds      = 3.0f,
+		.m_minSize                 = 0.25f,
+		.m_maxSize                 = 0.35f,
+		.m_minPeakAlpha            = 0.85f,
+		.m_maxPeakAlpha            = 1.0f,
+		.m_minLifeSeconds          = 10.0f,
+		.m_maxLifeSeconds          = 20.0f,
+	};
 }
 
 // static メンバーの実体（クラスの中は宣言だけ）
@@ -184,6 +213,7 @@ void PlayScene::Init()
 	m_ambientLights.Init(AMBIENT_LIGHTS);
 	m_twinklingStars.Init(TWINKLING_STARS);
 	m_fallingPetals.Init(FALLING_PETALS);
+	m_flutteringButterflies.Init(FLUTTERING_BUTTERFLIES);
 }
 
 void PlayScene::Update(uint64_t deltaTimeMicroseconds)
@@ -235,6 +265,7 @@ void PlayScene::Update(uint64_t deltaTimeMicroseconds)
 	m_ambientLights.Update(deltaTimeSeconds);
 	m_twinklingStars.Update(deltaTimeSeconds);
 	m_fallingPetals.Update(deltaTimeSeconds);
+	m_flutteringButterflies.Update(deltaTimeSeconds);
 }
 
 void PlayScene::Draw(uint64_t deltaTimeMicroseconds)
@@ -253,6 +284,7 @@ void PlayScene::Draw(uint64_t deltaTimeMicroseconds)
 	m_ambientLights.Draw(viewMatrix);
 	m_twinklingStars.Draw(viewMatrix);
 	m_fallingPetals.Draw(viewMatrix);
+	m_flutteringButterflies.Draw(viewMatrix);
 
 	// UI（HP バー）
 	DrawGameObjects(deltaTimeMicroseconds, HP_BAR_LAYER, HP_BAR_LAYER);
@@ -263,6 +295,7 @@ void PlayScene::Dispose()
 	m_ambientLights.Dispose();
 	m_twinklingStars.Dispose();
 	m_fallingPetals.Dispose();
+	m_flutteringButterflies.Dispose();
 }
 
 

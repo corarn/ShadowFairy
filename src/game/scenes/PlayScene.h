@@ -7,6 +7,7 @@
 #include "game/effect/WorldFloatingLights.h"
 #include "game/effect/TwinklingStars.h"
 #include "game/effect/FallingPetals.h"
+#include "game/effect/FlutteringButterflies.h"
 
 class Player;
 class RingWeapon;
@@ -44,9 +45,10 @@ private:
 	std::unique_ptr<EnemySpawner> m_enemySpawner;  // 敵を出す係
 
 	// 広場に浮かぶ粒（3D の後・UI の前に描く）
-	WorldFloatingLights m_ambientLights;    // 広場全体にただよう光の点
-	TwinklingStars      m_twinklingStars;   // 空中でまたたく星
-	FallingPetals       m_fallingPetals;    // 上から落ちてくる花びら
+	WorldFloatingLights   m_ambientLights;           // 広場全体にただよう光の点
+	TwinklingStars        m_twinklingStars;          // 空中でまたたく星
+	FallingPetals         m_fallingPetals;           // 上から落ちてくる花びら
+	FlutteringButterflies m_flutteringButterflies;   // ふらふら飛ぶ光る蝶
 
 	static bool m_isResourceLoaded;  // MeshManager は消えないので、2回目のプレイで読み直さないための印
 	
