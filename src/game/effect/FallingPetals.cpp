@@ -50,8 +50,8 @@ void FallingPetals::Respawn(int index)
 
 	// 右回りと左回りを半分ずつ
 	motion.m_spinRadiansPerSecond = RandomRange(m_settings.m_minSpinRadiansPerSecond, m_settings.m_maxSpinRadiansPerSecond);
-	const bool isCounterClockwise = RandomEngine::Tls().UniformInt(0, 1) == 0;
-	if (isCounterClockwise)
+	const bool isClockwise = RandomEngine::Tls().UniformInt(0, 1) == 0;
+	if (isClockwise)
 	{
 		motion.m_spinRadiansPerSecond = -motion.m_spinRadiansPerSecond;
 	}
