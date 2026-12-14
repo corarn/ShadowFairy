@@ -14,7 +14,7 @@ RING_PBR_PS_IN main(in VS_IN In)
 {
     RING_PBR_PS_IN Out;
 
-	matrix wvp;
+	matrix wvp;    // ワールド・ビュー・プロジェクションの3つをまとめた行列
 	wvp = mul(World, View);
 	wvp = mul(wvp, Projection);
 
@@ -32,7 +32,7 @@ RING_PBR_PS_IN main(in VS_IN In)
 	worldNormal = mul(normal, normalMatrix);
 	worldNormal = normalize(worldNormal);
 
-	float d = -dot(Light.Direction.xyz, worldNormal.xyz);
+	float d = -dot(Light.Direction.xyz, worldNormal.xyz);    // 面に真正面から光が当たると 1。裏から当たるとマイナス
 	d = saturate(d);
 
 	Out.Diffuse.xyz  = In.Diffuse.xyz * Material.Diffuse.xyz * d * Light.Diffuse.xyz;
@@ -44,10 +44,10 @@ RING_PBR_PS_IN main(in VS_IN In)
 	Out.TexCoord = In.TexCoord;
 
     // ピクセルステージで PBR を計算するため、N・V・L のもとをカメラから見た座標にする
-    float4 worldPosition = mul(In.Position, World);                    // モデルの頂点をワールド座標へ
-    Out.ViewPosition     = mul(worldPosition, View).xyz;               // ワールド座標を、カメラから見た座標へ
-    Out.ViewNormal       = mul(worldNormal, (float3x3)View);           // 法線も、カメラから見た向きへ（View は回転だけなので 3x3 で足りる）
-    Out.ViewToLight      = mul(-Light.Direction.xyz, (float3x3)View);  // Light.Direction は「光が進む向き」。L はその逆なのでマイナスを付ける
+    float4 worldPosition = mul(In.Position, World);                      // モデルの頂点をワールド座標へ
+    Out.ViewPosition     = mul(worldPosition, View).xyz;                 // ワールド座標を、カメラから見た座標へ
+    Out.ViewNormal       = mul(worldNormal, (float3x3)View);             // 法線も、カメラから見た向きへ（View は回転だけなので 3x3 で足りる）
+    Out.ViewToLight      = mul(-Light.Direction.xyz, (float3x3)View);    // Light.Direction は「光が進む向き」。L はその逆なのでマイナスを付ける
 
     return Out;
 }

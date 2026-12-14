@@ -10,10 +10,10 @@
 //--------------------------------------------------------------
 struct LightInstance
 {
-    float2 center;      //!< 粒の中心。画面のピクセルの座標
-    float  size;        //!< 四角形の1辺（ピクセル）
-    float  padding;     //!< 16 バイトにそろえるための空き
-    float4 color;       //!< 色と濃さ
+    float2 center;     //!< 粒の中心。画面のピクセルの座標
+    float  size;       //!< 四角形の1辺（ピクセル）
+    float  padding;    //!< 16 バイトにそろえるための空き
+    float4 color;      //!< 色と濃さ
 };
 
 //============================================================================
@@ -40,7 +40,7 @@ PS_IN main(uint vertexId : SV_VertexID, uint instanceId : SV_InstanceID)
     float2 corner = float2(vertexId & 1, vertexId >> 1);
 
     LightInstance light = Lights[instanceId];
-    float2 position = light.center + (corner - 0.5f) * light.size;
+    float2 position = light.center + (corner - 0.5f) * light.size;    // 四角形の角の位置（ピクセル）
 
     // World には前に描いた物の行列が残っているので使わない
     // 2D の View は位置を変えないので、ピクセルの座標のまま Projection を掛ける

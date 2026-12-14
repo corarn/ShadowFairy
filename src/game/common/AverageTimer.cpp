@@ -27,7 +27,7 @@ void AverageTimer::Start()
 //----------------------------------------------------------------------------
 void AverageTimer::Stop()
 {
-	const auto elapsed = std::chrono::steady_clock::now() - m_startTime;
+	const auto elapsed = std::chrono::steady_clock::now() - m_startTime;    // Start から今までの時間
 	m_totalMicroseconds += std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count();
 }
 

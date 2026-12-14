@@ -40,8 +40,8 @@ namespace
 
 	//! モデルの正面が -Z を向いているため、180 度回して +Z を正面にする
 	constexpr float MODEL_FACING_OFFSET_DEGREES = 180.0f;
-	constexpr float MODEL_SCALE                 = 1.0f;
-	constexpr float MODEL_PITCH_DEGREES         = 0.0f;
+	constexpr float MODEL_SCALE                 = 1.0f;    //!< モデルの大きさの倍率。1.0 でモデルのまま
+	constexpr float MODEL_PITCH_DEGREES         = 0.0f;    //!< モデルを前に倒す角度。0 で倒さない
 
 	//!@}
 	//============================================================================
@@ -49,7 +49,7 @@ namespace
 	//============================================================================
 	//!@{
 
-	constexpr int MAX_HP = 30;
+	constexpr int MAX_HP = 30;    //!< リングの1回の当たりで減る量は RingWeapon::DAMAGE
 
 	//!@}
 	//============================================================================
@@ -57,11 +57,11 @@ namespace
 	//============================================================================
 	//!@{
 
-	// 数字は仮の値で、遊んでから調整する
-	constexpr uint64_t WINDUP_DURATION_MICROSECONDS   = 1000 * MICROSECONDS_PER_MILLISECOND;  // 予兆
-	constexpr uint64_t ACTIVE_DURATION_MICROSECONDS   = 200  * MICROSECONDS_PER_MILLISECOND;  // 当たり判定が出ている
-	constexpr uint64_t COOLDOWN_DURATION_MICROSECONDS = 500  * MICROSECONDS_PER_MILLISECOND;  // すき
-	constexpr int      ATTACK_DAMAGE                  = 1;                                    // 共有 HP から減らす量
+	//! 予告の円を出して溜める時間。数字は仮の値で、遊んでから調整する
+	constexpr uint64_t WINDUP_DURATION_MICROSECONDS   = 1000 * MICROSECONDS_PER_MILLISECOND;
+	constexpr uint64_t ACTIVE_DURATION_MICROSECONDS   = 200  * MICROSECONDS_PER_MILLISECOND;    //!< 当たり判定が出ている時間
+	constexpr uint64_t COOLDOWN_DURATION_MICROSECONDS = 500  * MICROSECONDS_PER_MILLISECOND;    //!< 攻撃の後のすき。この間は追いかけない
+	constexpr int      ATTACK_DAMAGE                  = 1;                                      //!< 共有 HP から減らす量
 
 	//!@}
 	//============================================================================
@@ -69,9 +69,9 @@ namespace
 	//============================================================================
 	//!@{
 
-	constexpr float WARNING_CIRCLE_HEIGHT = 0.02f;                          //!< 円柱を薄い板にする高さ（メートル）
-	const Color     WARNING_RANGE_COLOR   = Color(1.0f, 0.6f, 0.0f, 0.2f);  //!< 外枠。攻撃が届く範囲
-	const Color     WARNING_FILL_COLOR    = Color(1.0f, 0.3f, 0.0f, 0.2f);  //!< 中。溜まり具合
+	constexpr float WARNING_CIRCLE_HEIGHT = 0.02f;                            //!< 円柱を薄い板にする高さ（メートル）
+	const Color     WARNING_RANGE_COLOR   = Color(1.0f, 0.6f, 0.0f, 0.2f);    //!< 外枠。攻撃が届く範囲
+	const Color     WARNING_FILL_COLOR    = Color(1.0f, 0.3f, 0.0f, 0.2f);    //!< 中。溜まり具合
 
 	//!@}
 	//============================================================================
@@ -97,10 +97,10 @@ void Enemy::CreateWarningDepthState()
 {
 	D3D11_DEPTH_STENCIL_DESC depthStencilDesc;
 	ZeroMemory(&depthStencilDesc, sizeof(depthStencilDesc));
-	depthStencilDesc.DepthEnable    = TRUE;                         // 奥行きを比べ、ステージやプレイヤーの後ろには隠れる
-	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;  // 奥行きを書き込まない。重なった円のちらつきを防ぐ
-	depthStencilDesc.DepthFunc      = D3D11_COMPARISON_LESS_EQUAL;  // Renderer のふだんの設定と同じ
-	depthStencilDesc.StencilEnable  = FALSE;
+	depthStencilDesc.DepthEnable    = TRUE;                           // 奥行きを比べ、ステージやプレイヤーの後ろには隠れる
+	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;    // 奥行きを書き込まない。重なった円のちらつきを防ぐ
+	depthStencilDesc.DepthFunc      = D3D11_COMPARISON_LESS_EQUAL;    // Renderer のふだんの設定と同じ
+	depthStencilDesc.StencilEnable  = FALSE;                          // ステンシル（型抜き）は使わない
 
 	const HRESULT result = Renderer::GetDevice()->CreateDepthStencilState(&depthStencilDesc, m_warningDepthState.GetAddressOf());
 	if (FAILED(result))
@@ -210,6 +210,8 @@ void Enemy::Draw(uint64_t deltaTimeMicroseconds)
 	{
 		return;
 	}
+
+	//---- 体。リングが当たった直後だけ、白く光らせる ----
 	// m_srt は進む向きにも使うため、見た目だけを回すときはコピーを回す
 	SRT drawSrt = m_srt;
 	drawSrt.rot.y += RADIANS_PER_DEGREE * MODEL_FACING_OFFSET_DEGREES;
@@ -239,7 +241,7 @@ void Enemy::Draw(uint64_t deltaTimeMicroseconds)
 	const bool isWindingUp = (m_state == EnemyState::Alive) && (m_attackPhase == EnemyAI::Windup);
 	if (isWindingUp == true)
 	{
-		const Vector3 position = GetSRT().pos;
+		const Vector3 position = GetSRT().pos;    // 円の真ん中。敵の足元に置く
 		// 0.0 が溜め始め、1.0 で攻撃
 		const float windupRatio = static_cast<float>(m_attackPhaseTimerMicroseconds) / static_cast<float>(WINDUP_DURATION_MICROSECONDS);
 
@@ -303,6 +305,7 @@ void Enemy::UpdateRingHit(bool isRingHit, Vector3 ringWeaponPos)
 
 	if (isRingReachIn && m_damageTimerMicroseconds >= DAMAGE_INTERVAL_MICROSECONDS)
 	{
+		//---- HP を減らし、当たった敵だけを止めて光らせる ----
 		m_hp.Damage(RingWeapon::DAMAGE);
 		m_hpBarMotion.StartChipHold();
 		m_damageTimerMicroseconds       = 0;
@@ -314,6 +317,7 @@ void Enemy::UpdateRingHit(bool isRingHit, Vector3 ringWeaponPos)
 		m_hitFlashRemainingMicroseconds = static_cast<uint64_t>(values.m_enemyHitFlashMilliseconds) * MICROSECONDS_PER_MILLISECOND;
 		std::cout << "敵にダメージ" << std::endl;
 
+		//---- HP がなくなったら、リングから離れる向きへ飛ばす ----
 		if (m_hp.IsEmpty())
 		{
 			std::cout << "敵を倒した" << std::endl;
@@ -413,7 +417,7 @@ void Enemy::UpdateMove(uint64_t deltaTimeMicroseconds)
 	}
 
 	const Vector3 toTarget = ComputeFlatVector(GetSRT().pos, target->GetSRT().pos);
-	const float stopDistance = BODY_RADIUS + Player::BODY_RADIUS;
+	const float stopDistance = BODY_RADIUS + Player::BODY_RADIUS;    // 体のふちどうしが触れる距離
 	if (toTarget.Length() <= stopDistance)
 	{
 		return;
@@ -498,7 +502,7 @@ void Enemy::UpdateKnockback(uint64_t deltaTimeMicroseconds)
 	// 毎フレーム 0.9 倍にすると、FPS によって飛ぶ距離が変わる
 	// exp で、このフレームで勢いを残す割合を出すと、FPS に関係なく同じ距離を飛ぶ
 	const float decayPerSecond = DebugWindow::GetValues().m_enemyKnockbackDecayPerSecond;
-	const float keepRatio = std::exp(-decayPerSecond * deltaTimeSeconds);
+	const float keepRatio = std::exp(-decayPerSecond * deltaTimeSeconds);    // 0〜1。フレームが長いほど小さい
 	m_knockbackVelocity *= keepRatio;
 
 	if (m_knockbackVelocity.Length() < MIN_KNOCKBACK_SPEED_PER_SECOND)

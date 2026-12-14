@@ -12,9 +12,16 @@
 
 namespace
 {
-	constexpr int SHARED_MAX_HP = 10;  //!< 2体で共有する HP の最大
+	//============================================================================
+	//! @name HP と進む速さ
+	//============================================================================
+	//!@{
 
-	constexpr float MOVE_SPEED_PER_SECOND = 6.0f;  //!< 進む速さ（メートル毎秒）
+	constexpr int SHARED_MAX_HP = 10;    //!< 2体で共有する HP の最大
+
+	constexpr float MOVE_SPEED_PER_SECOND = 6.0f;    //!< 進む速さ（メートル毎秒）。敵の2倍
+
+	//!@}
 
 	//============================================================================
 	//! @name モデルの向きと大きさ
@@ -32,9 +39,9 @@ namespace
 	//============================================================================
 	//!@{
 
-	constexpr float HOVER_CENTER        = 0.4f;  //!< 地面からの高さ（メートル）
-	constexpr float HOVER_AMPLITUDE     = 0.2f;  //!< 上下に揺れる幅（メートル）
-	constexpr float HOVER_CYCLE_SECONDS = 2.0f;  //!< 上下に1往復する時間
+	constexpr float HOVER_CENTER        = 0.4f;    //!< 地面からの高さ（メートル）
+	constexpr float HOVER_AMPLITUDE     = 0.2f;    //!< 上下に揺れる幅（メートル）
+	constexpr float HOVER_CYCLE_SECONDS = 2.0f;    //!< 上下に1往復する時間（秒）
 
 	//!@}
 	//============================================================================
@@ -42,10 +49,11 @@ namespace
 	//============================================================================
 	//!@{
 
-	// 右の羽は X だけを反対にする。左右の付け根の差は 3mm なので、鏡に映した位置で足りる
+	//! 左の羽で、付け根の x。体のモデルで原点からの距離（メートル）。右の羽は X だけを反対にする
+	//! 左右の付け根は 3 ミリメートルしか違わないため、鏡に映した位置で足りる
 	constexpr float WING_ROOT_X =  0.167f;
-	constexpr float WING_ROOT_Y =  0.571f;
-	constexpr float WING_ROOT_Z = -0.067f;  // Maya では +。assimp で左手系に直すときに反対になる
+	constexpr float WING_ROOT_Y =  0.571f;    //!< 体のモデルで、原点からの高さ（メートル）
+	constexpr float WING_ROOT_Z = -0.067f;    //!< Maya では +。assimp で左手系に直すときに反対になる
 
 	//!@}
 	//============================================================================
@@ -53,10 +61,10 @@ namespace
 	//============================================================================
 	//!@{
 
-	// 羽は -15 度から 50 度の間で動かす
-	constexpr float FLAP_CYCLE_SECONDS     = 0.5f;   // 浮く動きより速くして、羽で浮いているように見せる
-	constexpr float FLAP_CENTER_DEGREES    = 17.5f;
-	constexpr float FLAP_AMPLITUDE_DEGREES = 32.5f;
+	//! 羽が1往復する時間（秒）。浮く動きより速くして、羽で浮いているように見せる
+	constexpr float FLAP_CYCLE_SECONDS     = 0.5f;
+	constexpr float FLAP_CENTER_DEGREES    = 17.5f;    //!< 羽は -15 度から 50 度の間で動かす。その真ん中
+	constexpr float FLAP_AMPLITUDE_DEGREES = 32.5f;    //!< 真ん中から -15 度と 50 度までの幅
 
 	//!@}
 
@@ -193,7 +201,7 @@ void Player::Move(uint64_t deltaTimeMicroseconds)
 
 	// 長さが 1 より長いとき（キーで斜めに入れたとき）だけ 1 にそろえる
 	// スティックを半分倒したときは、半分の速さのままにする
-	const float length = std::sqrt(stepsForward * stepsForward + stepsRight * stepsRight);
+	const float length = std::sqrt(stepsForward * stepsForward + stepsRight * stepsRight);    // スティックを倒しきると 1。キーで斜めは約 1.41
 	if (length > 1.0f)
 	{
 		stepsForward /= length;
@@ -201,13 +209,13 @@ void Player::Move(uint64_t deltaTimeMicroseconds)
 	}
 
 	// 画面の向きを、ワールドの向きに直す
-	const float worldX = stepsForward * m_screenForward.x + stepsRight * m_screenRight.x;
-	const float worldZ = stepsForward * m_screenForward.z + stepsRight * m_screenRight.z;
+	const float worldX = stepsForward * m_screenForward.x + stepsRight * m_screenRight.x;    // ワールドの X へ進む割合
+	const float worldZ = stepsForward * m_screenForward.z + stepsRight * m_screenRight.z;    // ワールドの Z へ進む割合
 
 	m_srt.rot.y = std::atan2(worldX, worldZ) + RADIANS_PER_DEGREE * MODEL_FACING_OFFSET_DEGREES;
 
 	const float deltaTimeSeconds = deltaTimeMicroseconds / MICROSECONDS_PER_SECOND;
-	const float distance         = MOVE_SPEED_PER_SECOND * deltaTimeSeconds;
+	const float distance         = MOVE_SPEED_PER_SECOND * deltaTimeSeconds;    // このフレームで進む距離（メートル）
 
 	m_srt.pos.x += worldX * distance;
 	m_srt.pos.z += worldZ * distance;
@@ -238,7 +246,7 @@ void Player::DrawWings(const Matrix4x4& bodyMatrix)
 
 	// FLAP_CYCLE_SECONDS で sin が1周する
 	const float flapPhaseRadians = (2.0f * PI / FLAP_CYCLE_SECONDS) * m_elapsedSeconds;
-	const float flapRadians      = RADIANS_PER_DEGREE * (FLAP_CENTER_DEGREES + FLAP_AMPLITUDE_DEGREES * std::sin(flapPhaseRadians));
+	const float flapRadians      = RADIANS_PER_DEGREE * (FLAP_CENTER_DEGREES + FLAP_AMPLITUDE_DEGREES * std::sin(flapPhaseRadians));    // -15〜50 度
 
 	// 付け根で回し、付け根の位置へ動かし、体と一緒に動かす。右の羽は X と回す向きを左と反対にする
 	Matrix4x4 leftMatrix =

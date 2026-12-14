@@ -54,6 +54,7 @@ bool DirectInputPad::Init(HINSTANCE instance, HWND window)
 	ClearState();
 	m_previousState = m_state;
 
+	//---- DirectInput を作り、コントローラーを1台探す ----
 	// system/CDirectInput の中の DirectInput は外から使えないため、このクラス用に作る
 	HRESULT result = DirectInput8Create
 	(
@@ -76,6 +77,7 @@ bool DirectInputPad::Init(HINSTANCE instance, HWND window)
 		return false;
 	}
 
+	//---- 見つけたコントローラーを、読める状態にする ----
 	result = m_directInput->CreateDevice(m_deviceGuid, &m_device, nullptr);
 	if (FAILED(result))
 	{
@@ -182,7 +184,7 @@ Vector2 DirectInputPad::GetRightStick() const
 //----------------------------------------------------------------------------
 Vector2 DirectInputPad::ToStickRatio(LONG tiltRight, LONG tiltDown) const
 {
-	const float maxTilt = static_cast<float>(AXIS_MAX);
+	const float maxTilt = static_cast<float>(AXIS_MAX);    // 割るために float に直した、端まで倒したときの値
 	const float right   = static_cast<float>(tiltRight) / maxTilt;
 	// DirectInput では下に倒すとプラスなので、上がプラスになるよう符号を反対にする
 	const float up      = static_cast<float>(-tiltDown) / maxTilt;
@@ -212,8 +214,8 @@ bool DirectInputPad::SetAxisRange()
 	range.diph.dwHeaderSize = sizeof(range.diph);    // DirectInput で構造体の種類を見分けるための大きさ
 	range.diph.dwObj        = 0;                     // DIPH_DEVICE のときは 0 にする決まり
 	range.diph.dwHow        = DIPH_DEVICE;           // 全部の軸をまとめて決める
-	range.lMin              = AXIS_MIN;
-	range.lMax              = AXIS_MAX;
+	range.lMin              = AXIS_MIN;              // 左か上に端まで倒したときの値
+	range.lMax              = AXIS_MAX;              // 右か下に端まで倒したときの値
 
 	HRESULT result = m_device->SetProperty(DIPROP_RANGE, &range.diph);
 	return SUCCEEDED(result);

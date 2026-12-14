@@ -11,20 +11,27 @@
 
 namespace
 {
+	//============================================================================
+	//! @name レイヤーと乱数の種
+	//============================================================================
+	//!@{
+
 	//! 部品を置くレイヤー。0 が背景、1 が敵、2 がプレイヤー、3 が UI
 	constexpr int PROP_LAYER = 0;
 
 	//! 並びを毎回同じにする乱数の種。AI 版と同じ数にすると、同じ並びになる
 	constexpr uint32_t PROP_SEED = 11;
 
+	//!@}
+
 	//============================================================================
 	//! @name 角度
 	//============================================================================
 	//!@{
 
-	constexpr float FULL_TURN_RADIANS    = 2.0f * PI;   //!< 1周
-	constexpr float QUARTER_TURN_RADIANS = PI / 2.0f;   //!< 4分の1周
-	constexpr float EIGHTH_TURN_RADIANS  = PI / 4.0f;   //!< 8分の1周
+	constexpr float FULL_TURN_RADIANS    = 2.0f * PI;    //!< 1周
+	constexpr float QUARTER_TURN_RADIANS = PI / 2.0f;    //!< 4分の1周
+	constexpr float EIGHTH_TURN_RADIANS  = PI / 4.0f;    //!< 8分の1周
 
 	//!@}
 	//============================================================================
@@ -32,16 +39,16 @@ namespace
 	//============================================================================
 	//!@{
 
-	constexpr int   GATE_COUNT               = 4;     //!< 門の数。東西南北に置く
-	constexpr int   RAILS_PER_QUARTER        = 7;     //!< 門と門の間の、手すりの区切りの数
-	constexpr float RAILING_THICKNESS        = 0.3f;  //!< 手すりの厚さ
-	constexpr float RAILING_LENGTH           = 2.0f;  //!< 手すりのモデルの1区切りの長さ
+	constexpr int   GATE_COUNT               = 4;       //!< 門の数。東西南北に置く
+	constexpr int   RAILS_PER_QUARTER        = 7;       //!< 門と門の間の、手すりの区切りの数
+	constexpr float RAILING_THICKNESS        = 0.3f;    //!< 手すりの厚さ（メートル）
+	constexpr float RAILING_LENGTH           = 2.0f;    //!< 手すりのモデルで、1区切りの長さ（メートル）
 
-	//! 手すりを置く距離。手すりの内側の面を、遊べる範囲の円に合わせる
+	//! 手すりを置く、広場の中心からの距離（メートル）。手すりの内側の面を、遊べる範囲の円に合わせる
 	constexpr float RAIL_DISTANCE            = Field::ARENA_RADIUS + RAILING_THICKNESS / 2.0f;
-	constexpr float GATE_POST_DISTANCE       = Field::ARENA_RADIUS + 0.31f;  //!< 門の柱を置く距離
+	constexpr float GATE_POST_DISTANCE       = Field::ARENA_RADIUS + 0.31f;    //!< 門の柱を置く、広場の中心からの距離（メートル）
 
-	//! 門の真ん中から柱までの角度。柱と柱の間が約 2.7m になる
+	//! 門の真ん中から柱までの角度。柱と柱の間が約 2.7 メートルになる
 	constexpr float GATE_POST_ANGLE_RADIANS  = 0.1196f;
 
 	//! 門の真ん中から手すりの始まりまでの角度。柱の太さのぶん、柱までの角度より大きい
@@ -53,10 +60,10 @@ namespace
 	//============================================================================
 	//!@{
 
-	constexpr int   RIM_FLOWER_COUNT      = 16;    //!< 花の株の数
-	constexpr int   RIM_CRYSTAL_COUNT     = 8;     //!< 小さな水晶の数
-	constexpr float RIM_LANTERN_DISTANCE  = Field::ARENA_RADIUS + 0.85f;  //!< ランタンを置く距離
-	constexpr float RIM_CRYSTAL_DISTANCE  = 12.9f;  //!< 小さな水晶を置く距離
+	constexpr int   RIM_FLOWER_COUNT      = 16;                             //!< 花の株の数
+	constexpr int   RIM_CRYSTAL_COUNT     = 8;                              //!< 小さな水晶の数
+	constexpr float RIM_LANTERN_DISTANCE  = Field::ARENA_RADIUS + 0.85f;    //!< ランタンを置く、広場の中心からの距離（メートル）
+	constexpr float RIM_CRYSTAL_DISTANCE  = 12.9f;                          //!< 小さな水晶を置く、広場の中心からの距離（メートル）
 
 	//!@}
 	//============================================================================
@@ -64,10 +71,10 @@ namespace
 	//============================================================================
 	//!@{
 
-	constexpr float GARDEN_DISTANCE = 18.3f;  //!< 広場の中心から庭の中心まで
-	constexpr float GARDEN_HEIGHT   = -1.3f;  //!< 庭の地面の高さ
-	constexpr float PEDESTAL_TOP    = 1.1f;   //!< 水晶の台の高さ
-	constexpr int   GARDEN_FLOWER_COUNT = 6;  //!< 庭1つに置く花の株の数
+	constexpr float GARDEN_DISTANCE = 18.3f;    //!< 広場の中心から庭の中心まで（メートル）
+	constexpr float GARDEN_HEIGHT   = -1.3f;    //!< 庭の地面の高さ（メートル）。広場より 1.3 メートル低い
+	constexpr float PEDESTAL_TOP    = 1.1f;     //!< 水晶の台の高さ（メートル）
+	constexpr int   GARDEN_FLOWER_COUNT = 6;    //!< 庭1つに置く花の株の数
 
 	//!@}
 	//============================================================================
@@ -75,11 +82,11 @@ namespace
 	//============================================================================
 	//!@{
 
-	constexpr float BRIDGE_CENTER   = 17.6f;  //!< 広場の中心から橋の中心まで
-	constexpr float STAIRS_DISTANCE = 12.5f;  //!< 広場の中心から石段まで
-	constexpr float TERRACE_DISTANCE = 20.9f;  //!< 広場の中心から、石段を下りた先の島まで
+	constexpr float BRIDGE_CENTER   = 17.6f;     //!< 広場の中心から橋の中心まで（メートル）
+	constexpr float STAIRS_DISTANCE = 12.5f;     //!< 広場の中心から石段まで（メートル）
+	constexpr float TERRACE_DISTANCE = 20.9f;    //!< 広場の中心から、石段を下りた先の島まで（メートル）
 
-	//! 石段を下りた先の島の高さ。石段のモデルが下りる高さと同じ
+	//! 石段を下りた先にある島の高さ（メートル）。石段のモデルが下りる高さと同じ
 	constexpr float TERRACE_HEIGHT  = -1.6f;
 
 	//!@}
@@ -100,13 +107,13 @@ namespace
 	//============================================================================
 	//!@{
 
-	//! 小さな水晶を、1つごとにずらす向き
+	//! 小さな水晶を、1つごとにずらす向き（ラジアン）。約 109 度
 	constexpr float CRYSTAL_YAW_STEP_RADIANS = 1.9f;
 
 	//! 橋と石段の壁の上のランタンは、地面に立つランタンより小さくする
 	constexpr float PATH_LANTERN_SCALE = 0.7f;
 
-	//! 谷の向こうの城の位置
+	//! 谷の向こうにある城の位置（メートル）
 	const Vector3 CASTLE_POSITION = Vector3(-16.0f, -12.0f, -118.0f);
 
 	//!@}
@@ -154,8 +161,8 @@ namespace
 	//----------------------------------------------------------------------------
 	Vector3 GardenPoint(const Vector3& center, float angleRadians, float outward, float along, float height)
 	{
-		const float outX = std::cos(angleRadians);
-		const float outZ = std::sin(angleRadians);
+		const float outX = std::cos(angleRadians);    // 広場の外へ向かう向きの X
+		const float outZ = std::sin(angleRadians);    // 広場の外へ向かう向きの Z
 		return Vector3(center.x + outX * outward - outZ * along, GARDEN_HEIGHT + height, center.z + outZ * outward + outX * along);
 	}
 
@@ -270,7 +277,7 @@ FieldProp* Field::AddGlowProp(const char* modelName, const Vector3& position, fl
 //----------------------------------------------------------------------------
 void Field::PlaceRim(SeededRandom& random)
 {
-	// 門：東西南北に、柱を2本ずつ置く
+	//---- 門。東西南北に、柱を2本ずつ置く ----
 	for (int gate = 0; gate < GATE_COUNT; gate++)
 	{
 		const float angle = QUARTER_TURN_RADIANS * static_cast<float>(gate);
@@ -283,11 +290,11 @@ void Field::PlaceRim(SeededRandom& random)
 		}
 	}
 
-	// 手すり：門と門の間を7区切りずつ、円に沿わせて並べる
+	//---- 手すり。門と門の間を7区切りずつ、円に沿わせて並べる ----
 	// まっすぐな手すりの両端を円の上に置くため、手すりの真ん中は円より少し内側に来る
-	const float span = QUARTER_TURN_RADIANS - RAIL_START_ANGLE_RADIANS * 2.0f;
-	const float step = span / static_cast<float>(RAILS_PER_QUARTER);
-	const float railStretch = 2.0f * RAIL_DISTANCE * std::sin(step / 2.0f) / RAILING_LENGTH;
+	const float span = QUARTER_TURN_RADIANS - RAIL_START_ANGLE_RADIANS * 2.0f;                  // 門の両わきの柱を除いた、手すりを並べる角度
+	const float step = span / static_cast<float>(RAILS_PER_QUARTER);                            // 手すり1区切りぶんの角度
+	const float railStretch = 2.0f * RAIL_DISTANCE * std::sin(step / 2.0f) / RAILING_LENGTH;    // 両端が円に届くよう、モデルを横に伸ばす倍率
 	for (int quarter = 0; quarter < GATE_COUNT; quarter++)
 	{
 		for (int i = 0; i < RAILS_PER_QUARTER; i++)
@@ -298,14 +305,14 @@ void Field::PlaceRim(SeededRandom& random)
 		}
 	}
 
-	// ランタン：門と門の真ん中（斜めの4か所）の、手すりのすぐ外に置く
+	//---- ランタン。門と門の真ん中（斜めの4か所）で、手すりのすぐ外に置く ----
 	for (int quarter = 0; quarter < GATE_COUNT; quarter++)
 	{
 		const float angle = EIGHTH_TURN_RADIANS + QUARTER_TURN_RADIANS * static_cast<float>(quarter);
 		AddLantern(Polar(angle, RIM_LANTERN_DISTANCE, 0.0f), FaceCenter(angle));
 	}
 
-	// 手すりの外の草の輪に、花と小さな水晶をぐるりと並べる
+	//---- 手すりの外にある草の輪に、花と小さな水晶をぐるりと並べる ----
 	for (int i = 0; i < RIM_FLOWER_COUNT; i++)
 	{
 		const float angle = FULL_TURN_RADIANS * (static_cast<float>(i) + 0.5f) / static_cast<float>(RIM_FLOWER_COUNT) + random.NextRange(-0.07f, 0.07f);
@@ -422,13 +429,13 @@ void Field::PlaceStairTerrace(float side, bool hasGazebo, SeededRandom& random)
 	else
 	{
 		// 三日月の像。くぼみの中に水晶が浮かんでいる
-		constexpr float CRESCENT_HEIGHT = 2.0f;
+		constexpr float CRESCENT_HEIGHT = 2.0f;    // 像の足元から、くぼみの水晶までの高さ（メートル）
 		AddProp(MOON_STATUE_MODEL, center, FaceCenter(angle));
 		AddCrystal(Vector3(center.x, center.y + CRESCENT_HEIGHT, center.z), 0.8f);
 
 		// 像の奥の両わきに、大きな水晶の群れを置く
-		constexpr float STATUE_CRYSTAL_SIDE = 4.4f;
-		constexpr float STATUE_CRYSTAL_BACK = 2.0f;
+		constexpr float STATUE_CRYSTAL_SIDE = 4.4f;    // 石段の真ん中の線から、横へずらす距離（メートル）
+		constexpr float STATUE_CRYSTAL_BACK = 2.0f;    // 像から奥へずらす距離（メートル）
 		for (float x = -1.0f; x <= 1.0f; x += 2.0f)
 		{
 			AddBigCrystal(Vector3(x * STATUE_CRYSTAL_SIDE, TERRACE_HEIGHT, center.z + side * STATUE_CRYSTAL_BACK), x * 0.9f, 0.75f);
@@ -441,14 +448,15 @@ void Field::PlaceStairTerrace(float side, bool hasGazebo, SeededRandom& random)
 //----------------------------------------------------------------------------
 void Field::PlaceFarIslands(SeededRandom& random)
 {
-	PlaceFarIsland(2,  22.0f, 34.0f, -3.0f, 4.2f, 5, 0, random);
-	PlaceFarIsland(0,  68.0f, 37.0f, -2.2f, 5.0f, 4, 1, random);
-	PlaceFarIsland(1, 112.0f, 33.0f, -3.6f, 3.2f, 3, 2, random);
-	PlaceFarIsland(2, 158.0f, 36.0f, -2.6f, 4.2f, 5, 3, random);
-	PlaceFarIsland(0, 202.0f, 35.0f, -3.2f, 5.0f, 4, 4, random);
-	PlaceFarIsland(1, 248.0f, 33.0f, -2.0f, 3.2f, 3, 5, random);
-	PlaceFarIsland(2, 292.0f, 37.0f, -3.4f, 4.2f, 5, 6, random);
-	PlaceFarIsland(0, 338.0f, 34.0f, -2.4f, 5.0f, 4, 7, random);
+	// 引数は順に、島の種類、向き（度）、中心からの距離、高さ、半径、松の数、番号
+	PlaceFarIsland(2,  22.0f, 34.0f, -3.0f, 4.2f, 5, 0, random);    // 細長い島
+	PlaceFarIsland(0,  68.0f, 37.0f, -2.2f, 5.0f, 4, 1, random);    // 大きい島
+	PlaceFarIsland(1, 112.0f, 33.0f, -3.6f, 3.2f, 3, 2, random);    // 小さい島
+	PlaceFarIsland(2, 158.0f, 36.0f, -2.6f, 4.2f, 5, 3, random);    // 細長い島
+	PlaceFarIsland(0, 202.0f, 35.0f, -3.2f, 5.0f, 4, 4, random);    // 大きい島
+	PlaceFarIsland(1, 248.0f, 33.0f, -2.0f, 3.2f, 3, 5, random);    // 小さい島
+	PlaceFarIsland(2, 292.0f, 37.0f, -3.4f, 4.2f, 5, 6, random);    // 細長い島
+	PlaceFarIsland(0, 338.0f, 34.0f, -2.4f, 5.0f, 4, 7, random);    // 大きい島
 }
 
 //----------------------------------------------------------------------------
@@ -460,7 +468,7 @@ void Field::PlaceFarIsland(int kind, float angleDegrees, float distance, float h
 	const Vector3 position = Polar(angle, distance, height);
 	AddIsland(kind, position, FaceCenter(angle), radius, pineCount, random);
 
-	const float indexAngle = static_cast<float>(index);
+	const float indexAngle = static_cast<float>(index);    // 建物の向き（ラジアン）。島の番号をそのまま使い、島ごとに向きを変える
 
 	// 大きい島には崩れた塔と大きな水晶の群れ、小さい島には遺跡、細長い島にはアーチの壁とがれきを置く
 	if (kind == 0)
@@ -484,10 +492,10 @@ void Field::PlaceFarIsland(int kind, float angleDegrees, float distance, float h
 //----------------------------------------------------------------------------
 void Field::PlacePathLanterns()
 {
-	// 橋：手すりの壁（中心から ±1.08、高さ 0.54）の上に、左右で互い違いに2つずつ置く
-	constexpr float BRIDGE_WALL_SIDE = 1.08f;
-	constexpr float BRIDGE_WALL_TOP  = 0.54f;
-	constexpr float BRIDGE_LANTERN_ALONG = 1.4f;
+	//---- 橋。手すりの壁の上に、左右で互い違いに2つずつ置く ----
+	constexpr float BRIDGE_WALL_SIDE = 1.08f;       // 橋の真ん中の線から、壁までの距離（メートル）
+	constexpr float BRIDGE_WALL_TOP  = 0.54f;       // 壁の上面の高さ（メートル）
+	constexpr float BRIDGE_LANTERN_ALONG = 1.4f;    // 橋の真ん中から、橋に沿ってずらす距離（メートル）
 	for (float side = -1.0f; side <= 1.0f; side += 2.0f)
 	{
 		const float yaw = (side > 0.0f) ? -QUARTER_TURN_RADIANS : QUARTER_TURN_RADIANS;
@@ -495,10 +503,10 @@ void Field::PlacePathLanterns()
 		AddLantern(Vector3(side * (BRIDGE_CENTER + BRIDGE_LANTERN_ALONG), BRIDGE_WALL_TOP, -BRIDGE_WALL_SIDE), yaw, PATH_LANTERN_SCALE);
 	}
 
-	// 石段：両わきの壁の、半分ほど下りた所に置く
-	constexpr float STAIR_WALL_SIDE = 1.75f;
-	constexpr float STAIR_MIDDLE    = 14.75f;
-	constexpr float STAIR_WALL_TOP  = -0.4f;
+	//---- 石段。両わきの壁で、半分ほど下りた所に置く ----
+	constexpr float STAIR_WALL_SIDE = 1.75f;     // 石段の真ん中の線から、壁までの距離（メートル）
+	constexpr float STAIR_MIDDLE    = 14.75f;    // 広場の中心から、石段の半分ほどの所まで（メートル）
+	constexpr float STAIR_WALL_TOP  = -0.4f;     // 石段の半分ほどの所で、壁の上面の高さ（メートル）
 	for (float side = -1.0f; side <= 1.0f; side += 2.0f)
 	{
 		const float yaw = (side > 0.0f) ? PI : 0.0f;

@@ -37,8 +37,10 @@ namespace
 	//! 羽のない体のモデル
 	constexpr const char* PLAYER_MODEL_PATH            = "assets/model/ShadowFairy_R5/ShadowFairy_R5_Body.gmdl";
 
-	// 羽のモデルは付け根が原点なので、回すと付け根が軸になる
+	//! 左の羽のモデル。付け根が原点なので、回すと付け根が軸になる
 	constexpr const char* PLAYER_WING_LEFT_MODEL_PATH  = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingL.gmdl";
+
+	//! 右の羽のモデル。左の羽と同じく、付け根が原点
 	constexpr const char* PLAYER_WING_RIGHT_MODEL_PATH = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingR.gmdl";
 
 	//! プレイヤーを置くレイヤー。0 が背景、1 が敵、2 がプレイヤー、3 が UI
@@ -53,10 +55,10 @@ namespace
 	//============================================================================
 	//!@{
 
-	constexpr const char* RING_MODEL_PATH = "assets/model/obj/cylinder.gmdl";
-	constexpr int         RING_LAYER      = 2;
+	constexpr const char* RING_MODEL_PATH = "assets/model/obj/cylinder.gmdl";    //!< リングの形に使う円柱のモデル
+	constexpr int         RING_LAYER      = 2;    //!< プレイヤーと同じレイヤー。プレイヤーより後に作り、後に動かす
 
-	constexpr const char* ENEMY_MODEL_PATH = "assets/model/enemy01_model/enemy01.gmdl";
+	constexpr const char* ENEMY_MODEL_PATH = "assets/model/enemy01_model/enemy01.gmdl";    //!< 敵は全部、このモデル1つで描く
 
 	//!@}
 	//============================================================================
@@ -74,7 +76,7 @@ namespace
 	//! 月の光が強いため、1.0 では床が白く飛ぶ。暗すぎると、黒いプレイヤーが床に溶け込んで見えない
 	//! 大理石が明るい灰色に見えるくらいにした
 	const Color   FLOOR_COLOR    = Color(0.25f, 0.25f, 0.25f, 1.0f);
-	constexpr int FLOOR_DIVISION = 64;                                  //!< 床のふちの角の数
+	constexpr int FLOOR_DIVISION = 64;    //!< 床の円を作る角の数。多いほど、ふちが丸く見える
 
 	//!@}
 	//============================================================================
@@ -83,45 +85,44 @@ namespace
 	//!@{
 
 	//! 広場全体の光の点
-	//! @detail タイトルの AMBIENT_LIGHTS を、1m = 約 100 ピクセル（プレイの画面の写真から目で測った値）でメートルに直しました。
-	//!         数と濃さを、タイトルのまま広さに合わせた 300 個・0.35〜0.9 にすると、雪に見えました。
-	//!         そのため、数を半分にし、濃さを薄めにして落ち着かせています。
+	//! @detail タイトルの AMBIENT_LIGHTS を、1m = 約 100 ピクセルでメートルに直しました。
+	//!         100 ピクセルは、プレイの画面の写真から目で測った値です。
 	constexpr WorldFloatingLights::Settings AMBIENT_LIGHTS =
 	{
-		.m_count                 = 150,
-		.m_spawnCenterX          = Field::ARENA_CENTER_X,
+		.m_count                 = 150,                      // タイトルのまま広さに合わせた 300 個では、雪に見えたため半分にした
+		.m_spawnCenterX          = Field::ARENA_CENTER_X,    // 4種類の粒は、どれも広場の中心に散らす
 		.m_spawnCenterZ          = Field::ARENA_CENTER_Z,
-		.m_spawnRadius           = Field::ARENA_RADIUS,
-		.m_minSpawnHeight        = 0.2f,
-		.m_maxSpawnHeight        = 4.0f,
-		.m_minRiseSpeedPerSecond = 0.12f,
+		.m_spawnRadius           = Field::ARENA_RADIUS,    // 広場の端まで散らす
+		.m_minSpawnHeight        = 0.2f,                   // 粒の半径（最大 0.1 メートル）より高くし、床にめり込ませない
+		.m_maxSpawnHeight        = 4.0f,                   // 上りながら消えるので、一番高くて 4 + 0.35 × 10 = 7.5 メートルまで行く
+		.m_minRiseSpeedPerSecond = 0.12f,                  // 寿命のあいだに 0.6〜3.5 メートル上る
 		.m_maxRiseSpeedPerSecond = 0.35f,
-		.m_minSwayAmplitude      = 0.08f,
+		.m_minSwayAmplitude      = 0.08f,    // 揺れの幅（メートル）。粒の大きさと同じくらい
 		.m_maxSwayAmplitude      = 0.3f,
-		.m_minSwayCycleSeconds   = 3.0f,
+		.m_minSwayCycleSeconds   = 3.0f,    // 寿命のあいだに、約1〜3往復する
 		.m_maxSwayCycleSeconds   = 6.0f,
-		.m_minSize               = 0.06f,
+		.m_minSize               = 0.06f,    // 四角形の1辺（メートル）
 		.m_maxSize               = 0.2f,
-		.m_minPeakAlpha          = 0.25f,
+		.m_minPeakAlpha          = 0.25f,    // タイトルの 0.35〜0.9 では雪に見えたため、薄めにした
 		.m_maxPeakAlpha          = 0.6f,
-		.m_minLifeSeconds        = 5.0f,
+		.m_minLifeSeconds        = 5.0f,    // 現れてから消えるまで（秒）
 		.m_maxLifeSeconds        = 10.0f,
 	};
 
 	//! 空中でまたたく星。多いと、またたきではなく、ちらつきに見えるため、光の点より少なくする
 	constexpr TwinklingStars::Settings TWINKLING_STARS =
 	{
-		.m_count          = 60,
+		.m_count          = 60,    // 光の点（150 個）の半分より少ない
 		.m_spawnCenterX   = Field::ARENA_CENTER_X,
 		.m_spawnCenterZ   = Field::ARENA_CENTER_Z,
 		.m_spawnRadius    = Field::ARENA_RADIUS,
-		.m_minSpawnHeight = 0.3f,
-		.m_maxSpawnHeight = 4.0f,
-		.m_minSize        = 0.15f,
+		.m_minSpawnHeight = 0.3f,     // 星の半径（最大 0.2 メートル）より高くし、床にめり込ませない
+		.m_maxSpawnHeight = 4.0f,     // 星は動かないため、この高さより上には出ない
+		.m_minSize        = 0.15f,    // 一番光ったときの1辺（メートル）。光の点より大きい
 		.m_maxSize        = 0.4f,
-		.m_minPeakAlpha   = 0.7f,
+		.m_minPeakAlpha   = 0.7f,    // 一番光ったときの濃さ。光の点（0.25〜0.6）より濃い
 		.m_maxPeakAlpha   = 1.0f,
-		.m_minLifeSeconds = 0.8f,
+		.m_minLifeSeconds = 0.8f,    // 1回またたく時間（秒）。光の点の寿命より短い
 		.m_maxLifeSeconds = 2.0f,
 	};
 
@@ -132,23 +133,23 @@ namespace
 		.m_spawnCenterX            = Field::ARENA_CENTER_X,
 		.m_spawnCenterZ            = Field::ARENA_CENTER_Z,
 		.m_spawnRadius             = Field::ARENA_RADIUS,
-		.m_minSpawnHeight          = 2.0f,
+		.m_minSpawnHeight          = 2.0f,    // 上から落ちてくるため、ほかの粒より高い所から出す
 		.m_maxSpawnHeight          = 5.0f,
-		.m_minFallSpeedPerSecond   = 0.3f,
+		.m_minFallSpeedPerSecond   = 0.3f,    // 高さ 2〜5 メートルから床まで、約 3〜17 秒かかる
 		.m_maxFallSpeedPerSecond   = 0.6f,
-		.m_minSwayAmplitude        = 0.1f,
+		.m_minSwayAmplitude        = 0.1f,    // 揺れの幅（メートル）
 		.m_maxSwayAmplitude        = 0.4f,
-		.m_minSwayCycleSeconds     = 2.0f,
+		.m_minSwayCycleSeconds     = 2.0f,    // 左右に1往復する時間（秒）
 		.m_maxSwayCycleSeconds     = 4.0f,
-		.m_minSpinRadiansPerSecond = 0.5f,
+		.m_minSpinRadiansPerSecond = 0.5f,    // 1回転に約 3〜13 秒かかる
 		.m_maxSpinRadiansPerSecond = 2.0f,
-		.m_minFlipCycleSeconds     = 1.5f,
+		.m_minFlipCycleSeconds     = 1.5f,    // 裏返って表に戻るまでの時間（秒）
 		.m_maxFlipCycleSeconds     = 3.0f,
-		.m_minSize                 = 0.12f,
+		.m_minSize                 = 0.12f,    // 四角形の1辺（メートル）
 		.m_maxSize                 = 0.2f,
-		.m_minPeakAlpha            = 0.8f,
+		.m_minPeakAlpha            = 0.8f,    // 加算で重ねないため、濃くしても白く飛ばない
 		.m_maxPeakAlpha            = 1.0f,
-		.m_minLifeSeconds          = 6.0f,
+		.m_minLifeSeconds          = 6.0f,    // 床に着くほうが早ければ、床に着いたときに消える
 		.m_maxLifeSeconds          = 12.0f,
 	};
 
@@ -156,28 +157,28 @@ namespace
 	constexpr FlutteringButterflies::Settings FLUTTERING_BUTTERFLIES =
 	{
 		.m_count                   = 10,
-		.m_spawnCenterX            = Field::ARENA_CENTER_X,
+		.m_spawnCenterX            = Field::ARENA_CENTER_X,    // 広場の外に出たら、この中心へ向きを変える
 		.m_spawnCenterZ            = Field::ARENA_CENTER_Z,
-		.m_spawnRadius             = Field::ARENA_RADIUS,
-		.m_minSpawnHeight          = 0.5f,
+		.m_spawnRadius             = Field::ARENA_RADIUS,    // 飛べる円の半径にも使う
+		.m_minSpawnHeight          = 0.5f,                   // 浮き沈みの中心の高さ（メートル）
 		.m_maxSpawnHeight          = 3.0f,
-		.m_minSpeedPerSecond       = 0.5f,
+		.m_minSpeedPerSecond       = 0.5f,    // 1秒に進む距離（メートル）
 		.m_maxSpeedPerSecond       = 1.0f,
-		.m_minTurnRadiansPerSecond = 0.8f,
+		.m_minTurnRadiansPerSecond = 0.8f,    // 一番速く曲がるときに、1秒で変わる向き（ラジアン）
 		.m_maxTurnRadiansPerSecond = 2.0f,
-		.m_minTurnCycleSeconds     = 2.0f,
+		.m_minTurnCycleSeconds     = 2.0f,    // S 字を1回描く時間（秒）
 		.m_maxTurnCycleSeconds     = 5.0f,
-		.m_minFlapCycleSeconds     = 0.25f,
+		.m_minFlapCycleSeconds     = 0.25f,    // 1秒に 2.5〜4 回羽ばたく
 		.m_maxFlapCycleSeconds     = 0.4f,
-		.m_minBobAmplitude         = 0.1f,
+		.m_minBobAmplitude         = 0.1f,    // 浮き沈みの幅（メートル）
 		.m_maxBobAmplitude         = 0.3f,
-		.m_minBobCycleSeconds      = 1.5f,
+		.m_minBobCycleSeconds      = 1.5f,    // 1回浮いて沈む時間（秒）
 		.m_maxBobCycleSeconds      = 3.0f,
-		.m_minSize                 = 0.25f,
+		.m_minSize                 = 0.25f,    // 四角形の1辺（メートル）。光の点と花びらより大きい
 		.m_maxSize                 = 0.35f,
-		.m_minPeakAlpha            = 0.85f,
+		.m_minPeakAlpha            = 0.85f,    // 現れきったときの濃さ
 		.m_maxPeakAlpha            = 1.0f,
-		.m_minLifeSeconds          = 10.0f,
+		.m_minLifeSeconds          = 10.0f,    // 4種類の粒の中で、寿命が一番長い
 		.m_maxLifeSeconds          = 20.0f,
 	};
 
@@ -252,7 +253,7 @@ void PlayScene::Init()
 	//--------------------------------------------------------------
 	// UI と広場の粒
 	//--------------------------------------------------------------
-	EnemyHpBar* enemyHpBar = AddGameObject<EnemyHpBar>(HP_BAR_LAYER);
+	EnemyHpBar* enemyHpBar = AddGameObject<EnemyHpBar>(HP_BAR_LAYER);    // 設定を渡すためだけに使う。持ち主はシーン
 	enemyHpBar->SetEnemies(m_enemySpawner->GetEnemies());
 	enemyHpBar->SetCamera(m_camera.get());
 	m_hpBar = AddGameObject<HpBar>(HP_BAR_LAYER);
@@ -270,6 +271,7 @@ void PlayScene::Update(uint64_t deltaTimeMicroseconds)
 {
 	UpdateGameObjects(deltaTimeMicroseconds);
 
+	//---- 全部の物が動いた後の位置で、当たりと勝ち負けを決める ----
 	// カメラで追う前に、重なった2体を離す
 	SeparatePlayers(m_leftPlayer, m_rightPlayer);
 
@@ -299,6 +301,7 @@ void PlayScene::Update(uint64_t deltaTimeMicroseconds)
 		return;
 	}
 
+	//---- 勝ち負けが決まらなかったフレームだけ、カメラと UI と粒を進める ----
 	// カメラはプレイヤーの後に動かす。逆だと、1フレーム前のプレイヤーの位置を追う
 	m_camera->Update(deltaTimeMicroseconds);
 
@@ -310,7 +313,7 @@ void PlayScene::Update(uint64_t deltaTimeMicroseconds)
 
 	m_hpBar->SetRatio(Player::GetSharedHpRatio());
 
-	const float deltaTimeSeconds = deltaTimeMicroseconds / MICROSECONDS_PER_SECOND;
+	const float deltaTimeSeconds = deltaTimeMicroseconds / MICROSECONDS_PER_SECOND;    // 粒は秒で動かすため、マイクロ秒から直す
 	m_ambientLights.Update(deltaTimeSeconds);
 	m_twinklingStars.Update(deltaTimeSeconds);
 	m_fallingPetals.Update(deltaTimeSeconds);
@@ -421,7 +424,7 @@ void PlayScene::LoadResources()
 	// ステージの部品。モデルの名前を、そのまま MeshManager のキーにする
 	for (const char* modelName : Field::MODEL_NAMES)
 	{
-		const std::string modelPath = std::string(Field::MODEL_FOLDER) + modelName + ".gmdl";
+		const std::string modelPath = std::string(Field::MODEL_FOLDER) + modelName + ".gmdl";    // 例：stage_plaza → assets/model/moon_plaza/stage_plaza.gmdl
 		RegisterGmdlModel(modelName, modelPath.c_str());
 	}
 

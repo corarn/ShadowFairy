@@ -4,7 +4,11 @@
 //----------------------------------------------------------------------------
 #pragma once
 #include "gameobject/gameobject.h"    // 基底クラス GameObject
+
+//! 並べる部品。ポインタで返すだけなので、完全な定義は FieldProp.h にある
 class FieldProp;
+
+//! 並びに使う乱数。参照で受け取るだけなので、完全な定義は game/common/SeededRandom.h にある
 class SeededRandom;
 
 //============================================================================
@@ -50,9 +54,9 @@ public:
 	//--------------------------------------------------------------
 	//!@{
 
-	// 敵を出す範囲に使う。ステージを変えたら測り直す
-	static constexpr float ARENA_CENTER_X = 0.0f;   //!< 月の広場の中心の X
-	static constexpr float ARENA_CENTER_Z = 0.0f;   //!< 月の広場の中心の Z
+	//! 月の広場で、中心の X（メートル）。敵を出す範囲に使うため、ステージを変えたら測り直す
+	static constexpr float ARENA_CENTER_X = 0.0f;
+	static constexpr float ARENA_CENTER_Z = 0.0f;    //!< 月の広場で、中心の Z（メートル）。X と同じく測り直す
 
 	//! 手すりの内側の面までの半径（メートル）。AI 版の Game::ARENA_RADIUS と同じ
 	static constexpr float ARENA_RADIUS   = 11.0f;
@@ -63,19 +67,23 @@ public:
 	//--------------------------------------------------------------
 	//!@{
 
-	// シーンで作って MeshManager に登録し、StoneFloor で大理石の画像を敷いて描く
+	//! 床の板のモデルを登録する名前。シーンで作って MeshManager に登録し、StoneFloor で大理石の画像を敷いて描く
 	static constexpr const char* FLOOR_MESH_KEY  = "stage_floor";
 
-	//! 手すりの足元で床が切れて見えないよう、手すりの外まで少し広くする
+	//! 床の半径（メートル）。手すりの足元で床が切れて見えないよう、手すりの外まで少し広くする
 	static constexpr float       FLOOR_RADIUS    = ARENA_RADIUS + 1.2f;
 
-	//! 岩の上の面（y=-0.04）より上に収まる薄さ
+	//! 床の厚さ（メートル）。岩の上の面（y=-0.04）より上に収まる薄さ
 	static constexpr float       FLOOR_THICKNESS = 0.03f;
 
 	//!@}
 
 private:
-	// 部品のモデルの名前。MeshManager のキーにもそのまま使う
+	//--------------------------------------------------------------
+	//! @name 部品のモデルの名前（MeshManager のキーにもそのまま使う）
+	//--------------------------------------------------------------
+	//!@{
+
 	static constexpr const char* PLAZA_MODEL          = "stage_plaza";
 	static constexpr const char* GARDEN_MODEL         = "stage_garden";
 	static constexpr const char* ISLAND_LARGE_MODEL   = "stage_island_a";
@@ -107,14 +115,18 @@ private:
 	static constexpr const char* CRYSTAL_MODEL        = "lobby_crystal";
 	static constexpr const char* BANNER_MODEL         = "lobby_banner";
 
+	//!@}
+
 public:
 	//--------------------------------------------------------------
 	//! @name モデルの読み込み
 	//--------------------------------------------------------------
 	//!@{
 
-	// シーンで、このフォルダのモデルを全部 MeshManager に登録する
+	//! 部品のモデルを置くフォルダ。シーンで、このフォルダのモデルを全部 MeshManager に登録する
 	static constexpr const char* MODEL_FOLDER = "assets/model/moon_plaza/";
+
+	//! MODEL_FOLDER の中で、登録するモデルの名前
 	static constexpr const char* MODEL_NAMES[] =
 	{
 		PLAZA_MODEL, GARDEN_MODEL, ISLAND_LARGE_MODEL, ISLAND_SMALL_MODEL, ISLAND_LONG_MODEL,
@@ -243,6 +255,12 @@ private:
 	void AddBigCrystal(const Vector3& position, float yawRadians, float scale);
 
 	//!@}
+	//--------------------------------------------------------------
+	//! @name 状態値
+	//--------------------------------------------------------------
+	//!@{
 
-	int m_crystalCount = 0;  //!< 小さな水晶を置いた数。水晶ごとに向きをずらすのに使う
+	int m_crystalCount = 0;    //!< 小さな水晶を置いた数。水晶ごとに向きをずらすのに使う
+
+	//!@}
 };

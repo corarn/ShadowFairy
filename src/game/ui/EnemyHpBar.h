@@ -5,12 +5,15 @@
 #pragma once
 
 #include <cstdint>
-#include <memory>                      // 値メンバーの型 std::unique_ptr
+#include <memory>    // 値メンバーの型 std::unique_ptr
 #include <vector>
-#include "gameobject/gameobject.h"     // 基底クラス GameObject
-#include "system/CSprite.h"            // std::unique_ptr で持つ型 CSprite
+#include "gameobject/gameobject.h"    // 基底クラス GameObject
+#include "system/CSprite.h"           // std::unique_ptr で持つ型 CSprite
 
+//! バーを出す敵。ポインタの一覧で持つだけなので、完全な定義は game/actor/Enemy.h にある
 class Enemy;
+
+//! 画面の位置を計算するカメラ。ポインタで持つだけなので、完全な定義は game/camera/FollowCamera.h にある
 class FollowCamera;
 
 //============================================================================
@@ -66,11 +69,24 @@ public:
 	//!@}
 
 private:
-	// 3つとも同じ白い画像で、色はマテリアルで付ける
-	std::unique_ptr<CSprite> m_background;  //!< バーの背景
-	std::unique_ptr<CSprite> m_gauge;       //!< 今の HP の長さ
-	std::unique_ptr<CSprite> m_chip;        //!< 減ったぶんを白く残す長さ
+	//--------------------------------------------------------------
+	//! @name 所有する画像
+	//--------------------------------------------------------------
+	//!@{
 
-	const std::vector<Enemy*>* m_enemies = nullptr;  //!< 持ち主は EnemySpawner
-	const FollowCamera* m_camera         = nullptr;  //!< 持ち主はシーン
+	//! バーの背景。3つとも同じ白い画像で、色はマテリアルで付ける
+	std::unique_ptr<CSprite> m_background;
+	std::unique_ptr<CSprite> m_gauge;    //!< 今の HP の長さ
+	std::unique_ptr<CSprite> m_chip;     //!< 減ったぶんを白く残す長さ
+
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 借りている部品
+	//--------------------------------------------------------------
+	//!@{
+
+	const std::vector<Enemy*>* m_enemies = nullptr;    //!< 持ち主は EnemySpawner
+	const FollowCamera* m_camera         = nullptr;    //!< 持ち主はシーン
+
+	//!@}
 };

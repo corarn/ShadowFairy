@@ -5,7 +5,10 @@
 #pragma once
 #include "gameobject/gameobject.h"    // 基底クラス GameObject
 
+//! 往復の両端になるプレイヤー。ポインタで持つだけなので、完全な定義は Player.h にある
 class Player;
+
+//! リングのモデル。ポインタで持つだけなので、完全な定義は system/CMeshRenderer.h にある
 class CMeshRenderer;
 
 //============================================================================
@@ -69,21 +72,43 @@ public:
 	//! PBR のシェーダーの登録名。シーンでこの名前で登録し、Draw で取り出す
 	static constexpr const char* RING_PBR_SHADER_KEY = "ShaderRingPbr";
 
-	static constexpr float HIT_RADIUS = 0.2f;              //!< 当たり判定の半径（メートル）
+	static constexpr float HIT_RADIUS = 0.2f;    //!< 当たり判定の半径（メートル）
 
-	static constexpr int DAMAGE = 10;                      //!< 敵の体を1回通ったときに減らす HP
+	static constexpr int DAMAGE = 10;    //!< 敵の体を1回通ったときに減らす HP
 
 	//!@}
 
 private:
-	// 往復の両端。持ち主はシーン
-	Player* m_leftPlayer  = nullptr;
-	Player* m_rightPlayer = nullptr;
+	//--------------------------------------------------------------
+	//! @name 借りている部品
+	//--------------------------------------------------------------
+	//!@{
 
-	float m_distanceFromLeft = 0.0f;  //!< 左のプレイヤーからの距離（メートル）
-	float m_direction        = 1.0f;  //!< 進む向き。+1 で右へ、-1 で左へ
+	Player* m_leftPlayer  = nullptr;    //!< 往復の左の端。持ち主はシーン
+	Player* m_rightPlayer = nullptr;    //!< 往復の右の端。持ち主はシーン
 
-	CMeshRenderer* m_meshRenderer = nullptr;  //!< 持ち主は MeshManager
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 状態値
+	//--------------------------------------------------------------
+	//!@{
+
+	float m_distanceFromLeft = 0.0f;    //!< 左のプレイヤーからの距離（メートル）
+	float m_direction        = 1.0f;    //!< 進む向き。+1 で右へ、-1 で左へ
+
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 借りているモデル
+	//--------------------------------------------------------------
+	//!@{
+
+	CMeshRenderer* m_meshRenderer = nullptr;    //!< 持ち主は MeshManager
+
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 内部処理
+	//--------------------------------------------------------------
+	//!@{
 
 	//  線の上を進み、端に着いたら折り返す
 	//! @param [in] deltaTimeMicroseconds 前のフレームからの経過時間（マイクロ秒）
@@ -92,4 +117,6 @@ private:
 	//  左のプレイヤーからの距離を、線の上の座標に直す
 	//! @return 線の上の座標。両端がそろっていないときは今の位置、2体が重なっているときは左のプレイヤーの位置
 	Vector3 ComputePosition() const;
+
+	//!@}
 };

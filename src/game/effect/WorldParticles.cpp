@@ -60,11 +60,11 @@ void WorldParticles::Draw(const Matrix4x4& viewMatrix)
 		const Particle& particle = m_particles[index];
 
 		InstanceData& instance     = m_instances[index];
-		instance.m_center          = particle.m_position;
-		instance.m_size            = particle.m_size;
-		instance.m_color           = Color(particle.m_color.x, particle.m_color.y, particle.m_color.z, particle.m_alpha);
-		instance.m_rotationRadians = particle.m_rotationRadians;
-		instance.m_widthScale      = particle.m_widthScale;
+		instance.m_center          = particle.m_position;           // 広場の座標（メートル）。頂点シェーダーで、この点を中心に四角形を広げる
+		instance.m_size            = particle.m_size;               // 四角形の1辺（メートル）
+		instance.m_color           = Color(particle.m_color.x, particle.m_color.y, particle.m_color.z, particle.m_alpha);    // Particle は色と濃さを別に持つため、ここで1つにまとめる
+		instance.m_rotationRadians = particle.m_rotationRadians;    // 回さない粒は 0 のまま
+		instance.m_widthScale      = particle.m_widthScale;         // 裏返らない粒は 1 のまま
 	}
 
 	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
@@ -215,10 +215,11 @@ void WorldParticles::CreateGpuResources()
 {
 	ID3D11Device* device = Renderer::GetDevice();
 
+	//---- 粒の値をバッファから読むため、入力レイアウトのない頂点シェーダーを作る ----
 	// CreateVertexShader では入力レイアウトも作るため、コンパイルの関数だけを使い、頂点シェーダーは自分で作る
-	void*     shaderObject     = nullptr;
-	size_t    shaderObjectSize = 0;
-	ID3DBlob* blob             = nullptr;
+	void*     shaderObject     = nullptr;    // コンパイルした頂点シェーダーの中身。blob の中を指す
+	size_t    shaderObjectSize = 0;          // shaderObject の大きさ（バイト）
+	ID3DBlob* blob             = nullptr;    // コンパイルの結果の入れ物。頂点シェーダーを作った後に手放す
 	HRESULT hr = CompileShader(VERTEX_SHADER_PATH, "main", "vs_5_0", &shaderObject, shaderObjectSize, &blob);
 	assert(SUCCEEDED(hr));
 	hr = device->CreateVertexShader(shaderObject, shaderObjectSize, nullptr, m_vertexShader.GetAddressOf());
@@ -231,31 +232,33 @@ void WorldParticles::CreateGpuResources()
 	const bool isPixelShaderCreated = CreatePixelShader(device, PIXEL_SHADER_PATH, "main", "ps_5_0", m_pixelShader.GetAddressOf());
 	assert(isPixelShaderCreated);
 
+	//---- 粒の値を毎フレーム送り直すため、CPU から書き込めるバッファを作る ----
 	// 粒の値のバッファ。シェーダーでは StructuredBuffer で読む。毎フレーム書き込むため DYNAMIC にする
 	D3D11_BUFFER_DESC bufferDesc = {};
-	bufferDesc.ByteWidth           = static_cast<UINT>(sizeof(InstanceData) * m_instances.size());
-	bufferDesc.Usage               = D3D11_USAGE_DYNAMIC;
-	bufferDesc.BindFlags           = D3D11_BIND_SHADER_RESOURCE;
-	bufferDesc.CPUAccessFlags      = D3D11_CPU_ACCESS_WRITE;
-	bufferDesc.MiscFlags           = D3D11_RESOURCE_MISC_BUFFER_STRUCTURED;
-	bufferDesc.StructureByteStride = sizeof(InstanceData);
+	bufferDesc.ByteWidth           = static_cast<UINT>(sizeof(InstanceData) * m_instances.size());    // 粒1つ 48 バイト × 粒の数。粒の数は作った後に変えない
+	bufferDesc.Usage               = D3D11_USAGE_DYNAMIC;                                             // 毎フレーム Map で書き込むため
+	bufferDesc.BindFlags           = D3D11_BIND_SHADER_RESOURCE;                                      // 頂点バッファではなく、シェーダーから t0 として読む
+	bufferDesc.CPUAccessFlags      = D3D11_CPU_ACCESS_WRITE;                                          // Map で書き込むのに要る。読み出しはしない
+	bufferDesc.MiscFlags           = D3D11_RESOURCE_MISC_BUFFER_STRUCTURED;                           // StructuredBuffer として、1要素ずつ構造体で読ませる
+	bufferDesc.StructureByteStride = sizeof(InstanceData);                                            // 1要素の大きさ。シェーダーの ParticleInstance と同じ 48 バイト
 	hr = device->CreateBuffer(&bufferDesc, nullptr, m_instanceBuffer.GetAddressOf());
 	assert(SUCCEEDED(hr));
 
 	D3D11_SHADER_RESOURCE_VIEW_DESC viewDesc = {};
-	viewDesc.Format              = DXGI_FORMAT_UNKNOWN;
-	viewDesc.ViewDimension       = D3D11_SRV_DIMENSION_BUFFER;
-	viewDesc.Buffer.FirstElement = 0;
-	viewDesc.Buffer.NumElements  = static_cast<UINT>(m_instances.size());
+	viewDesc.Format              = DXGI_FORMAT_UNKNOWN;                      // StructuredBuffer では UNKNOWN にする決まり。要素の形は StructureByteStride で決まる
+	viewDesc.ViewDimension       = D3D11_SRV_DIMENSION_BUFFER;               // テクスチャではなくバッファとして見せる
+	viewDesc.Buffer.FirstElement = 0;                                        // 先頭の粒から見せる
+	viewDesc.Buffer.NumElements  = static_cast<UINT>(m_instances.size());    // 全部の粒を見せる。DrawInstanced の数と同じ
 	hr = device->CreateShaderResourceView(m_instanceBuffer.Get(), &viewDesc, m_instanceView.GetAddressOf());
 	assert(SUCCEEDED(hr));
 
+	//---- 粒どうしで隠し合わないよう、深度を書き込まない設定を作る ----
 	// 深度の比べ方は Renderer と同じ LESS_EQUAL にし、書き込みだけを止める
 	D3D11_DEPTH_STENCIL_DESC depthDesc = {};
-	depthDesc.DepthEnable    = TRUE;
-	depthDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
-	depthDesc.DepthFunc      = D3D11_COMPARISON_LESS_EQUAL;
-	depthDesc.StencilEnable  = FALSE;
+	depthDesc.DepthEnable    = TRUE;                           // 粒の手前にある柱やプレイヤーには隠される
+	depthDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;    // 書き込むと、先に描いた粒の透明なふちが、後ろの粒を隠す
+	depthDesc.DepthFunc      = D3D11_COMPARISON_LESS_EQUAL;    // Renderer の設定と同じ。同じ深さの物も描く
+	depthDesc.StencilEnable  = FALSE;                          // ステンシルは使わない
 	hr = device->CreateDepthStencilState(&depthDesc, m_depthTestOnlyState.GetAddressOf());
 	assert(SUCCEEDED(hr));
 }

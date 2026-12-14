@@ -6,6 +6,7 @@
 #include "gameobject/gameobject.h"    // 基底クラス GameObject
 #include "system/CTexture.h"          // 値メンバーの型 CTexture
 
+//! 床の円い板のモデル。ポインタで持つだけなので、完全な定義は system/CMeshRenderer.h にある
 class CMeshRenderer;
 
 //============================================================================
@@ -51,7 +52,20 @@ public:
 	static constexpr const char* FLOOR_SHADER_KEY = "StageFloorShader";
 
 private:
-	CMeshRenderer* m_meshRenderer = nullptr;  //!< 床の円い板。持ち主は MeshManager
+	//--------------------------------------------------------------
+	//! @name 借りている部品
+	//--------------------------------------------------------------
+	//!@{
 
-	CTexture m_texture;  //!< 大理石の画像
+	CMeshRenderer* m_meshRenderer = nullptr;    //!< 床の円い板。持ち主は MeshManager
+
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 所有するリソース
+	//--------------------------------------------------------------
+	//!@{
+
+	CTexture m_texture;    //!< 大理石の画像
+
+	//!@}
 };

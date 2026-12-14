@@ -4,8 +4,13 @@
 //----------------------------------------------------------------------------
 #pragma once
 
+//! 調べるプレイヤー。ポインタで受け取るだけなので、完全な定義は Player.h にある
 class Player;
+
+//! 調べるリング。ポインタで受け取るだけなので、完全な定義は RingWeapon.h にある
 class RingWeapon;
+
+//! 調べる敵。ポインタで受け取るだけなので、完全な定義は Enemy.h にある
 class Enemy;
 
 //  めり込んだぶんを半分ずつ離す。プレイヤーが動いた後・カメラの前に呼ぶ
@@ -18,7 +23,7 @@ void SeparatePlayers(Player* left, Player* right);
 //! @param [in] enemy      調べる敵。nullptr のときは false を返す
 bool IsRingHittingEnemy(RingWeapon* ringWeapon, Enemy* enemy);
 
-//  敵がplayerにすり抜けたまま重なっていたら true（高さは見ない）。HP は減らさない
+//  敵が player にすり抜けたまま重なっていたら true（高さは見ない）。HP は減らさない
 //! @param [in] enemy  調べる敵。nullptr のときは false を返す
 //! @param [in] player 調べるプレイヤー。nullptr のときは false を返す
 bool IsEnemyOverlappingPlayer(Enemy* enemy, Player* player);

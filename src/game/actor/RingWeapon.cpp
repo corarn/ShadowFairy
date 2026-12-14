@@ -13,8 +13,15 @@
 
 namespace
 {
-	constexpr float SPEED_PER_SECOND = 10.0f;  //!< 線の上を進む速さ（メートル毎秒）
-	constexpr float MODEL_SCALE      = 0.2f;   //!< cylinder.obj（直径 2m）を、直径 0.4m の輪にする
+	//============================================================================
+	//! @name 進む速さと大きさ
+	//============================================================================
+	//!@{
+
+	constexpr float SPEED_PER_SECOND = 10.0f;    //!< 線の上を進む速さ（メートル毎秒）。プレイヤーより速い
+	constexpr float MODEL_SCALE      = 0.2f;     //!< cylinder.obj（直径 2 メートル）を、直径 0.4 メートルの輪にする
+
+	//!@}
 
 }    // namespace
 
@@ -146,6 +153,6 @@ Vector3 RingWeapon::ComputePosition() const
 	}
 
 	// 距離を、線の長さに対する割合に直して、線の上の点を出す
-	const float t = m_distanceFromLeft / segmentLength;
+	const float t = m_distanceFromLeft / segmentLength;    // 0 で左のプレイヤー、1 で右のプレイヤー
 	return Vector3::Lerp(leftPos, rightPos, t);
 }

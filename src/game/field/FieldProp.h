@@ -5,6 +5,7 @@
 #pragma once
 #include "gameobject/gameobject.h"    // 基底クラス GameObject
 
+//! 描画に使うモデル。ポインタで持つだけなので、完全な定義は system/CMeshRenderer.h にある
 class CMeshRenderer;
 
 //============================================================================
@@ -72,14 +73,26 @@ public:
 	//--------------------------------------------------------------
 	//!@{
 
-	static constexpr const char* STAGE_SHADER_KEY      = "StageShader";      //!< 月の光で照らす
-	static constexpr const char* STAGE_GLOW_SHADER_KEY = "StageGlowShader";  //!< 自分で光る。光を受けない
+	static constexpr const char* STAGE_SHADER_KEY      = "StageShader";        //!< 月の光で照らす
+	static constexpr const char* STAGE_GLOW_SHADER_KEY = "StageGlowShader";    //!< 自分で光る。光を受けない
 
 	//!@}
 
 private:
-	//! 描画に使うモデル。持ち主は MeshManager
-	CMeshRenderer* m_meshRenderer = nullptr;
+	//--------------------------------------------------------------
+	//! @name 借りている部品
+	//--------------------------------------------------------------
+	//!@{
 
-	bool m_isGlowing = false;  //!< 自分で光るか
+	CMeshRenderer* m_meshRenderer = nullptr;    //!< 描画に使うモデル。持ち主は MeshManager
+
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 状態値
+	//--------------------------------------------------------------
+	//!@{
+
+	bool m_isGlowing = false;    //!< 自分で光るか
+
+	//!@}
 };

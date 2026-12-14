@@ -11,10 +11,10 @@ namespace
 	//============================================================================
 	//!@{
 
-	// xorshift の32ビット版で決まっている、ずらすビットの数
+	//! 1回目に左へずらすビットの数。3つとも、xorshift の 32 ビット版で決まっている数
 	constexpr uint32_t XORSHIFT_LEFT_FIRST  = 13;
-	constexpr uint32_t XORSHIFT_RIGHT       = 17;
-	constexpr uint32_t XORSHIFT_LEFT_SECOND = 5;
+	constexpr uint32_t XORSHIFT_RIGHT       = 17;    //!< 2回目に右へずらすビットの数
+	constexpr uint32_t XORSHIFT_LEFT_SECOND = 5;     //!< 3回目に左へずらすビットの数
 
 	//!@}
 	//============================================================================

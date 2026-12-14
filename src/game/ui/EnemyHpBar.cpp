@@ -24,13 +24,13 @@ namespace
 	//============================================================================
 	//!@{
 
-	// カストロさんの見本と同じ 64×10 ピクセルで、内側に 2 ピクセルの枠
+	//! バーの幅。カストロさんの見本と同じ 64×10 ピクセルで、内側に 2 ピクセルの枠
 	constexpr int   BAR_WIDTH_PIXELS         = 64;
-	constexpr int   BAR_HEIGHT_PIXELS        = 10;
-	constexpr int   BORDER_PIXELS            = 2;      //!< 黒い枠の太さ。ゲージはこの内側に描く
-	constexpr int   GAUGE_WIDTH_PIXELS       = BAR_WIDTH_PIXELS  - BORDER_PIXELS * 2;
-	constexpr int   GAUGE_HEIGHT_PIXELS      = BAR_HEIGHT_PIXELS - BORDER_PIXELS * 2;
-	constexpr float OFFSET_ABOVE_HEAD_PIXELS = 12.0f;  //!< 頭のてっぺんから、バーの下の端まで
+	constexpr int   BAR_HEIGHT_PIXELS        = 10;                                       //!< バーの高さ
+	constexpr int   BORDER_PIXELS            = 2;                                        //!< 黒い枠の太さ。ゲージはこの内側に描く
+	constexpr int   GAUGE_WIDTH_PIXELS       = BAR_WIDTH_PIXELS  - BORDER_PIXELS * 2;    //!< 60 ピクセル
+	constexpr int   GAUGE_HEIGHT_PIXELS      = BAR_HEIGHT_PIXELS - BORDER_PIXELS * 2;    //!< 6 ピクセル
+	constexpr float OFFSET_ABOVE_HEAD_PIXELS = 12.0f;                                    //!< 頭のてっぺんから、バーの下の端まで
 
 	//!@}
 	//============================================================================
@@ -38,7 +38,7 @@ namespace
 	//============================================================================
 	//!@{
 
-	//! 敵の足元から頭のてっぺんまで（メートル）。モデルの大きさの 1.0m に合わせ、画面で見て調整する
+	//! 敵の足元から頭のてっぺんまで（メートル）。モデルの大きさの 1.0 メートルに合わせ、画面で見て調整する
 	constexpr float HEAD_HEIGHT = 1.0f;
 
 	//!@}
@@ -47,10 +47,10 @@ namespace
 	//============================================================================
 	//!@{
 
-	// カストロさんの見本と同じ色
-	constexpr Color BACKGROUND_COLOR(0.0f, 0.0f, 0.0f, 0.65f);  // 少し透ける黒
-	constexpr Color GAUGE_COLOR(0.90f, 0.24f, 0.24f, 1.0f);     // 赤（RGB 230, 60, 60）。プレイヤーの緑と見分けるため
-	constexpr Color CHIP_COLOR(1.0f, 1.0f, 1.0f, 1.0f);         // 減ったぶんは白
+	//! 背景の色。少し透ける黒。3つの色は、カストロさんの見本と同じ
+	constexpr Color BACKGROUND_COLOR(0.0f, 0.0f, 0.0f, 0.65f);
+	constexpr Color GAUGE_COLOR(0.90f, 0.24f, 0.24f, 1.0f);    //!< 赤（RGB 230, 60, 60）。プレイヤーの緑と見分けるため
+	constexpr Color CHIP_COLOR(1.0f, 1.0f, 1.0f, 1.0f);        //!< 減ったぶんは白
 
 	//!@}
 
@@ -75,18 +75,18 @@ void EnemyHpBar::Init()
 
 	// 3つとも色は変わらないため、最初に1回だけ色を付ける
 	MATERIAL backgroundMaterial;
-	backgroundMaterial.Diffuse = BACKGROUND_COLOR;
-	backgroundMaterial.TextureEnable = TRUE;
+	backgroundMaterial.Diffuse = BACKGROUND_COLOR;    // 白い画像に掛けて、この色にする
+	backgroundMaterial.TextureEnable = TRUE;          // FALSE だと、画像を使わずに Diffuse の色だけで塗る
 	m_background->ModifyMtrl(backgroundMaterial);
 
 	MATERIAL gaugeMaterial;
-	gaugeMaterial.Diffuse = GAUGE_COLOR;
-	gaugeMaterial.TextureEnable = TRUE;
+	gaugeMaterial.Diffuse = GAUGE_COLOR;    // 白い画像に掛けて、この色にする
+	gaugeMaterial.TextureEnable = TRUE;     // 背景と同じく TRUE にする
 	m_gauge->ModifyMtrl(gaugeMaterial);
 
 	MATERIAL chipMaterial;
-	chipMaterial.Diffuse = CHIP_COLOR;
-	chipMaterial.TextureEnable = TRUE;
+	chipMaterial.Diffuse = CHIP_COLOR;    // 白い画像に掛けて、白のままにする
+	chipMaterial.TextureEnable = TRUE;    // 背景と同じく TRUE にする
 	m_chip->ModifyMtrl(chipMaterial);
 }
 
@@ -115,8 +115,8 @@ void EnemyHpBar::Draw(uint64_t /*deltaTimeMicroseconds*/)
 			continue;
 		}
 
-		const Vector3 headTop = enemy->GetSRT().pos + Vector3(0.0f, HEAD_HEIGHT, 0.0f);
-		const Vector3 headTopScreen = m_camera->ComputeScreenPosition(headTop);
+		const Vector3 headTop = enemy->GetSRT().pos + Vector3(0.0f, HEAD_HEIGHT, 0.0f);    // ステージでの位置（メートル）
+		const Vector3 headTopScreen = m_camera->ComputeScreenPosition(headTop);            // 画面での位置（ピクセル）
 
 		const float barCenterY = headTopScreen.y - OFFSET_ABOVE_HEAD_PIXELS - BAR_HEIGHT_PIXELS / 2.0f;
 		const float barLeftX   = headTopScreen.x - BAR_WIDTH_PIXELS / 2.0f;

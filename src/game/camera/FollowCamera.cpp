@@ -19,8 +19,8 @@ namespace
 	//============================================================================
 	//!@{
 
-	constexpr float RIGHT_ANGLE_DEGREES     = 90.0f;     //!< 上の向きを、見下ろす向きから直角に起こす角度
-	constexpr float MIN_SEPARATION          = 0.01f;     //!< 2体がこれより近いと、2体を結ぶ線の向きが決まらない
+	constexpr float RIGHT_ANGLE_DEGREES     = 90.0f;    //!< 上の向きを、見下ろす向きから直角に起こす角度
+	constexpr float MIN_SEPARATION          = 0.01f;    //!< 2体がこれより近いと、2体を結ぶ線の向きが決まらない（メートル）
 
 	//!@}
 	//============================================================================
@@ -28,13 +28,14 @@ namespace
 	//============================================================================
 	//!@{
 
-	constexpr float ZOOM_OUT_EDGE         = 1.5f;      //!< 画面の端までこれより近いと引く（メートル）
-	//! 画面の端までこれより遠いと寄る（メートル）。ZOOM_OUT_EDGE との間では動かさない。間がないと、引くと寄るを毎フレーム繰り返して震える
+	constexpr float ZOOM_OUT_EDGE         = 1.5f;    //!< 画面の端までこれより近いと引く（メートル）
+	//! 画面の端までこれより遠いと寄る（メートル）。ZOOM_OUT_EDGE との間では動かさない
+	//! 間がないと、引くと寄るを毎フレーム繰り返して震える
 	constexpr float ZOOM_IN_EDGE          = 3.0f;
-	constexpr float ZOOM_SPEED_PER_SECOND = 10.0f;     //!< 引く・寄る速さ（メートル毎秒）
+	constexpr float ZOOM_SPEED_PER_SECOND = 10.0f;    //!< 引く・寄る速さ（メートル毎秒）
 	//! 面の法線がこれより短いと、面として使えない。カメラがまだ一度も描いていないときに起きる
 	constexpr float MIN_NORMAL_LENGTH     = 0.0001f;
-	constexpr int   SIDE_PLANE_COUNT      = 4;         //!< 左・右・下・上の面。手前と奥の面は調べない
+	constexpr int   SIDE_PLANE_COUNT      = 4;    //!< 左・右・下・上の面。手前と奥の面は調べない
 
 	//!@}
 	//============================================================================
@@ -42,9 +43,9 @@ namespace
 	//============================================================================
 	//!@{
 
-	// 画面全体に描いているため、ビューポートの左上は (0, 0)
+	//! ビューポートの左上の x。画面全体に描いているため 0
 	constexpr float VIEWPORT_LEFT_PIXELS = 0.0f;
-	constexpr float VIEWPORT_TOP_PIXELS  = 0.0f;
+	constexpr float VIEWPORT_TOP_PIXELS  = 0.0f;    //!< ビューポートの左上の y。x と同じく 0
 	constexpr float MIN_DEPTH            = 0.0f;    //!< 一番手前の深さ
 	constexpr float MAX_DEPTH            = 1.0f;    //!< 一番奥の深さ
 
@@ -65,7 +66,7 @@ FollowCamera::FollowCamera(Player* left, Player* right)
 //----------------------------------------------------------------------------
 void FollowCamera::Update(uint64_t deltaTimeMicroseconds)
 {
-	const Vector3 center = ComputeCenter();
+	const Vector3 center = ComputeCenter();    // 2体の真ん中。高さは 0
 	// 毎フレーム読むため、DebugWindow のつまみを動かすと、すぐにカメラが変わる
 	const DebugValues& values = DebugWindow::GetValues();
 
@@ -75,7 +76,7 @@ void FollowCamera::Update(uint64_t deltaTimeMicroseconds)
 	// 2体を結ぶ線へ、カメラの向きを、ばねで行き過ぎずに合わせる
 	//--------------------------------------------------------------
 	// 目標との差を -180〜180 度の範囲に直し、近いほうへ回す
-	float diff = ComputeAzimuth() - m_azimuthRadians;
+	float diff = ComputeAzimuth() - m_azimuthRadians;    // 目標の角度までの差（ラジアン）
 	while (diff > PI)
 	{
 		diff -= 2.0f * PI;
@@ -106,7 +107,7 @@ void FollowCamera::Update(uint64_t deltaTimeMicroseconds)
 	// 2体が画面から出ないよう、カメラの距離を変える
 	//--------------------------------------------------------------
 	// 画面の端に近づいたら引き、余裕があれば寄る。ZOOM_OUT_EDGE と ZOOM_IN_EDGE の間では動かさない
-	const float edgeDistance = ComputeEdgeDistance();
+	const float edgeDistance = ComputeEdgeDistance();    // 画面の外に出ているとマイナス
 	if (edgeDistance < ZOOM_OUT_EDGE)
 	{
 		m_distance += ZOOM_SPEED_PER_SECOND * deltaTimeSeconds;
@@ -222,8 +223,8 @@ float FollowCamera::ComputeAzimuth() const
 	const Vector3 leftPos  = m_leftPlayer->GetSRT().pos;
 	const Vector3 rightPos = m_rightPlayer->GetSRT().pos;
 
-	const float deltaX = rightPos.x - leftPos.x;
-	const float deltaZ = rightPos.z - leftPos.z;
+	const float deltaX = rightPos.x - leftPos.x;    // 右のプレイヤーの X から、左のプレイヤーの X を引いた差
+	const float deltaZ = rightPos.z - leftPos.z;    // Z も同じように引いた差
 
 	// 2体が重なっていると、線の向きが決まらずに角度が飛ぶため、今の角度を保つ
 	if (deltaX * deltaX + deltaZ * deltaZ < MIN_SEPARATION * MIN_SEPARATION)
@@ -253,10 +254,10 @@ float FollowCamera::ComputeEdgeDistance() const
 	// x・y・z・w に、平面の式 ax + by + cz + d = 0 の a・b・c・d が入る
 	const Vector4 planes[SIDE_PLANE_COUNT] =
 	{
-		Vector4(viewProj._14 + viewProj._11, viewProj._24 + viewProj._21, viewProj._34 + viewProj._31, viewProj._44 + viewProj._41),  // 左
-		Vector4(viewProj._14 - viewProj._11, viewProj._24 - viewProj._21, viewProj._34 - viewProj._31, viewProj._44 - viewProj._41),  // 右
-		Vector4(viewProj._14 + viewProj._12, viewProj._24 + viewProj._22, viewProj._34 + viewProj._32, viewProj._44 + viewProj._42),  // 下
-		Vector4(viewProj._14 - viewProj._12, viewProj._24 - viewProj._22, viewProj._34 - viewProj._32, viewProj._44 - viewProj._42),  // 上
+		Vector4(viewProj._14 + viewProj._11, viewProj._24 + viewProj._21, viewProj._34 + viewProj._31, viewProj._44 + viewProj._41),    // 左
+		Vector4(viewProj._14 - viewProj._11, viewProj._24 - viewProj._21, viewProj._34 - viewProj._31, viewProj._44 - viewProj._41),    // 右
+		Vector4(viewProj._14 + viewProj._12, viewProj._24 + viewProj._22, viewProj._34 + viewProj._32, viewProj._44 + viewProj._42),    // 下
+		Vector4(viewProj._14 - viewProj._12, viewProj._24 - viewProj._22, viewProj._34 - viewProj._32, viewProj._44 - viewProj._42),    // 上
 	};
 
 	const Vector3 positions[] =
@@ -265,7 +266,8 @@ float FollowCamera::ComputeEdgeDistance() const
 		m_rightPlayer->GetSRT().pos
 	};
 
-	float nearest = std::numeric_limits<float>::max();
+	//---- 2体と4つの面の距離を全部比べ、一番近いものを選ぶ ----
+	float nearest = std::numeric_limits<float>::max();    // float で一番大きい値から始め、近いものに置き換えていく
 	for (const Vector4& plane : planes)
 	{
 		// 法線の長さで割ると、平面の式の値が、そのまま面までの距離（メートル）になる

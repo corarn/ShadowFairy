@@ -17,8 +17,8 @@ struct DebugValues
 	//--------------------------------------------------------------
 	//!@{
 
-	float m_cameraMinDistance       = 14.7f;  //!< 一番寄ったときの距離（メートル）
-	float m_cameraMaxDistance       = 22.9f;  //!< 一番引いたときの距離（メートル）
+	float m_cameraMinDistance       = 14.7f;    //!< 一番寄ったときの距離（メートル）
+	float m_cameraMaxDistance       = 22.9f;    //!< 一番引いたときの距離（メートル）
 
 	//! 真上から測った角度（度）。見下ろす角度は 90 からこの値を引いた角度
 	float m_cameraElevationDegrees  = 38.7f;
@@ -26,7 +26,7 @@ struct DebugValues
 	//! 回る速さ（ばねの強さ）。4倍にすると、追いつくまでの時間が半分になる
 	float m_cameraSpringConstant    = 8.8f;
 
-	bool  m_isCameraRotationEnabled = true;   //!< false なら、今の向きで止める
+	bool  m_isCameraRotationEnabled = true;    //!< false なら、今の向きで止める
 
 	//!@}
 	//--------------------------------------------------------------
@@ -60,27 +60,59 @@ struct DebugValues
 class DebugWindow
 {
 public:
+	//--------------------------------------------------------------
+	//! @name 初期化
+	//--------------------------------------------------------------
+	//!@{
+
 	//  DebugUI に Draw を登録する。2回目からは何もしない
 	static void Register();
+
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 取得
+	//--------------------------------------------------------------
+	//!@{
 
 	//  つまみの数字の取り出し
 	//! @return 読むだけの数字。書き換えるのは Draw のつまみだけ
 	static const DebugValues& GetValues();
 
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 設定
+	//--------------------------------------------------------------
+	//!@{
+
 	//  ウィンドウに出すロード時間を入れる
 	//! @param [in] loadMicroseconds タイトルからゲームまでのロードにかかった時間（マイクロ秒）
 	static void SetLoadTime(uint64_t loadMicroseconds);
 
+	//!@}
+
 private:
+	//--------------------------------------------------------------
+	//! @name 内部処理
+	//--------------------------------------------------------------
+	//!@{
+
 	//  ウィンドウの描画。F1 キーで見せる・隠すを切り替える
 	static void Draw();
+
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 状態値
+	//--------------------------------------------------------------
+	//!@{
 
 	//! Register 済みなら true。DebugUI には登録を消す関数がないため、2回登録しないための印
 	static bool        m_isRegistered;
 
-	static DebugValues m_values;            //!< つまみで動かす数字
-	static bool        m_isVisible;         //!< F1 キーで切り替える
+	static DebugValues m_values;       //!< つまみで動かす数字
+	static bool        m_isVisible;    //!< F1 キーで切り替える
 
 	//! 表示するだけの時間（マイクロ秒）。つまみではないため DebugValues に入れない
 	static uint64_t    m_loadMicroseconds;
+
+	//!@}
 };

@@ -3,12 +3,12 @@
 //! @brief クリアの画面 ClearScene の宣言
 //----------------------------------------------------------------------------
 #pragma once
-#include <memory>                         // 値メンバーの型 std::unique_ptr
-#include "system/IScene.h"                // 基底クラス SceneBase
+#include <memory>             // 値メンバーの型 std::unique_ptr
+#include "system/IScene.h"    // 基底クラス SceneBase
 #include "system/SceneClassFactory.h"
 // GameObject は使わないが、SceneBase の後片付けで GameObject の中身（完全な型）が必要
 #include "gameobject/gameobject.h"
-#include "system/CSprite.h"               // std::unique_ptr で持つ型 CSprite
+#include "system/CSprite.h"    // std::unique_ptr で持つ型 CSprite
 
 //============================================================================
 //! クリアの画面
@@ -22,8 +22,9 @@ public:
 	//--------------------------------------------------------------
 	//!@{
 
+	//! コピーで作れなくする
 	ClearScene(const ClearScene&) = delete;
-	ClearScene& operator = (const ClearScene&) = delete;
+	ClearScene& operator = (const ClearScene&) = delete;    //!< コピーで代入できなくする
 
 	//  画像は Init で作るため、ここでは何もしない
 	explicit ClearScene();
@@ -51,8 +52,15 @@ public:
 	//!@}
 
 private:
-	std::unique_ptr<CSprite> m_clearText;   //!< 「CLEAR」の文字
-	std::unique_ptr<CSprite> m_pressSpace;  //!< 「Press Space」の文字
+	//--------------------------------------------------------------
+	//! @name 所有する画像
+	//--------------------------------------------------------------
+	//!@{
+
+	std::unique_ptr<CSprite> m_clearText;     //!< 「CLEAR」の文字
+	std::unique_ptr<CSprite> m_pressSpace;    //!< 「Press Space」の文字
+
+	//!@}
 };
 
 REGISTER_CLASS(ClearScene)

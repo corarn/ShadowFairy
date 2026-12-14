@@ -15,17 +15,15 @@ namespace
 	//============================================================================
 	//!@{
 
-	// 大きさ（ピクセル）は、画像ファイルの大きさと同じ
-	constexpr const char* CLEAR_TEXT_PATH            = "assets/texture/Result/CLEAR.png";
-	constexpr int         CLEAR_TEXT_WIDTH_PIXELS    = 1024;
-	constexpr int         CLEAR_TEXT_HEIGHT_PIXELS   = 256;
-	constexpr float       CLEAR_TEXT_CENTER_Y_PIXELS = 300.0f;
+	constexpr const char* CLEAR_TEXT_PATH            = "assets/texture/Result/CLEAR.png";    //!< 「CLEAR」の文字の画像
+	constexpr int         CLEAR_TEXT_WIDTH_PIXELS    = 1024;                                 //!< 画像ファイルの幅と同じ
+	constexpr int         CLEAR_TEXT_HEIGHT_PIXELS   = 256;                                  //!< 画像ファイルの高さと同じ
+	constexpr float       CLEAR_TEXT_CENTER_Y_PIXELS = 300.0f;                               //!< 画面の縦の真ん中（360）より少し上
 
-	// 位置は、タイトルの画面の「Press Any Key」と同じ
-	constexpr const char* PRESS_SPACE_PATH            = "assets/texture/Result/Press_Space.png";
-	constexpr int         PRESS_SPACE_WIDTH_PIXELS    = 480;
-	constexpr int         PRESS_SPACE_HEIGHT_PIXELS   = 96;
-	constexpr float       PRESS_SPACE_CENTER_Y_PIXELS = 630.0f;
+	constexpr const char* PRESS_SPACE_PATH            = "assets/texture/Result/Press_Space.png";    //!< タイトルに戻る操作を知らせる文字
+	constexpr int         PRESS_SPACE_WIDTH_PIXELS    = 480;       //!< タイトルの「Press Any Key」と同じ幅
+	constexpr int         PRESS_SPACE_HEIGHT_PIXELS   = 96;        //!< タイトルの「Press Any Key」と同じ高さ
+	constexpr float       PRESS_SPACE_CENTER_Y_PIXELS = 630.0f;    //!< タイトルの画面の「Press Any Key」と同じ位置
 
 	//!@}
 

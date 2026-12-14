@@ -16,7 +16,7 @@ PS_IN main(in VS_IN In)
 {
     PS_IN Out;
 
-	matrix wvp;
+	matrix wvp;    // ワールド・ビュー・プロジェクションの3つをまとめた行列
 	wvp = mul(World, View);
 	wvp = mul(wvp, Projection);
 
@@ -28,7 +28,7 @@ PS_IN main(in VS_IN In)
     normalMatrix = transpose(normalMatrix);
 
 	float3 worldNormal = normalize(mul(In.Normal.xyz, normalMatrix));
-	float  moonLight   = saturate(dot(normalize(MOON_DIRECTION), worldNormal));
+	float  moonLight   = saturate(dot(normalize(MOON_DIRECTION), worldNormal));    // 月の光が当たる強さ。0〜1
 
 	// 色は頂点に入っているので、材質の色は使わない
 	Out.Diffuse.xyz = In.Diffuse.xyz * (MOON_COLOR * moonLight + NIGHT_AMBIENT);

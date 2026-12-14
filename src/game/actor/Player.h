@@ -3,10 +3,11 @@
 //! @brief 左右の手で1体ずつ動かすプレイヤー Player の宣言
 //----------------------------------------------------------------------------
 #pragma once
-#include "gameobject/gameobject.h"      // 基底クラス GameObject
-#include "game/common/Hp.h"             // 値メンバーの型 Hp
-#include "game/common/InputLayer.h"     // 値メンバーの型 PlayerSide
+#include "gameobject/gameobject.h"     // 基底クラス GameObject
+#include "game/common/Hp.h"            // 値メンバーの型 Hp
+#include "game/common/InputLayer.h"    // 値メンバーの型 PlayerSide
 
+//! 体と羽のモデル。ポインタで持つだけなので、完全な定義は system/CMeshRenderer.h にある
 class CMeshRenderer;
 
 //============================================================================
@@ -89,10 +90,10 @@ public:
 	//--------------------------------------------------------------
 	//!@{
 
-	// モデルの登録名。羽は羽ばたかせるため、体と別のモデルにする
+	//! 体のモデルの登録名。羽は羽ばたかせるため、体と別のモデルにする
 	static constexpr const char* MESH_KEY            = "player";
-	static constexpr const char* WING_LEFT_MESH_KEY  = "playerWingLeft";
-	static constexpr const char* WING_RIGHT_MESH_KEY = "playerWingRight";
+	static constexpr const char* WING_LEFT_MESH_KEY  = "playerWingLeft";     //!< 左の羽のモデルを登録する名前
+	static constexpr const char* WING_RIGHT_MESH_KEY = "playerWingRight";    //!< 右の羽のモデルを登録する名前
 
 	//! ふちを光らせるシェーダーの登録名
 	static constexpr const char* RIM_LIGHT_SHADER_KEY = "ShaderRimLight";
@@ -103,19 +104,48 @@ public:
 	//!@}
 
 private:
-	static Hp m_sharedHp;  //!< 2体で共有する HP
+	//--------------------------------------------------------------
+	//! @name 2体で共有する値
+	//--------------------------------------------------------------
+	//!@{
 
-	PlayerSide m_side = PlayerSide::Left;  //!< どちらの手で動かすか
+	static Hp m_sharedHp;    //!< 2体で共有する HP
 
-	CMeshRenderer* m_meshRenderer      = nullptr;  //!< 体。持ち主は MeshManager
-	CMeshRenderer* m_wingLeftRenderer  = nullptr;  //!< 左の羽。持ち主は MeshManager
-	CMeshRenderer* m_wingRightRenderer = nullptr;  //!< 右の羽。持ち主は MeshManager
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 設定値
+	//--------------------------------------------------------------
+	//!@{
 
-	float m_elapsedSeconds = 0.0f;  //!< 浮く動きと羽ばたきで、sin に入れる時間
+	PlayerSide m_side = PlayerSide::Left;    //!< どちらの手で動かすか
 
-	// 画面の奥と右の、ワールドでの向き。最初の値は、始めたときのカメラ（-Z から +Z を見る）に合わせる
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 借りている部品
+	//--------------------------------------------------------------
+	//!@{
+
+	CMeshRenderer* m_meshRenderer      = nullptr;    //!< 体。持ち主は MeshManager
+	CMeshRenderer* m_wingLeftRenderer  = nullptr;    //!< 左の羽。持ち主は MeshManager
+	CMeshRenderer* m_wingRightRenderer = nullptr;    //!< 右の羽。持ち主は MeshManager
+
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 状態値
+	//--------------------------------------------------------------
+	//!@{
+
+	float m_elapsedSeconds = 0.0f;    //!< 浮く動きと羽ばたきで、sin に入れる時間
+
+	//! 画面の奥の、ワールドでの向き。最初の値は、始めたときのカメラ（-Z から +Z を見る）に合わせる
 	Vector3 m_screenForward = Vector3(0.0f, 0.0f, 1.0f);
-	Vector3 m_screenRight   = Vector3(1.0f, 0.0f, 0.0f);
+	Vector3 m_screenRight   = Vector3(1.0f, 0.0f, 0.0f);    //!< 画面の右の、ワールドでの向き。最初の値の決め方は奥と同じ
+
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 内部処理
+	//--------------------------------------------------------------
+	//!@{
 
 	//  入力した向きへ進み、進む向きへ体を向ける
 	//! @param [in] deltaTimeMicroseconds 前のフレームからの経過時間（マイクロ秒）
@@ -128,4 +158,6 @@ private:
 	//  羽を付け根で回し、体にくっつけて描く
 	//! @param [in] bodyMatrix 体のワールド行列
 	void DrawWings(const Matrix4x4& bodyMatrix);
+
+	//!@}
 };

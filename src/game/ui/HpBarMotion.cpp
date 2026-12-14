@@ -13,7 +13,7 @@ namespace
 	//============================================================================
 	//!@{
 
-	//! ダメージを受けてから、白を止めておく時間
+	//! ダメージを受けてから、白を止めておく時間（0.4 秒）
 	constexpr uint64_t CHIP_HOLD_DURATION_MICROSECONDS = 400 * MICROSECONDS_PER_MILLISECOND;
 
 	constexpr float    SHOWN_FOLLOW_PER_SECOND         = 25.0f;    //!< 赤が追いつく速さ。大きいほど速い
@@ -32,7 +32,7 @@ void HpBarMotion::Update(float hpRatio, uint64_t deltaTimeMicroseconds)
 
 	// 赤はすばやく本当の HP に近づける
 	// exp で、このフレームで差を残す割合を出すと、フレームの長さが変わっても同じ速さで近づく
-	const float shownKeepRatio = std::exp(-SHOWN_FOLLOW_PER_SECOND * deltaTimeSeconds);
+	const float shownKeepRatio = std::exp(-SHOWN_FOLLOW_PER_SECOND * deltaTimeSeconds);    // 0〜1。フレームが長いほど小さい
 	m_shownRatio = hpRatio + (m_shownRatio - hpRatio) * shownKeepRatio;
 
 	// 白を止めている間は、残りの時間を減らすだけ
@@ -51,7 +51,7 @@ void HpBarMotion::Update(float hpRatio, uint64_t deltaTimeMicroseconds)
 	}
 
 	// 止め終わったら、白をゆっくり赤に近づける
-	const float chipKeepRatio = std::exp(-CHIP_FOLLOW_PER_SECOND * deltaTimeSeconds);
+	const float chipKeepRatio = std::exp(-CHIP_FOLLOW_PER_SECOND * deltaTimeSeconds);    // 赤より 1 に近く、ゆっくり縮む
 	m_chipRatio = m_shownRatio + (m_chipRatio - m_shownRatio) * chipKeepRatio;
 }
 

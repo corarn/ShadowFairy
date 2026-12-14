@@ -36,7 +36,7 @@ PS_IN main(in VS_IN In)
     normalMatrix = transpose(normalMatrix);
 
     float3 worldNormal = normalize(mul(In.Normal.xyz, normalMatrix));
-    float  moonLight   = saturate(dot(normalize(MOON_DIRECTION), worldNormal));
+    float  moonLight   = saturate(dot(normalize(MOON_DIRECTION), worldNormal));    // 月の光が当たる強さ。0〜1
 
     // 頂点の色は、石畳の画像に掛ける明るさ（PlayScene の FLOOR_COLOR）
     Out.Diffuse.xyz = In.Diffuse.xyz * (MOON_COLOR * moonLight + NIGHT_AMBIENT);

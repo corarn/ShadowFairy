@@ -14,7 +14,7 @@ PS_IN main(in VS_IN In)
 {
     PS_IN Out;
 
-	matrix wvp;
+	matrix wvp;    // ワールド・ビュー・プロジェクションの3つをまとめた行列
 	wvp = mul(World, View);
 	wvp = mul(wvp, Projection);
 

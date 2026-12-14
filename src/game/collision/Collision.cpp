@@ -26,7 +26,7 @@ void SeparatePlayers(Player* left, Player* right)
 
 	const float distance  = awayFromRight.Length();
 	const float radiusSum = Player::BODY_RADIUS * 2.0f;
-	const float overlap   = radiusSum - distance;
+	const float overlap   = radiusSum - distance;    // めり込んだ長さ（メートル）。0 以下なら離れている
 
 	if (overlap <= 0.0f)
 	{
@@ -71,7 +71,7 @@ bool IsRingHittingEnemy(RingWeapon* ringWeapon, Enemy* enemy)
 
 
 //----------------------------------------------------------------------------
-//! 敵がplayerにすり抜けたまま重なっていたら true（高さは見ない）。HP は減らさない
+//! 敵が player にすり抜けたまま重なっていたら true（高さは見ない）。HP は減らさない
 //----------------------------------------------------------------------------
 bool IsEnemyOverlappingPlayer(Enemy* enemy, Player* player)
 {

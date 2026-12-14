@@ -17,13 +17,12 @@ namespace
 	//============================================================================
 	//!@{
 
-	// 大きさ（ピクセル）は、画像ファイルの大きさと同じ
-	constexpr const char* FRAME_PATH          = "assets/texture/UI/hpbar_frame.png";
-	constexpr int         FRAME_WIDTH_PIXELS  = 404;
-	constexpr int         FRAME_HEIGHT_PIXELS = 64;
-	constexpr const char* GAUGE_PATH          = "assets/texture/UI/hpbar_gauge.png";
-	constexpr int         GAUGE_WIDTH_PIXELS  = 332;
-	constexpr int         GAUGE_HEIGHT_PIXELS = 18;
+	constexpr const char* FRAME_PATH          = "assets/texture/UI/hpbar_frame.png";    //!< 枠の画像
+	constexpr int         FRAME_WIDTH_PIXELS  = 404;                                    //!< 画像ファイルの幅と同じ
+	constexpr int         FRAME_HEIGHT_PIXELS = 64;                                     //!< 画像ファイルの高さと同じ
+	constexpr const char* GAUGE_PATH          = "assets/texture/UI/hpbar_gauge.png";    //!< ゲージの画像。色はマテリアルで付ける
+	constexpr int         GAUGE_WIDTH_PIXELS  = 332;                                    //!< 画像ファイルの幅と同じ
+	constexpr int         GAUGE_HEIGHT_PIXELS = 18;                                     //!< 画像ファイルの高さと同じ
 
 	//!@}
 	//============================================================================
@@ -31,9 +30,9 @@ namespace
 	//============================================================================
 	//!@{
 
-	// 枠は画面の上の真ん中に置く。左上のデバッグの表示と重ならない位置
-	constexpr float BAR_CENTER_Y_PIXELS          = 48.0f;  //!< 枠とゲージで同じ高さ
-	constexpr float GAUGE_OFFSET_IN_FRAME_PIXELS = 36.0f;  //!< 枠の左の端から、ゲージの左の端まで
+	//! 枠とゲージの真ん中の y。画面の上の真ん中に置き、左上のデバッグの表示と重ならないようにする
+	constexpr float BAR_CENTER_Y_PIXELS          = 48.0f;
+	constexpr float GAUGE_OFFSET_IN_FRAME_PIXELS = 36.0f;    //!< 枠の左の端から、ゲージの左の端まで
 
 	//!@}
 	//============================================================================
@@ -41,16 +40,15 @@ namespace
 	//============================================================================
 	//!@{
 
-	// 色が変わる境目の、HP の残りの割合
-	constexpr float WARNING_RATIO = 0.5f;  //!< これ以下で注意の色（黄）
-	constexpr float DANGER_RATIO  = 0.2f;  //!< これ以下で危ない色（赤）
+	constexpr float WARNING_RATIO = 0.5f;    //!< HP の残りの割合がこれ以下で、注意の色（黄）にする
+	constexpr float DANGER_RATIO  = 0.2f;    //!< HP の残りの割合がこれ以下で、危ない色（赤）にする
 
 	//! 色が移り変わるのにかける時間。0.5 秒は画面で見て決めた値
 	constexpr uint64_t COLOR_CHANGE_DURATION_MICROSECONDS = 500 * MICROSECONDS_PER_MILLISECOND;
 
-	constexpr Color HEALTHY_COLOR(0.27f, 0.86f, 0.35f, 1.0f);  // 緑
-	constexpr Color WARNING_COLOR(0.94f, 0.82f, 0.24f, 1.0f);  // 黄
-	constexpr Color DANGER_COLOR (0.90f, 0.24f, 0.24f, 1.0f);  // 赤
+	constexpr Color HEALTHY_COLOR(0.27f, 0.86f, 0.35f, 1.0f);    //!< 緑
+	constexpr Color WARNING_COLOR(0.94f, 0.82f, 0.24f, 1.0f);    //!< 黄
+	constexpr Color DANGER_COLOR (0.90f, 0.24f, 0.24f, 1.0f);    //!< 赤。敵の HP バーと同じ色
 
 	//!@}
 
@@ -111,13 +109,13 @@ void HpBar::Draw(uint64_t /*deltaTimeMicroseconds*/)
 
 	const Vector3 rotation(0.0f, 0.0f, 0.0f);
 
-	const float frameCenterX = SCREEN_WIDTH / 2.0f;
+	const float frameCenterX = SCREEN_WIDTH / 2.0f;    // 画面の横の真ん中
 	m_frame->Draw(Vector3(1.0f, 1.0f, 1.0f), rotation, Vector3(frameCenterX, BAR_CENTER_Y_PIXELS, 0.0f));
 
 	// シェーダーで「画像の色 × Diffuse」を描くため、ゲージの色はマテリアルの Diffuse で付ける
 	MATERIAL gaugeMaterial;
-	gaugeMaterial.Diffuse       = m_shownColor;
-	gaugeMaterial.TextureEnable = TRUE;
+	gaugeMaterial.Diffuse       = m_shownColor;    // HP の割合で、緑・黄・赤の間を移る色
+	gaugeMaterial.TextureEnable = TRUE;            // FALSE だと、画像を使わずに Diffuse の色だけで塗る
 	m_gauge->ModifyMtrl(gaugeMaterial);
 
 	// CSprite は真ん中を中心に縮むため、縮めた幅の半分だけ右に置き、左の端をそろえる

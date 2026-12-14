@@ -3,15 +3,15 @@
 //! @brief タイトルの画面 TitleScene の宣言
 //----------------------------------------------------------------------------
 #pragma once
-#include <array>                              // 値メンバーの型 std::array
-#include <memory>                             // 値メンバーの型 std::unique_ptr
-#include "system/IScene.h"                    // 基底クラス SceneBase
+#include <array>              // 値メンバーの型 std::array
+#include <memory>             // 値メンバーの型 std::unique_ptr
+#include "system/IScene.h"    // 基底クラス SceneBase
 #include "system/SceneClassFactory.h"
 // GameObject は使わないが、SceneBase の後片付けで GameObject の中身（完全な型）が必要
 #include "gameobject/gameobject.h"
-#include "system/CSprite.h"                   // std::unique_ptr で持つ型 CSprite
-#include "game/effect/FloatingLights.h"       // 値メンバーの型 FloatingLights
-#include "game/common/AverageTimer.h"         // 値メンバーの型 AverageTimer
+#include "system/CSprite.h"                // std::unique_ptr で持つ型 CSprite
+#include "game/effect/FloatingLights.h"    // 値メンバーの型 FloatingLights
+#include "game/common/AverageTimer.h"      // 値メンバーの型 AverageTimer
 
 //============================================================================
 //! タイトルの画面
@@ -26,8 +26,9 @@ public:
 	//--------------------------------------------------------------
 	//!@{
 
+	//! コピーで作れなくする
 	TitleScene(const TitleScene&) = delete;
-	TitleScene& operator = (const TitleScene&) = delete;
+	TitleScene& operator = (const TitleScene&) = delete;    //!< コピーで代入できなくする
 
 	//  画像は Init で作るため、ここでは何もしない
 	explicit TitleScene();
@@ -58,24 +59,33 @@ public:
 	static constexpr int BUTTON_COUNT = 4;
 
 private:
+	//--------------------------------------------------------------
+	//! @name ボタンの画面の絵
+	//--------------------------------------------------------------
+	//!@{
+
 	//! 羽のない猫の背景。羽は別の画像で重ねる
 	std::unique_ptr<CSprite> m_background;
 
-	// 左右の羽と、光った羽。光った羽の濃さを変えて、羽を光らせる
-	std::unique_ptr<CSprite> m_wingLeft;
-	std::unique_ptr<CSprite> m_wingRight;
-	std::unique_ptr<CSprite> m_wingLeftGlow;
-	std::unique_ptr<CSprite> m_wingRightGlow;
+	std::unique_ptr<CSprite> m_wingLeft;         //!< 左の羽
+	std::unique_ptr<CSprite> m_wingRight;        //!< 右の羽
+	std::unique_ptr<CSprite> m_wingLeftGlow;     //!< 光った左の羽。濃さを変えて、羽を光らせる
+	std::unique_ptr<CSprite> m_wingRightGlow;    //!< 光った右の羽。濃さを変えて、羽を光らせる
 
-	std::unique_ptr<CSprite> m_eyesClosed;  //!< 目を閉じた絵。一瞬だけ重ねて、まばたきにする
+	std::unique_ptr<CSprite> m_eyesClosed;    //!< 目を閉じた絵。一瞬だけ重ねて、まばたきにする
 
-	// ボタンの画面の光の粒
-	FloatingLights m_ambientLights;  //!< 画面全体
-	FloatingLights m_wingSparkles;   //!< 羽のまわり
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 光の粒
+	//--------------------------------------------------------------
+	//!@{
 
-	// 最初の絵に重ねる光の粒。猫の場所がボタンの画面と違うため、別に持つ
-	FloatingLights m_splashLights;        //!< 画面全体
-	FloatingLights m_splashWingSparkles;  //!< 羽のまわり
+	FloatingLights m_ambientLights;    //!< ボタンの画面全体に出す光の粒
+	FloatingLights m_wingSparkles;     //!< ボタンの画面で、羽のまわりに出す光の粒
+
+	//! 最初の絵で、画面全体の光の粒。猫の場所がボタンの画面と違うため、別に持つ
+	FloatingLights m_splashLights;
+	FloatingLights m_splashWingSparkles;    //!< 最初の絵で、羽のまわりに出す光の粒
 
 	//! 光の粒を描く時間の平均。インスタンシングの前後で速さを比べるために測り、120 フレームごとに出す
 	AverageTimer m_lightsDrawTimer
@@ -83,30 +93,48 @@ private:
 		"FloatingLights draw (410 lights)", 120
 	};
 
+	//!@}
+	//--------------------------------------------------------------
+	//! @name ボタン
+	//--------------------------------------------------------------
+	//!@{
+
 	//! 選んでいるボタンに重ねる枠。1枚を、どのボタンにも使う
 	std::unique_ptr<CSprite> m_choiceFrame;
 
 	//! ボタンの文字。上から、スタート・設定・操作説明・終了
 	std::array<std::unique_ptr<CSprite>, BUTTON_COUNT> m_labels;
 
-	int m_selectedButton = 0;  //!< 選んでいるボタンの番号。0 が一番上
+	int m_selectedButton = 0;    //!< 選んでいるボタンの番号。0 が一番上
 
-	std::unique_ptr<CSprite> m_intro;  //!< 猫のアップ
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 演出の絵
+	//--------------------------------------------------------------
+	//!@{
 
-	// 猫のアップの上の文字。出る時間をずらすため、2枚に分ける
+	std::unique_ptr<CSprite> m_intro;    //!< 猫のアップ
+
+	//! 猫のアップに重ねるロゴ。サブタイトルと出る時間をずらすため、2枚に分ける
 	std::unique_ptr<CSprite> m_introLogo;
-	std::unique_ptr<CSprite> m_introSubtitle;
+	std::unique_ptr<CSprite> m_introSubtitle;    //!< 猫のアップに重ねるサブタイトル
 
-	// 最初の絵と「Press Any Key」
-	std::unique_ptr<CSprite> m_splash;
-	std::unique_ptr<CSprite> m_pressAnyKey;
+	std::unique_ptr<CSprite> m_splash;         //!< 最初の絵
+	std::unique_ptr<CSprite> m_pressAnyKey;    //!< 最初の絵に重ねる「Press Any Key」
 
-	float m_elapsedSeconds   = 0.0f;   //!< 画面が始まってからの秒。光る枠などの sin に使う
-	bool  m_hasPressedAnyKey = false;  //!< 最初の絵で、もうキーを押したか
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 状態値
+	//--------------------------------------------------------------
+	//!@{
+
+	float m_elapsedSeconds   = 0.0f;     //!< 画面が始まってからの秒。光る枠などの sin に使う
+	bool  m_hasPressedAnyKey = false;    //!< 最初の絵で、もうキーを押したか
 
 	//! キーを押してからの秒。演出の切り替えのタイミングは、全部この値で決める
 	float m_introSeconds     = 0.0f;
 
+	//!@}
 	//--------------------------------------------------------------
 	//! @name Update から呼ぶ関数
 	//--------------------------------------------------------------
@@ -146,11 +174,17 @@ private:
 	void DrawSplash();
 
 	//!@}
+	//--------------------------------------------------------------
+	//! @name 判定
+	//--------------------------------------------------------------
+	//!@{
 
 	//  猫のアップが消えきったかを判定する。消えきるまでは、ボタンを選ばせない
 	//! @retval true  消えきった
 	//! @retval false まだキーを押していないか、演出の途中
 	bool IsIntroFinished() const;
+
+	//!@}
 };
 
 REGISTER_CLASS(TitleScene)

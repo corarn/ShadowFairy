@@ -13,7 +13,8 @@ namespace
 	//============================================================================
 	//!@{
 
-	//! これより小さい傾きは 0 にする。手を離していても、PS5 は最大 0.05（50/1000）、Xbox は約 0.066（2163/32767）の傾きが出る
+	//! これより小さい傾きは 0 にする
+	//! 手を離していても傾きが出る。PS5 は最大 0.05（50/1000）、Xbox は約 0.066（2163/32767）
 	//! ほかの人のコントローラーでも、触っていないのにプレイヤーが歩かないよう、測った値より大きい 0.2 にした
 	constexpr float STICK_DEAD_ZONE = 0.2f;
 
@@ -25,10 +26,10 @@ namespace
 	//============================================================================
 	//!@{
 
-	//! ここを変えると、全部の機種のコントローラーで割り当てが変わる
+	//! 決定のボタン。PS5 は ×、Xbox は A。ここを変えると、全部の機種で割り当てが変わる
 	constexpr PadButton DECIDE_BUTTON    = PadButton::South;
-	constexpr PadButton MENU_UP_BUTTON   = PadButton::DpadUp;
-	constexpr PadButton MENU_DOWN_BUTTON = PadButton::DpadDown;
+	constexpr PadButton MENU_UP_BUTTON   = PadButton::DpadUp;      //!< メニューの上。十字キーの上
+	constexpr PadButton MENU_DOWN_BUTTON = PadButton::DpadDown;    //!< メニューの下。十字キーの下
 
 	//!@}
 	//============================================================================
@@ -38,22 +39,21 @@ namespace
 
 	constexpr int KEYBOARD_KEY_COUNT = 256;    //!< DirectInput で見分けるキーの数。DIK_ の番号は 0〜255
 
-	// 決定とメニューのキー
-	constexpr int DECIDE_KEY    = DIK_SPACE;
-	constexpr int MENU_UP_KEY   = DIK_UP;
-	constexpr int MENU_DOWN_KEY = DIK_DOWN;
+	constexpr int DECIDE_KEY    = DIK_SPACE;    //!< 決定のキー
+	constexpr int MENU_UP_KEY   = DIK_UP;       //!< メニューの上のキー
+	constexpr int MENU_DOWN_KEY = DIK_DOWN;     //!< メニューの下のキー
 
-	// 左手のプレイヤーのキー
+	//! 左手のプレイヤーで、画面の奥へ進むキー
 	constexpr int LEFT_SIDE_UP_KEY    = DIK_W;
-	constexpr int LEFT_SIDE_DOWN_KEY  = DIK_S;
-	constexpr int LEFT_SIDE_LEFT_KEY  = DIK_A;
-	constexpr int LEFT_SIDE_RIGHT_KEY = DIK_D;
+	constexpr int LEFT_SIDE_DOWN_KEY  = DIK_S;    //!< 画面の手前へ進むキー
+	constexpr int LEFT_SIDE_LEFT_KEY  = DIK_A;    //!< 画面の左へ進むキー
+	constexpr int LEFT_SIDE_RIGHT_KEY = DIK_D;    //!< 画面の右へ進むキー
 
-	// 右手のプレイヤーのキー。メニューの上下と同じキーを使う
+	//! 右手のプレイヤーで、画面の奥へ進むキー。右手のキーは、メニューの上下と同じキーを使う
 	constexpr int RIGHT_SIDE_UP_KEY    = DIK_UP;
-	constexpr int RIGHT_SIDE_DOWN_KEY  = DIK_DOWN;
-	constexpr int RIGHT_SIDE_LEFT_KEY  = DIK_LEFT;
-	constexpr int RIGHT_SIDE_RIGHT_KEY = DIK_RIGHT;
+	constexpr int RIGHT_SIDE_DOWN_KEY  = DIK_DOWN;     //!< 画面の手前へ進むキー
+	constexpr int RIGHT_SIDE_LEFT_KEY  = DIK_LEFT;     //!< 画面の左へ進むキー
+	constexpr int RIGHT_SIDE_RIGHT_KEY = DIK_RIGHT;    //!< 画面の右へ進むキー
 
 	//!@}
 
@@ -200,7 +200,7 @@ Vector2 InputLayer::ApplyDeadZone(const Vector2& stick) const
 
 	// STICK_DEAD_ZONE の傾きで 0、端まで倒して 1 になるように直す
 	// 斜めに端まで倒すと 1 を超える機種があるため、1 で止める
-	float strength = (length - STICK_DEAD_ZONE) / (STICK_MAX_TILT - STICK_DEAD_ZONE);
+	float strength = (length - STICK_DEAD_ZONE) / (STICK_MAX_TILT - STICK_DEAD_ZONE);    // 傾き 0.6 なら 0.5
 	if (strength > 1.0f)
 	{
 		strength = 1.0f;

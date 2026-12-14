@@ -4,11 +4,11 @@
 //! @detail 光の粒・花びら・蝶など、広場の空中に浮かぶ粒で共通する処理をまとめます。
 //----------------------------------------------------------------------------
 #pragma once
-#include <vector>                   // 値メンバーの型 std::vector
-#include <d3d11.h>                  // 値メンバーの型 ID3D11VertexShader など
-#include <wrl/client.h>             // 値メンバーの型 Microsoft::WRL::ComPtr
-#include "system/CommonTypes.h"     // 値メンバーの型 Vector3・Color
-#include "system/CTexture.h"        // 値メンバーの型 CTexture
+#include <vector>                  // 値メンバーの型 std::vector
+#include <d3d11.h>                 // 値メンバーの型 ID3D11VertexShader など
+#include <wrl/client.h>            // 値メンバーの型 Microsoft::WRL::ComPtr
+#include "system/CommonTypes.h"    // 値メンバーの型 Vector3・Color
+#include "system/CTexture.h"       // 値メンバーの型 CTexture
 
 //============================================================================
 //! 広場（ワールド座標、メートル）に浮かぶ粒の基底クラス
@@ -19,7 +19,19 @@
 class WorldParticles
 {
 public:
+	//--------------------------------------------------------------
+	//! @name 初期化と後片付け
+	//--------------------------------------------------------------
+	//!@{
+
+	//  派生クラスで継承して使うため、virtual にする
 	virtual ~WorldParticles() = default;
+
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 更新と描画
+	//--------------------------------------------------------------
+	//!@{
 
 	//  全部の粒の経過時間を進め、寿命が来た粒を出し直し、動かす
 	//! @param [in] deltaTimeSeconds 前のフレームからの経過時間（秒）
@@ -30,8 +42,16 @@ public:
 	//! @detail 粒を建物に隠すため、3D の物を描いて深度が決まった後に呼びます。
 	void Draw(const Matrix4x4& viewMatrix);
 
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 初期化と後片付け
+	//--------------------------------------------------------------
+	//!@{
+
 	//  GPU に作ったものを手放す
 	void Dispose();
+
+	//!@}
 
 protected:
 	//--------------------------------------------------------------
@@ -40,8 +60,8 @@ protected:
 	//--------------------------------------------------------------
 	enum class ParticleBlend
 	{
-		Additive,    //!< 加算。重なるほど明るく光る
-		AlphaBlend,  //!< 下の色に、透明度のぶんだけ重ねる
+		Additive,      //!< 加算。重なるほど明るく光る
+		AlphaBlend,    //!< 下の色に、透明度のぶんだけ重ねる
 	};
 
 	//--------------------------------------------------------------
@@ -49,10 +69,10 @@ protected:
 	//--------------------------------------------------------------
 	struct Particle
 	{
-		Vector3 m_position = Vector3(0.0f, 0.0f, 0.0f);  //!< 中心の位置
-		float   m_size     = 0.0f;                           //!< 四角形の1辺の長さ（メートル）
-		Color   m_color    = Color(1.0f, 1.0f, 1.0f, 1.0f);  //!< 色だけを使う。濃さは m_alpha
-		float   m_alpha    = 0.0f;                           //!< 濃さ
+		Vector3 m_position = Vector3(0.0f, 0.0f, 0.0f);        //!< 中心の位置（メートル）
+		float   m_size     = 0.0f;                             //!< 四角形の1辺の長さ（メートル）
+		Color   m_color    = Color(1.0f, 1.0f, 1.0f, 1.0f);    //!< 色だけを使う。濃さは m_alpha
+		float   m_alpha    = 0.0f;                             //!< 濃さ
 
 		//! 画面の中で回す角度。カメラから見て、時計の針のように回る
 		float m_rotationRadians = 0.0f;
@@ -60,9 +80,14 @@ protected:
 		//! 横幅の倍率。縮めると、裏返る、または羽ばたくように見える
 		float m_widthScale      = 1.0f;
 
-		float m_ageSeconds  = 0.0f;  //!< 出てからの時間。基底クラスで進める
-		float m_lifeSeconds = 1.0f;  //!< 寿命。派生クラスの Respawn で決める
+		float m_ageSeconds  = 0.0f;    //!< 出てからの時間（秒）。基底クラスで進める
+		float m_lifeSeconds = 1.0f;    //!< 寿命（秒）。派生クラスの Respawn で決める
 	};
+
+	//--------------------------------------------------------------
+	//! @name 派生クラスから呼ぶ処理
+	//--------------------------------------------------------------
+	//!@{
 
 	//  粒と GPU に送る準備を作る。派生クラスの Init から呼ぶ
 	//! @param [in] count       粒の数
@@ -101,6 +126,12 @@ protected:
 		float maxHeight
 	);
 
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 派生クラスで決める動き
+	//--------------------------------------------------------------
+	//!@{
+
 	//  index 番目を、出たばかりの粒にする
 	//! @param [in] index 粒の番号
 	//! @detail 経過時間は基底クラスで 0 にしてから呼びます。寿命・大きさ・色も派生クラスで決めます。
@@ -112,6 +143,8 @@ protected:
 	//! @detail 出し直した直後にも呼びます。
 	virtual void Move(int index, float deltaTimeSeconds) = 0;
 
+	//!@}
+
 private:
 	//--------------------------------------------------------------
 	//! GPU に送る粒1つぶんの値
@@ -119,31 +152,48 @@ private:
 	//--------------------------------------------------------------
 	struct InstanceData
 	{
-		Vector3 m_center          = Vector3(0.0f, 0.0f, 0.0f);      //!< 中心の位置
-		float   m_size            = 0.0f;                           //!< 四角形の1辺の長さ
-		Color   m_color           = Color(1.0f, 1.0f, 1.0f, 1.0f);  //!< 色と濃さ
-		float   m_rotationRadians = 0.0f;                           //!< 画面の中で回す角度
-		float   m_widthScale      = 1.0f;                           //!< 横幅の倍率
-		Vector2 m_padding         = Vector2(0.0f, 0.0f);            //!< 16 バイトにそろえるための空き
+		Vector3 m_center          = Vector3(0.0f, 0.0f, 0.0f);        //!< 中心の位置（メートル）
+		float   m_size            = 0.0f;                             //!< 四角形の1辺の長さ（メートル）
+		Color   m_color           = Color(1.0f, 1.0f, 1.0f, 1.0f);    //!< 色と濃さ
+		float   m_rotationRadians = 0.0f;                             //!< 画面の中で回す角度
+		float   m_widthScale      = 1.0f;                             //!< 横幅の倍率
+		Vector2 m_padding         = Vector2(0.0f, 0.0f);              //!< 16 バイトにそろえるための空き
 	};
 
-	std::vector<Particle> m_particles;      //!< 全部の粒
-	std::vector<InstanceData> m_instances;  //!< 毎フレーム作り直さないよう、持っておく
+	//--------------------------------------------------------------
+	//! @name 粒と画像
+	//--------------------------------------------------------------
+	//!@{
 
-	CTexture m_texture;  //!< 1つの派生クラスの粒は、全部同じ画像
+	std::vector<Particle> m_particles;        //!< 全部の粒
+	std::vector<InstanceData> m_instances;    //!< 毎フレーム作り直さないよう、持っておく
 
-	ParticleBlend m_blend = ParticleBlend::Additive;  //!< 粒の重ね方
+	CTexture m_texture;    //!< 1つの派生クラスの粒は、全部同じ画像
 
-	// インスタンシングで描くためのシェーダーとバッファ
-	// CShader では頂点バッファを使う前提なので、自分で持つ
+	ParticleBlend m_blend = ParticleBlend::Additive;    //!< 粒の重ね方
+
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 所有する Direct3D のリソース
+	//--------------------------------------------------------------
+	//!@{
+
+	//! インスタンシングで描く頂点シェーダー
+	//! CShader では頂点バッファを使う前提なので、シェーダーとバッファは自分で持つ
 	Microsoft::WRL::ComPtr<ID3D11VertexShader>       m_vertexShader;
-	Microsoft::WRL::ComPtr<ID3D11PixelShader>        m_pixelShader;
-	Microsoft::WRL::ComPtr<ID3D11Buffer>             m_instanceBuffer;
-	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_instanceView;
+	Microsoft::WRL::ComPtr<ID3D11PixelShader>        m_pixelShader;       //!< インスタンシングで描くピクセルシェーダー
+	Microsoft::WRL::ComPtr<ID3D11Buffer>             m_instanceBuffer;    //!< 全部の粒の値を入れて GPU に送るバッファ
+	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_instanceView;      //!< シェーダーから m_instanceBuffer を読むためのビュー
 
 	//! 深度は比べるが、書き込まない設定
 	//! 書き込むと、手前の粒の透明なすみで、奥の粒が四角く消える
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_depthTestOnlyState;
+
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 内部処理
+	//--------------------------------------------------------------
+	//!@{
 
 	//  経過時間を 0 にしてから、派生クラスの Respawn を呼ぶ
 	//! @param [in] index 粒の番号
@@ -151,4 +201,6 @@ private:
 
 	//  シェーダー・バッファ・深度の設定を作る
 	void CreateGpuResources();
+
+	//!@}
 };
