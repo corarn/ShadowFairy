@@ -1,4 +1,8 @@
-﻿#include "PlayScene.h"
+﻿//----------------------------------------------------------------------------
+//! @file  PlayScene.cpp
+//! @brief 遊ぶ画面 PlayScene の実装
+//----------------------------------------------------------------------------
+#include "PlayScene.h"
 #include "system/meshmanager.h"
 #include "system/CGmdlMesh.h"
 #include "system/CGmdlMeshRenderer.h"
@@ -18,44 +22,70 @@
 #include "game/common/ShaderKeys.h"
 #include "game/debug/DebugWindow.h"
 #include "system/AudioEngine.h"
-#include "system/scenemanager.h"   // SceneManager::SetCurrentScene
+#include "system/scenemanager.h"
 #include <iostream>
 #include <chrono>
 #include <string>
 
 namespace
 {
-	// 羽なし体
+	//============================================================================
+	//! @name プレイヤー
+	//============================================================================
+	//!@{
+
+	//! 羽のない体のモデル
 	constexpr const char* PLAYER_MODEL_PATH            = "assets/model/ShadowFairy_R5/ShadowFairy_R5_Body.gmdl";
-	// 羽は付け根が原点なので、回すと付け根が軸になる
+
+	// 羽のモデルは付け根が原点なので、回すと付け根が軸になる
 	constexpr const char* PLAYER_WING_LEFT_MODEL_PATH  = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingL.gmdl";
 	constexpr const char* PLAYER_WING_RIGHT_MODEL_PATH = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingR.gmdl";
-	
-	// レイヤー：0=背景 1=敵 2=プレイヤー 3=UI
+
+	//! プレイヤーを置くレイヤー。0 が背景、1 が敵、2 がプレイヤー、3 が UI
 	constexpr int PLAYER_LAYER = 2;
 
-	// 原点をはさんで左右に置く
+	//! 始めにプレイヤーを置く位置。原点をはさんで、左右にこの距離だけ離す
 	constexpr float PLAYER_START_OFFSET_X = 2.0f;
+
+	//!@}
+	//============================================================================
+	//! @name リングと敵
+	//============================================================================
+	//!@{
 
 	constexpr const char* RING_MODEL_PATH = "assets/model/obj/cylinder.gmdl";
 	constexpr int         RING_LAYER      = 2;
 
-	// 敵モデル
 	constexpr const char* ENEMY_MODEL_PATH = "assets/model/enemy01_model/enemy01.gmdl";
 
-	// 地面は一番奥（先に描いて上から塗り重ねる）
+	//!@}
+	//============================================================================
+	//! @name ステージと UI
+	//============================================================================
+	//!@{
+
+	//! ステージは一番奥のレイヤーに置き、先に描いて、上から塗り重ねる
 	constexpr int FIELD_LAYER = 0;
 
-	// HPバーは一番手前（3D を全部描いた後に重ねる）
+	//! HP バーは一番手前のレイヤーに置き、3D の物を全部描いた後に重ねる
 	constexpr int HP_BAR_LAYER = 3;
 
-	// ステージの床の明るさと、円のなめらかさ
-	// 色は大理石の画像で決まるので、ここは画像に掛ける明るさ。月の光が強いので 1.0 だと床が白く飛ぶ。暗すぎると黒いプレイヤーが床に溶けるので、大理石が明るい灰色に見えるくらいにした
+	//! 床の明るさ。色は大理石の画像で決まるため、画像に掛ける明るさにする
+	//! 月の光が強いため、1.0 では床が白く飛ぶ。暗すぎると、黒いプレイヤーが床に溶け込んで見えない
+	//! 大理石が明るい灰色に見えるくらいにした
 	const Color   FLOOR_COLOR    = Color(0.25f, 0.25f, 0.25f, 1.0f);
-	constexpr int FLOOR_DIVISION = 64;                                  // ふちの角の数
+	constexpr int FLOOR_DIVISION = 64;                                  //!< 床のふちの角の数
 
-	// 広場全体の光の粒。タイトルの AMBIENT_LIGHTS を、1m＝約100ピクセル（プレイ画面の写真から目で測った値）でメートルに直した
-	// 数と濃さは、タイトルのまま広さに合わせた 300個・0.35〜0.9 だと雪に見えたので、半分の数と薄めの濃さにして落ち着かせた
+	//!@}
+	//============================================================================
+	//! @name 広場に浮かぶ粒
+	//============================================================================
+	//!@{
+
+	//! 広場全体の光の点
+	//! @detail タイトルの AMBIENT_LIGHTS を、1m = 約 100 ピクセル（プレイの画面の写真から目で測った値）でメートルに直しました。
+	//!         数と濃さを、タイトルのまま広さに合わせた 300 個・0.35〜0.9 にすると、雪に見えました。
+	//!         そのため、数を半分にし、濃さを薄めにして落ち着かせています。
 	constexpr WorldFloatingLights::Settings AMBIENT_LIGHTS =
 	{
 		.m_count                 = 150,
@@ -78,7 +108,7 @@ namespace
 		.m_maxLifeSeconds        = 10.0f,
 	};
 
-	// 空中でまたたく星。多いとまたたきではなく、ちらつきに見えるので、光の点より少なくする
+	//! 空中でまたたく星。多いと、またたきではなく、ちらつきに見えるため、光の点より少なくする
 	constexpr TwinklingStars::Settings TWINKLING_STARS =
 	{
 		.m_count          = 60,
@@ -95,7 +125,7 @@ namespace
 		.m_maxLifeSeconds = 2.0f,
 	};
 
-	// 上から落ちてくる花びら。多いと敵が見えにくくなるので少なめ
+	//! 上から落ちてくる花びら。多いと敵が見えにくくなるため、少なめにする
 	constexpr FallingPetals::Settings FALLING_PETALS =
 	{
 		.m_count                   = 40,
@@ -122,7 +152,7 @@ namespace
 		.m_maxLifeSeconds          = 12.0f,
 	};
 
-	// 広場をふらふら飛ぶ光る蝶。目を引くので、数は少なく（多いとプレイヤーや敵から目がそれる）
+	//! 広場をふらふら飛ぶ光る蝶。目を引くため、数は少なくする。多いと、プレイヤーや敵から目がそれる
 	constexpr FlutteringButterflies::Settings FLUTTERING_BUTTERFLIES =
 	{
 		.m_count                   = 10,
@@ -150,61 +180,78 @@ namespace
 		.m_minLifeSeconds          = 10.0f,
 		.m_maxLifeSeconds          = 20.0f,
 	};
-}
 
-// static メンバーの実体（クラスの中は宣言だけ）
+	//!@}
+
+}    // namespace
+
+// .h で宣言した static メンバー変数の実体
 bool PlayScene::m_isResourceLoaded = false;
 
+//----------------------------------------------------------------------------
+//! 何もしない。物は Init で作る
+//----------------------------------------------------------------------------
 PlayScene::PlayScene()
 {
 }
 
+//----------------------------------------------------------------------------
+//! モデルとシェーダーを読み込み、ステージ・プレイヤー・リング・カメラ・UI・広場の粒を作る
+//----------------------------------------------------------------------------
 void PlayScene::Init()
 {
-	const auto startTime = std::chrono::steady_clock::now();  // ロード全体の測り始め
+	//--------------------------------------------------------------
+	// 読み込み。ステージを作り終わるまでの時間を測り、DebugWindow に出す
+	//--------------------------------------------------------------
+	const auto startTime = std::chrono::steady_clock::now();
 	LoadResources();
 
-	// 調整用のウィンドウ（2回目のプレイでは登録しない）
+	// 調整用のウィンドウ。2回目のプレイでは登録しない
 	DebugWindow::Register();
 
-	// ゲームの曲
 	AudioEngine::PlayBgm(L"game.wav");
 
-	// もう一度遊んだとき、前のプレイの減った HP で始まらないように
+	// もう一度遊んだときに、前のプレイで減った HP で始まらないようにする
 	Player::RefillSharedHp();
 
-	// 地面（生成後に渡す設定がないので返り値は使わない）
+	// ステージは、作った後に渡す設定がないため、戻り値を使わない
 	AddGameObject<Field>(FIELD_LAYER);
-	const auto endTime = std::chrono::steady_clock::now();  // 測り終わり
+	const auto endTime = std::chrono::steady_clock::now();
 	const uint64_t elapsedMicroseconds = std::chrono::duration_cast<std::chrono::microseconds>(endTime - startTime).count();
 	DebugWindow::SetLoadTime(elapsedMicroseconds);
 
-	// 左手用のプレイヤー（addGameObject の中で init は済んでいる）
+	//--------------------------------------------------------------
+	// プレイヤー・カメラ・リング・敵
+	//--------------------------------------------------------------
+	// 左手で動かすプレイヤー。AddGameObject の中で Init は済んでいる
 	m_leftPlayer = AddGameObject<Player>(PLAYER_LAYER);
 	m_leftPlayer->SetSide(PlayerSide::Left);
 	m_leftPlayer->SetPosition(Vector3(
 		-PLAYER_START_OFFSET_X, 0.0f, 0.0f));
 
-	// 右手用のプレイヤー（違う側を渡すだけで別々に動く）
+	// 右手で動かすプレイヤー。左右の指定を変えるだけで、別々に動く
 	m_rightPlayer = AddGameObject<Player>(PLAYER_LAYER);
 	m_rightPlayer->SetSide(PlayerSide::Right);
 	m_rightPlayer->SetPosition(Vector3(
 		PLAYER_START_OFFSET_X, 0.0f, 0.0f));
 
-	// 2体がそろってからカメラを作る（コンストラクタで両方渡すため）
+	// カメラのコンストラクタに2体を渡すため、2体を作った後にカメラを作る
 	m_camera = std::make_unique<FollowCamera>(m_leftPlayer, m_rightPlayer);
 
-	// update より先に draw が呼ばれると、位置と注視点が (0,0,0) で落ちるので先に1回決める
+	// Update より先に Draw が呼ばれると、位置と注視点が (0, 0, 0) のままになり、プログラムが止まるため、先に1回決める
 	m_camera->Update(0);
 
-	// リングはプレイヤーの後に作る（SetPlayers に渡す2体が要る・更新順が後になり同じフレームの位置を読める）
+	// リングはプレイヤーの後に作る。SetPlayers に2体が必要なのと、
+	// 更新の順番がプレイヤーの後になり、同じフレームのプレイヤーの位置を読めるため
 	m_ring = AddGameObject<RingWeapon>(RING_LAYER);
 	m_ring->SetPlayers(m_leftPlayer, m_rightPlayer);
 
-	// 敵を出す係（敵そのものは update で出す）
+	// 敵そのものは、EnemySpawner の Update で出す
 	m_enemySpawner = std::make_unique<EnemySpawner>(this, m_leftPlayer, m_rightPlayer);
 
-	// 敵の HP バー
+	//--------------------------------------------------------------
+	// UI と広場の粒
+	//--------------------------------------------------------------
 	EnemyHpBar* enemyHpBar = AddGameObject<EnemyHpBar>(HP_BAR_LAYER);
 	enemyHpBar->SetEnemies(m_enemySpawner->GetEnemies());
 	enemyHpBar->SetCamera(m_camera.get());
@@ -216,44 +263,46 @@ void PlayScene::Init()
 	m_flutteringButterflies.Init(FLUTTERING_BUTTERFLIES);
 }
 
+//----------------------------------------------------------------------------
+//! 物を動かし、当たり判定を調べ、クリアとゲームオーバーを判定し、カメラを動かす
+//----------------------------------------------------------------------------
 void PlayScene::Update(uint64_t deltaTimeMicroseconds)
 {
 	UpdateGameObjects(deltaTimeMicroseconds);
 
-	// めり込みを離してからカメラに追わせる
+	// カメラで追う前に、重なった2体を離す
 	SeparatePlayers(m_leftPlayer, m_rightPlayer);
 
-	const Vector3 ringWeaponPos = m_ring->GetSRT().pos;  // 敵が倒れたときに飛ばす向きに使う
+	// 敵が倒れたときに飛ばす向きの計算に使う
+	const Vector3 ringWeaponPos = m_ring->GetSRT().pos;
 
-	// 審判に聞いて、答えを敵に渡す（倒れた敵は Dying になり、止まり終わってから消える）
+	// 当たり判定の関数で調べた結果を、敵に渡す。倒れた敵は Dying になり、ヒットストップの後に消える
 	for (Enemy* enemy : m_enemySpawner->GetEnemies())
 	{
 		const bool isRingHitting = IsRingHittingEnemy(m_ring, enemy);
 		enemy->UpdateRingHit(isRingHitting, ringWeaponPos);
 	}
 
-	// 倒れた敵を忘れて、足りないぶんを出す
 	m_enemySpawner->Update();
 
-	// 全部倒したらクリア
+	// クリアかゲームオーバーになったら、このシーンはもう画面に出ないため、この後のカメラは動かさない
 	if (m_enemySpawner->IsAllDefeated())
 	{
 		std::cout << "クリア" << std::endl;
 		SceneManager::SetCurrentScene("ClearScene");
-		return;  // このシーンはもう画面に出ないので、この先（カメラ）は回さない
+		return;
 	}
-	// 体力が0になったらゲームオーバー
 	if (Player::IsSharedHpEmpty())
 	{
 		std::cout << "ゲームオーバー" << std::endl;
 		SceneManager::SetCurrentScene("GameOverScene");
-		return;  // このシーンはもう画面に出ないので、この先（カメラ）は回さない
+		return;
 	}
 
-	// プレイヤーの後にカメラ（逆だと1フレーム前の位置を追う）
+	// カメラはプレイヤーの後に動かす。逆だと、1フレーム前のプレイヤーの位置を追う
 	m_camera->Update(deltaTimeMicroseconds);
 
-	// カメラが決まってから配る（プレイヤーは次のフレームで使う＝今見ている画面の向き）
+	// カメラが決まってから、画面の向きをプレイヤーに渡す。プレイヤーは次のフレームで、今見ている画面の向きを使う
 	const Vector3 screenForward = m_camera->ComputeScreenForward();
 	const Vector3 screenRight   = m_camera->ComputeScreenRight();
 	m_leftPlayer->SetCameraDirections(screenForward, screenRight);
@@ -268,18 +317,22 @@ void PlayScene::Update(uint64_t deltaTimeMicroseconds)
 	m_flutteringButterflies.Update(deltaTimeSeconds);
 }
 
+//----------------------------------------------------------------------------
+//! 3D の物、広場の粒、UI の順に描く
+//----------------------------------------------------------------------------
 void PlayScene::Draw(uint64_t deltaTimeMicroseconds)
 {
-	// ビュー行列と射影行列を GPU へ（これより前に描かない）
+	// ビュー行列と射影行列を GPU へ送る。これより前には描かない
 	m_camera->Draw();
 
-	// 全部このシェーダーで描く（オブジェクトごとに言い直さない）
+	// 3D の物は、全部このシェーダーで描く。違うシェーダーで描く物は、描いた後にこのシェーダーへ戻す
 	ShaderManager::getShader<CShader>(SHADER_3D_KEY)->SetGPU();
 
-	// 3D の物（地面〜プレイヤーとリング）
+	// 3D の物（ステージからプレイヤーとリングまで）
 	DrawGameObjects(deltaTimeMicroseconds, FIELD_LAYER, PLAYER_LAYER);
 
-	// 光の粒は 3D の後・UI の前（HpBar・EnemyHpBar が行列を 2D に書き換えるので、UI の後だと広場に出ない）
+	// 広場の粒は、3D の物の後、UI の前に描く
+	// HpBar と EnemyHpBar で行列を 2D に書き換えるため、UI の後に描くと広場に出ない
 	const Matrix4x4 viewMatrix = m_camera->GetViewMatrix();
 	m_ambientLights.Draw(viewMatrix);
 	m_twinklingStars.Draw(viewMatrix);
@@ -290,6 +343,9 @@ void PlayScene::Draw(uint64_t deltaTimeMicroseconds)
 	DrawGameObjects(deltaTimeMicroseconds, HP_BAR_LAYER, HP_BAR_LAYER);
 }
 
+//----------------------------------------------------------------------------
+//! 広場の粒が GPU に作ったものを手放す
+//----------------------------------------------------------------------------
 void PlayScene::Dispose()
 {
 	m_ambientLights.Dispose();
@@ -299,15 +355,21 @@ void PlayScene::Dispose()
 }
 
 
+//----------------------------------------------------------------------------
+//! モデルとシェーダーを読み込み、登録する。Init から1回だけ呼ぶ
+//----------------------------------------------------------------------------
 void PlayScene::LoadResources()
 {
-	// MeshManager と ShaderManager は次のプレイでも持ち続けているので、2回目からは読まない
+	// MeshManager と ShaderManager の中身は次のプレイでも残っているため、2回目からは読まない
 	if (m_isResourceLoaded)
 	{
 		return;
 	}
 
-	// 3Dモデル用の頂点ライティングシェーダー
+	//--------------------------------------------------------------
+	// シェーダー
+	//--------------------------------------------------------------
+	// 3D のモデルを、頂点ごとに光を当てて描くシェーダー
 	auto shader = std::make_unique<CShader>();
 	shader->Create("shader/vertexLightingVS.hlsl", "shader/vertexLightingPS.hlsl");
 	ShaderManager::RegisterShader<CShader>(SHADER_3D_KEY, std::move(shader));
@@ -345,6 +407,9 @@ void PlayScene::LoadResources()
 	CylinderDrawerInit();
 	Enemy::CreateWarningDepthState();
 
+	//--------------------------------------------------------------
+	// モデル
+	//--------------------------------------------------------------
 	RegisterGmdlModel(Player::MESH_KEY,            PLAYER_MODEL_PATH);
 	RegisterGmdlModel(Player::WING_LEFT_MESH_KEY,  PLAYER_WING_LEFT_MODEL_PATH);
 	RegisterGmdlModel(Player::WING_RIGHT_MESH_KEY, PLAYER_WING_RIGHT_MODEL_PATH);
@@ -353,14 +418,14 @@ void PlayScene::LoadResources()
 
 	RegisterGmdlModel(Enemy::MESH_KEY, ENEMY_MODEL_PATH);
 
-	// ステージの部品（名前をそのまま MeshManager のキーにする）
+	// ステージの部品。モデルの名前を、そのまま MeshManager のキーにする
 	for (const char* modelName : Field::MODEL_NAMES)
 	{
 		const std::string modelPath = std::string(Field::MODEL_FOLDER) + modelName + ".gmdl";
 		RegisterGmdlModel(modelName, modelPath.c_str());
 	}
 
-	// ステージの床（.gmdl ではないので、先生の円柱を薄くして作る）
+	// ステージの床は .gmdl ではないため、CCylinderMesh の円柱を薄くして作る
 	auto floorMesh = std::make_unique<CCylinderMesh>();
 	floorMesh->Init(FLOOR_DIVISION, Field::FLOOR_RADIUS, Field::FLOOR_THICKNESS, FLOOR_COLOR);
 	auto floorRenderer = std::make_unique<CMeshRenderer>();
@@ -371,12 +436,15 @@ void PlayScene::LoadResources()
 	m_isResourceLoaded = true;
 }
 
+//----------------------------------------------------------------------------
+//! 消える印がない物を動かし、印がある物を取り除き、追加待ちの物を加える
+//----------------------------------------------------------------------------
 void PlayScene::UpdateGameObjects(uint64_t deltaTimeMicroseconds)
 {
-	// 生きているものだけ更新
-	for (auto& objectList : m_gameobjects)  // objectList = ObjectList (vector 1本)
+	// objectList はレイヤー1つぶんの vector、object はその中の unique_ptr<GameObject>
+	for (auto& objectList : m_gameobjects)
 	{
-		for (auto& object : objectList)     // object = unique_ptr<GameObject>
+		for (auto& object : objectList)
 		{
 			if (object && !object->IsDestroyed())
 			{
@@ -384,8 +452,8 @@ void PlayScene::UpdateGameObjects(uint64_t deltaTimeMicroseconds)
 			}
 		}
 	}
-	
-	// 破棄フラグが立ったものと抜け殻を取り除く
+
+	// 消える印が付いた物と、move の後の空の unique_ptr を取り除く
 	for (auto& objectList : m_gameobjects)
 	{
 		std::erase_if(objectList,
@@ -394,8 +462,8 @@ void PlayScene::UpdateGameObjects(uint64_t deltaTimeMicroseconds)
 				return object == nullptr || object->IsDestroyed();
 			});
 	}
-	
-	// 待合室から本棚へ移す（レイヤー番号を保つため添字で回す）
+
+	// 追加待ちの物を、本体の一覧へ移す。レイヤーの番号を保つため、添字で回す
 	for (uint32_t layer = 0; layer < LAYERMAX; layer++)
 	{
 		for (auto& object : m_pendingAddObjects[layer])
@@ -403,14 +471,17 @@ void PlayScene::UpdateGameObjects(uint64_t deltaTimeMicroseconds)
 			m_gameobjects[layer].push_back(std::move(object));
 		}
 
-		// move の抜け殻を捨てる
+		// move の後の空の unique_ptr を捨てる
 		m_pendingAddObjects[layer].clear();
 	}
 }
 
+//----------------------------------------------------------------------------
+//! firstLayer〜lastLayer のレイヤーの物だけを描く。firstLayer と lastLayer も含む
+//----------------------------------------------------------------------------
 void PlayScene::DrawGameObjects(uint64_t deltaTimeMicroseconds, int firstLayer, int lastLayer)
 {
-	// 奥のレイヤーから描いて手前で上書きする
+	// 奥のレイヤーから描き、手前のレイヤーで上から塗る
 	for (int layer = firstLayer; layer <= lastLayer; ++layer)
 	{
 		for (auto& object : m_gameobjects[layer])
@@ -425,17 +496,19 @@ void PlayScene::DrawGameObjects(uint64_t deltaTimeMicroseconds, int firstLayer, 
 	}
 }
 
+//----------------------------------------------------------------------------
+//! .gmdl のモデルを1つ読み込み、MeshManager に登録する
+//----------------------------------------------------------------------------
 void PlayScene::RegisterGmdlModel(const char* meshKey, const char* modelPath)
 {
-	// 先生のコンバーターで作った .gmdl（パースはゲームの外で済んでいる）
+	// .gmdl はコンバーターで前もって作ったファイルなので、ゲームの中ではモデルの解析をしない
 	auto mesh = std::make_unique<CGmdlMesh>();
 	if (!mesh->Load(modelPath))
 	{
-		// 読めない理由は CGmdlMesh::GetLastError が持っている
+		// 読めなかった理由は CGmdlMesh::GetLastError で読める
 		std::cout << "読めなかった：" << modelPath << " " << mesh->GetLastError() << std::endl;
 	}
 
-	// GPU に描かせる道具
 	auto meshRenderer = std::make_unique<CGmdlMeshRenderer>();
 	meshRenderer->Init(*mesh);
 

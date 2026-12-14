@@ -1,58 +1,78 @@
-﻿#pragma once
-#include <vector>
-#include "WorldParticles.h"
+﻿//----------------------------------------------------------------------------
+//! @file  WorldFloatingLights.h
+//! @brief 広場を漂う丸い光の点 WorldFloatingLights の宣言
+//----------------------------------------------------------------------------
+#pragma once
+#include <vector>                // 値メンバーの型 std::vector
+#include "WorldParticles.h"      // 基底クラス WorldParticles
 
-// 広場をただよう丸い光の点。ゆっくり上がりながら横に揺れ、ふわっと現れてふわっと消える
-// 動き方はタイトルの FloatingLights（画面のピクセル）と同じで、単位だけメートルにしたもの
+//============================================================================
+//! 広場を漂う丸い光の点
+//! @detail ゆっくり上がりながら横に揺れ、ふわっと現れて、ふわっと消えます。
+//!         動き方はタイトルの FloatingLights（画面のピクセル）と同じで、単位だけをメートルにしています。
+//============================================================================
 class WorldFloatingLights : public WorldParticles
 {
 public:
-	// 粒の出し方。min〜max から、生まれるたびに乱数で選ぶ
+	//--------------------------------------------------------------
+	//! 光の点の出し方
+	//! @detail min〜max の範囲から、光の点を出すたびにランダムに選びます。
+	//--------------------------------------------------------------
 	struct Settings
 	{
-		int m_count = 0;
+		int m_count = 0;  //!< 光の点の数
 
-		// 生まれる場所（この円柱の中）
+		// 光の点を出す場所。この円柱の中に出す
 		float m_spawnCenterX   = 0.0f;
 		float m_spawnCenterZ   = 0.0f;
 		float m_spawnRadius    = 0.0f;
 		float m_minSpawnHeight = 0.0f;
 		float m_maxSpawnHeight = 0.0f;
 
-		float m_minRiseSpeedPerSecond = 0.0f;  // マイナスなら下がる
+		float m_minRiseSpeedPerSecond = 0.0f;  //!< 上がる速さ。マイナスなら下がる
 		float m_maxRiseSpeedPerSecond = 0.0f;
-		float m_minSwayAmplitude      = 0.0f;
+		float m_minSwayAmplitude      = 0.0f;  //!< 横に揺れる幅
 		float m_maxSwayAmplitude      = 0.0f;
-		float m_minSwayCycleSeconds   = 1.0f;
+		float m_minSwayCycleSeconds   = 1.0f;  //!< 横に1往復する時間
 		float m_maxSwayCycleSeconds   = 1.0f;
-		float m_minSize               = 0.0f;
+		float m_minSize               = 0.0f;  //!< 光の点の大きさ
 		float m_maxSize               = 0.0f;
-		float m_minPeakAlpha          = 0.0f;
+		float m_minPeakAlpha          = 0.0f;  //!< 一番明るいときの濃さ
 		float m_maxPeakAlpha          = 0.0f;
-		float m_minLifeSeconds        = 1.0f;
+		float m_minLifeSeconds        = 1.0f;  //!< 寿命
 		float m_maxLifeSeconds        = 1.0f;
 	};
 
+	//  光の点を作り、全部の光の点を出す
+	//! @param [in] lightSettings 光の点の出し方
 	void Init(const Settings& lightSettings);
 
 private:
-	// 光の点だけが使う値（親の粒と同じ番号で並べる）
+	//--------------------------------------------------------------
+	//! 光の点だけで使う値。基底クラスの粒と同じ番号で並べる
+	//--------------------------------------------------------------
 	struct Motion
 	{
-		Vector3 m_swayCenter    = Vector3(0.0f, 0.0f, 0.0f);  // 揺れの中心。上がっていく
-		Vector3 m_swayDirection = Vector3(1.0f, 0.0f, 0.0f);  // 揺れる向き（地面に平行・長さ1）
+		Vector3 m_swayCenter    = Vector3(0.0f, 0.0f, 0.0f);  //!< 揺れの中心。上がっていく
+		Vector3 m_swayDirection = Vector3(1.0f, 0.0f, 0.0f);  //!< 揺れる向き。地面に平行で、長さ 1
 
-		float m_riseSpeedPerSecond = 0.0f;
-		float m_swayAmplitude      = 0.0f;
-		float m_swayCycleSeconds   = 1.0f;
+		float m_riseSpeedPerSecond = 0.0f;  //!< 上がる速さ
+		float m_swayAmplitude      = 0.0f;  //!< 横に揺れる幅
+		float m_swayCycleSeconds   = 1.0f;  //!< 横に1往復する時間
 
-		float m_peakAlpha = 0.0f;  // 一生の真ん中で一番明るくなる濃さ
+		float m_peakAlpha = 0.0f;  //!< 寿命の真ん中で一番明るくなるときの濃さ
 	};
 
-	Settings m_settings;
+	Settings m_settings;  //!< 光の点の出し方
 
-	std::vector<Motion> m_motions;
+	std::vector<Motion> m_motions;  //!< 光の点ごとの動き方
 
+	//  index 番目を、出たばかりの光の点にする
+	//! @param [in] index 光の点の番号
 	void Respawn(int index) override;
+
+	//  index 番目を1フレームぶん上げ、揺らし、濃さを変える
+	//! @param [in] index            光の点の番号
+	//! @param [in] deltaTimeSeconds 前のフレームからの経過時間（秒）
 	void Move(int index, float deltaTimeSeconds) override;
 };

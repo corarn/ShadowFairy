@@ -1,33 +1,60 @@
-﻿#include "DirectInputPad.h"
+﻿//----------------------------------------------------------------------------
+//! @file  DirectInputPad.cpp
+//! @brief DirectInput でコントローラーを読むクラス DirectInputPad の実装
+//----------------------------------------------------------------------------
+#include "DirectInputPad.h"
+
 #include <iostream>
 
 namespace
 {
-	// スティックの傾きを、この範囲の数字で受け取る（真ん中が 0）
-	constexpr LONG AXIS_MIN = -1000;
-	constexpr LONG AXIS_MAX =  1000;
+	//============================================================================
+	//! @name スティックの値の範囲
+	//============================================================================
+	//!@{
 
-	// DIJOYSTATE2 のボタンの数（rgbButtons[128]）
-	constexpr int  BUTTON_COUNT       = 128;
-	// rgbButtons は、押していると一番上のビットが立つ
-	constexpr BYTE BUTTON_PRESSED_BIT = 0x80;
+	constexpr LONG AXIS_MIN = -1000;    //!< 左か上に端まで倒したときの値。真ん中が 0
+	constexpr LONG AXIS_MAX =  1000;    //!< 右か下に端まで倒したときの値
 
-	// PS5 の ×（11/11 に測った。○ は 2）
-	constexpr int SOUTH_BUTTON = 1;
+	//!@}
+	//============================================================================
+	//! @name ボタンの番号
+	//============================================================================
+	//!@{
 
-	// 十字キーの角度（100分の1度。11/11 に測った）
+	constexpr int  BUTTON_COUNT       = 128;     //!< DIJOYSTATE2 の rgbButtons の要素数
+	constexpr BYTE BUTTON_PRESSED_BIT = 0x80;    //!< 押していると rgbButtons で立つ、一番上のビット
+
+	constexpr int SOUTH_BUTTON = 1;    //!< PS5 の × の番号。11/11 に測った値（○ は 2）
+
+	//!@}
+	//============================================================================
+	//! @name 十字キーの角度
+	//============================================================================
+	//!@{
+
+	//! 十字キーの上の角度。単位は100分の1度で、11/11 に測った値
 	constexpr DWORD POV_UP       = 0;
-	constexpr DWORD POV_DOWN     = 18000;
-	// 十字キーを離しているときの値
-	constexpr DWORD POV_CENTERED = 0xFFFFFFFF;
-}
 
+	//! 十字キーの下の角度。単位は100分の1度で、11/11 に測った値
+	constexpr DWORD POV_DOWN     = 18000;
+
+	//! 十字キーを離しているときの値
+	constexpr DWORD POV_CENTERED = 0xFFFFFFFF;
+
+	//!@}
+
+}    // namespace
+
+//----------------------------------------------------------------------------
+//! DirectInput を作り、つながっているコントローラーを探す
+//----------------------------------------------------------------------------
 bool DirectInputPad::Init(HINSTANCE instance, HWND window)
 {
 	ClearState();
 	m_previousState = m_state;
 
-	// system/CDirectInput の中の DirectInput は外から使えないので、自分用を作る
+	// system/CDirectInput の中の DirectInput は外から使えないため、このクラス用に作る
 	HRESULT result = DirectInput8Create
 	(
 		instance,
@@ -41,7 +68,7 @@ bool DirectInputPad::Init(HINSTANCE instance, HWND window)
 		return false;
 	}
 
-	// つながっているコントローラーを探す（見つかると OnDeviceFound が呼ばれる）
+	// 見つかったコントローラーごとに OnDeviceFound が呼ばれ、m_deviceGuid に名札が入る
 	m_directInput->EnumDevices(DI8DEVCLASS_GAMECTRL, OnDeviceFound, this, DIEDFL_ATTACHEDONLY);
 	if (m_deviceGuid == GUID_NULL)
 	{
@@ -55,14 +82,14 @@ bool DirectInputPad::Init(HINSTANCE instance, HWND window)
 		return false;
 	}
 
-	// スティックとボタンを DIJOYSTATE2 の形で受け取る
+	// スティックとボタンを DIJOYSTATE2 の形で読む
 	result = m_device->SetDataFormat(&c_dfDIJoystick2);
 	if (FAILED(result))
 	{
 		return false;
 	}
 
-	// ゲームの窓が前にあるときだけ読む
+	// ゲームのウィンドウが前にあるときだけ読む。ほかのアプリケーションからも同じコントローラーを読めるようにする
 	result = m_device->SetCooperativeLevel(window, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
 	if (FAILED(result))
 	{
@@ -79,6 +106,9 @@ bool DirectInputPad::Init(HINSTANCE instance, HWND window)
 	return true;
 }
 
+//----------------------------------------------------------------------------
+//! 1フレームぶんのコントローラーの状態の読み取り
+//----------------------------------------------------------------------------
 void DirectInputPad::Update()
 {
 	if (!m_isReady)
@@ -86,22 +116,26 @@ void DirectInputPad::Update()
 		return;
 	}
 
-	// 押した瞬間を見分けるため、読む前に今の状態を「前のフレーム」として取っておく
+	// 押した瞬間を見分けるため、読む前に今の状態を前のフレームの状態として残す
 	m_previousState = m_state;
 
-	// 窓が後ろに回ると読めなくなるので、毎フレームつなぎ直す
+	// ウィンドウが後ろに回ると読めなくなるため、毎フレームつなぎ直す
 	m_device->Acquire();
 
-	// 「今の状態を作って」と頼む（PS5 では何も起きないが、頼まないと読めない機種がある）
+	// PS5 では何も起きないが、Poll を呼ばないと状態が更新されない機種がある
 	m_device->Poll();
 
 	HRESULT result = m_device->GetDeviceState(sizeof(m_state), &m_state);
 	if (FAILED(result))
 	{
-		ClearState();  // 抜けたときに、最後の傾きのまま動き続けないように
+		// コントローラーが抜けたときに、最後の傾きのまま動き続けないようにする
+		ClearState();
 	}
 }
 
+//----------------------------------------------------------------------------
+//! DirectInput の後片付け
+//----------------------------------------------------------------------------
 void DirectInputPad::Dispose()
 {
 	if (m_device != nullptr)
@@ -118,31 +152,46 @@ void DirectInputPad::Dispose()
 	m_isReady = false;
 }
 
+//----------------------------------------------------------------------------
+//! Init でコントローラーが見つかり、読める状態かを判定する
+//----------------------------------------------------------------------------
 bool DirectInputPad::IsConnected() const
 {
 	return m_isReady;
 }
 
+//----------------------------------------------------------------------------
+//! 左スティックの傾き
+//----------------------------------------------------------------------------
 Vector2 DirectInputPad::GetLeftStick() const
 {
 	return ToStickRatio(m_state.lX, m_state.lY);
 }
 
+//----------------------------------------------------------------------------
+//! 右スティックの傾き
+//----------------------------------------------------------------------------
 Vector2 DirectInputPad::GetRightStick() const
 {
-	// PS5 の右スティックは lZ・lRz（11/11 に測った）
+	// PS5 の右スティックは lZ・lRz に入る。11/11 に測った結果
 	return ToStickRatio(m_state.lZ, m_state.lRz);
 }
 
+//----------------------------------------------------------------------------
+//! スティックの傾きの値（−1000〜1000）を割合にする
+//----------------------------------------------------------------------------
 Vector2 DirectInputPad::ToStickRatio(LONG tiltRight, LONG tiltDown) const
 {
 	const float maxTilt = static_cast<float>(AXIS_MAX);
 	const float right   = static_cast<float>(tiltRight) / maxTilt;
-	// 下に倒すとプラスなので、上がプラスになるよう反対にする
+	// DirectInput では下に倒すとプラスなので、上がプラスになるよう符号を反対にする
 	const float up      = static_cast<float>(-tiltDown) / maxTilt;
 	return Vector2(right, up);
 }
 
+//----------------------------------------------------------------------------
+//! EnumDevices で見つかったコントローラーごとに呼ばれる関数
+//----------------------------------------------------------------------------
 BOOL CALLBACK DirectInputPad::OnDeviceFound(LPCDIDEVICEINSTANCE deviceInstance, LPVOID self)
 {
 	DirectInputPad* pad = static_cast<DirectInputPad*>(self);
@@ -152,14 +201,17 @@ BOOL CALLBACK DirectInputPad::OnDeviceFound(LPCDIDEVICEINSTANCE deviceInstance, 
 	return DIENUM_STOP;
 }
 
+//----------------------------------------------------------------------------
+//! 全部の軸の値の範囲を AXIS_MIN〜AXIS_MAX に決める
+//----------------------------------------------------------------------------
 bool DirectInputPad::SetAxisRange()
 {
-	// 軸ごとではなく DIPH_DEVICE で全部の軸をまとめて決める
+	// 軸ごとではなく、DIPH_DEVICE で全部の軸をまとめて決める
 	DIPROPRANGE range;
-	range.diph.dwSize       = sizeof(range);
-	range.diph.dwHeaderSize = sizeof(range.diph);
-	range.diph.dwObj        = 0;
-	range.diph.dwHow        = DIPH_DEVICE;
+	range.diph.dwSize       = sizeof(range);         // DirectInput で構造体の種類を見分けるための大きさ
+	range.diph.dwHeaderSize = sizeof(range.diph);    // DirectInput で構造体の種類を見分けるための大きさ
+	range.diph.dwObj        = 0;                     // DIPH_DEVICE のときは 0 にする決まり
+	range.diph.dwHow        = DIPH_DEVICE;           // 全部の軸をまとめて決める
 	range.lMin              = AXIS_MIN;
 	range.lMax              = AXIS_MAX;
 
@@ -167,9 +219,12 @@ bool DirectInputPad::SetAxisRange()
 	return SUCCEEDED(result);
 }
 
+//----------------------------------------------------------------------------
+//! ボタンを押した瞬間かを判定する
+//----------------------------------------------------------------------------
 bool DirectInputPad::IsButtonTriggered(PadButton button) const
 {
-	// コントローラーの言葉（PadButton）を、PS5 のボタン番号・十字キーの角度に直す
+	// PadButton を、PS5 のボタン番号と十字キーの角度に直す
 	switch (button)
 	{
 	case PadButton::South:    return IsButtonNumberTriggered(SOUTH_BUTTON);
@@ -179,6 +234,9 @@ bool DirectInputPad::IsButtonTriggered(PadButton button) const
 	return false;
 }
 
+//----------------------------------------------------------------------------
+//! どれかのボタンを押した瞬間かを判定する
+//----------------------------------------------------------------------------
 bool DirectInputPad::IsAnyButtonTriggered() const
 {
 	for (int button = 0; button < BUTTON_COUNT; ++button)
@@ -191,6 +249,9 @@ bool DirectInputPad::IsAnyButtonTriggered() const
 	return false;
 }
 
+//----------------------------------------------------------------------------
+//! rgbButtons の番号のボタンを押した瞬間かを判定する
+//----------------------------------------------------------------------------
 bool DirectInputPad::IsButtonNumberTriggered(int button) const
 {
 	const bool isPressed  = (m_state.rgbButtons[button] & BUTTON_PRESSED_BIT) != 0;
@@ -198,16 +259,22 @@ bool DirectInputPad::IsButtonNumberTriggered(int button) const
 	return isPressed && !wasPressed;
 }
 
+//----------------------------------------------------------------------------
+//! 十字キーを、その角度へ押した瞬間かを判定する
+//----------------------------------------------------------------------------
 bool DirectInputPad::IsPovTriggered(DWORD angle) const
 {
 	return m_state.rgdwPOV[0] == angle && m_previousState.rgdwPOV[0] != angle;
 }
 
+//----------------------------------------------------------------------------
+//! m_state を、何も触っていない状態にする
+//----------------------------------------------------------------------------
 void DirectInputPad::ClearState()
 {
 	ZeroMemory(&m_state, sizeof(m_state));
 
-	// 十字キーは 0 が「上」なので、0 のままだと上を押し続けていることになる
+	// 十字キーは 0 が上なので、0 のままだと上を押し続けている状態になる
 	for (DWORD& pov : m_state.rgdwPOV)
 	{
 		pov = POV_CENTERED;

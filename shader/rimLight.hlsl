@@ -1,13 +1,21 @@
-// リムライトの頂点シェーダーとピクセルシェーダーが両方使うもの
+//----------------------------------------------------------------------------
+//! @file  rimLight.hlsl
+//! @brief リムライトで描くパスの、頂点ステージとピクセルステージで共通の宣言
+//----------------------------------------------------------------------------
 #include "common.hlsl"
 
-// common.hlsl の PS_IN に、ピクセルごとにフレネルを計算するための2つを足した入れ物
+//--------------------------------------------------------------
+//! 頂点ステージからピクセルステージへ渡す、リムライト用の頂点データ
+//! @detail common.hlsl の PS_IN に、ピクセルごとにフレネルを計算するための2つを足したものです。
+//!         rimLightVS.hlsl の頂点ステージで生成された頂点データが、ラスタライザで補間されて rimLightPS.hlsl で読み出されます。
+//--------------------------------------------------------------
 struct RIM_PS_IN
 {
-    float4 Position     : SV_POSITION;
-    float4 Diffuse      : COLOR0;
-    float2 TexCoord     : TEXCOORD0;
-    float3 ViewNormal   : TEXCOORD1;  // カメラから見た座標での法線 N
-    float3 ViewPosition : TEXCOORD2;  // カメラから見た座標での位置。カメラは原点にいるので、-ViewPosition がカメラへの向き V になる
-};
+    float4 Position     : SV_POSITION;  //!< クリップ空間の位置
+    float4 Diffuse      : COLOR0;       //!< 頂点ごとに計算した光の色と濃さ
+    float2 TexCoord     : TEXCOORD0;    //!< テクスチャの UV
+    float3 ViewNormal   : TEXCOORD1;    //!< カメラから見た座標での法線 N
 
+    //! カメラから見た座標での位置。カメラは原点にいるので、-ViewPosition がカメラへの向き V になる
+    float3 ViewPosition : TEXCOORD2;
+};

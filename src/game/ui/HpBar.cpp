@@ -1,12 +1,23 @@
-﻿#include "HpBar.h"
+﻿//----------------------------------------------------------------------------
+//! @file  HpBar.cpp
+//! @brief 画面の上に HP のバーを出すクラス HpBar の実装
+//----------------------------------------------------------------------------
+#include "HpBar.h"
+
 #include <algorithm>
-#include "main.h"                   // SCREEN_WIDTH
+
+#include "main.h"
 #include "system/renderer.h"
 #include "game/common/Units.h"
 
 namespace
 {
-	// 大きさは画像ファイルと同じ
+	//============================================================================
+	//! @name バーの画像
+	//============================================================================
+	//!@{
+
+	// 大きさ（ピクセル）は、画像ファイルの大きさと同じ
 	constexpr const char* FRAME_PATH          = "assets/texture/UI/hpbar_frame.png";
 	constexpr int         FRAME_WIDTH_PIXELS  = 404;
 	constexpr int         FRAME_HEIGHT_PIXELS = 64;
@@ -14,43 +25,66 @@ namespace
 	constexpr int         GAUGE_WIDTH_PIXELS  = 332;
 	constexpr int         GAUGE_HEIGHT_PIXELS = 18;
 
-	// 置き場所（枠は画面の上のまん中。左上のデバッグ表示と重ならない）
-	constexpr float BAR_CENTER_Y_PIXELS          = 48.0f;  // 枠とゲージで同じ
-	constexpr float GAUGE_OFFSET_IN_FRAME_PIXELS = 36.0f;  // 枠の左の端から、ゲージの左の端まで
+	//!@}
+	//============================================================================
+	//! @name バーの位置
+	//============================================================================
+	//!@{
 
-	// 色が変わる境目（残りの割合）
-	constexpr float WARNING_RATIO = 0.5f;  // これ以下で注意の色
-	constexpr float DANGER_RATIO  = 0.2f;  // これ以下で危ない色
+	// 枠は画面の上の真ん中に置く。左上のデバッグの表示と重ならない位置
+	constexpr float BAR_CENTER_Y_PIXELS          = 48.0f;  //!< 枠とゲージで同じ高さ
+	constexpr float GAUGE_OFFSET_IN_FRAME_PIXELS = 36.0f;  //!< 枠の左の端から、ゲージの左の端まで
 
-	// 色が移り変わるのにかける時間（0.5秒。画面で見て調整する）
+	//!@}
+	//============================================================================
+	//! @name ゲージの色
+	//============================================================================
+	//!@{
+
+	// 色が変わる境目の、HP の残りの割合
+	constexpr float WARNING_RATIO = 0.5f;  //!< これ以下で注意の色（黄）
+	constexpr float DANGER_RATIO  = 0.2f;  //!< これ以下で危ない色（赤）
+
+	//! 色が移り変わるのにかける時間。0.5 秒は画面で見て決めた値
 	constexpr uint64_t COLOR_CHANGE_DURATION_MICROSECONDS = 500 * MICROSECONDS_PER_MILLISECOND;
 
-	// ゲージの色
 	constexpr Color HEALTHY_COLOR(0.27f, 0.86f, 0.35f, 1.0f);  // 緑
 	constexpr Color WARNING_COLOR(0.94f, 0.82f, 0.24f, 1.0f);  // 黄
 	constexpr Color DANGER_COLOR (0.90f, 0.24f, 0.24f, 1.0f);  // 赤
-}
 
+	//!@}
+
+}    // namespace
+
+//----------------------------------------------------------------------------
+//! 所有者のシーンを指定した生成
+//----------------------------------------------------------------------------
 HpBar::HpBar(SceneBase* scene)
 	: GameObject(scene)
 {
 }
 
+//----------------------------------------------------------------------------
+//! 枠とゲージの画像を作り、満タンの色で始める
+//----------------------------------------------------------------------------
 void HpBar::Init()
 {
 	m_frame = std::make_unique<CSprite>(FRAME_WIDTH_PIXELS, FRAME_HEIGHT_PIXELS, FRAME_PATH);
 	m_gauge = std::make_unique<CSprite>(GAUGE_WIDTH_PIXELS, GAUGE_HEIGHT_PIXELS, GAUGE_PATH);
 
-	// 満タンの色から始める（最初は移り変わらない）
+	// 始めは満タンの色のまま、色を移さない
 	m_shownColor                   = HEALTHY_COLOR;
 	m_fromColor                    = HEALTHY_COLOR;
 	m_targetColor                  = HEALTHY_COLOR;
-	m_colorChangeTimerMicroseconds = COLOR_CHANGE_DURATION_MICROSECONDS;
+	m_colorChangeTimerMicroseconds = COLOR_CHANGE_DURATION_MICROSECONDS;    // 移り終わった状態
 }
 
+//----------------------------------------------------------------------------
+//! ゲージの色を、HP の割合に対応する色へ少しずつ移す
+//----------------------------------------------------------------------------
 void HpBar::Update(uint64_t deltaTimeMicroseconds)
 {
-	// 移り先が変わった瞬間に、今の色から移り始める（移っている途中でも、途中の色から）
+	// 移り先が変わった瞬間に、今の色から移り始める。移っている途中なら、途中の色から移る
 	const Color newTargetColor  = ComputeTargetColor(m_hpRatio);
 	const bool  isTargetChanged = (newTargetColor != m_targetColor);
 	if (isTargetChanged == true)
@@ -62,13 +96,17 @@ void HpBar::Update(uint64_t deltaTimeMicroseconds)
 
 	m_colorChangeTimerMicroseconds = std::min(m_colorChangeTimerMicroseconds + deltaTimeMicroseconds, COLOR_CHANGE_DURATION_MICROSECONDS);
 
-	const float changeProgress = static_cast<float>(m_colorChangeTimerMicroseconds) / static_cast<float>(COLOR_CHANGE_DURATION_MICROSECONDS);  // 0.0 〜 1.0
+	// 0.0〜1.0。1.0 で移り終わる
+	const float changeProgress = static_cast<float>(m_colorChangeTimerMicroseconds) / static_cast<float>(COLOR_CHANGE_DURATION_MICROSECONDS);
 	m_shownColor = Color::Lerp(m_fromColor, m_targetColor, changeProgress);
 }
 
+//----------------------------------------------------------------------------
+//! 枠とゲージを描く
+//----------------------------------------------------------------------------
 void HpBar::Draw(uint64_t /*deltaTimeMicroseconds*/)
 {
-	// 2D座標（左上が (0,0)）。奥行きは 0（一番手前）になるので、3D に隠れない
+	// 左上が (0, 0) の、画面のピクセルの座標で描く。奥行きは 0（一番手前）になるため、3D の物に隠れない
 	Renderer::SetWorldViewProjection2D();
 
 	const Vector3 rotation(0.0f, 0.0f, 0.0f);
@@ -76,30 +114,39 @@ void HpBar::Draw(uint64_t /*deltaTimeMicroseconds*/)
 	const float frameCenterX = SCREEN_WIDTH / 2.0f;
 	m_frame->Draw(Vector3(1.0f, 1.0f, 1.0f), rotation, Vector3(frameCenterX, BAR_CENTER_Y_PIXELS, 0.0f));
 
-	// ゲージの色はマテリアルで掛ける（シェーダーが 画像の色 × Diffuse で描く）
+	// シェーダーで「画像の色 × Diffuse」を描くため、ゲージの色はマテリアルの Diffuse で付ける
 	MATERIAL gaugeMaterial;
 	gaugeMaterial.Diffuse       = m_shownColor;
 	gaugeMaterial.TextureEnable = TRUE;
 	m_gauge->ModifyMtrl(gaugeMaterial);
 
-	// CSprite は真ん中を中心に縮むので、縮めた幅の半分だけ右に置いて、左の端をそろえる
+	// CSprite は真ん中を中心に縮むため、縮めた幅の半分だけ右に置き、左の端をそろえる
 	const float gaugeLeftX       = frameCenterX - FRAME_WIDTH_PIXELS / 2.0f + GAUGE_OFFSET_IN_FRAME_PIXELS;
 	const float gaugeWidthPixels = GAUGE_WIDTH_PIXELS * m_hpRatio;
 	m_gauge->Draw(Vector3(m_hpRatio, 1.0f, 1.0f), rotation, Vector3(gaugeLeftX + gaugeWidthPixels / 2.0f, BAR_CENTER_Y_PIXELS, 0.0f));
 }
 
+//----------------------------------------------------------------------------
+//! 枠とゲージの画像の後片付け
+//----------------------------------------------------------------------------
 void HpBar::Dispose()
 {
-	// unique_ptr は CSprite だけ消すので、GPU の画像は Dispose で手放す
+	// unique_ptr で消えるのは CSprite だけなので、GPU に置いた画像は Dispose で手放す
 	m_frame->Dispose();
 	m_gauge->Dispose();
 }
 
+//----------------------------------------------------------------------------
+//! ゲージの長さの割合を指定する
+//----------------------------------------------------------------------------
 void HpBar::SetRatio(float ratio)
 {
 	m_hpRatio = ratio;
 }
 
+//----------------------------------------------------------------------------
+//! HP の割合に合わせたゲージの色
+//----------------------------------------------------------------------------
 Color HpBar::ComputeTargetColor(float hpRatio) const
 {
 	if (hpRatio <= DANGER_RATIO)

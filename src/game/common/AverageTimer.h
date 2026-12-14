@@ -1,25 +1,57 @@
-﻿#pragma once
-#include <chrono>
-#include <cstdint>
+﻿//----------------------------------------------------------------------------
+//! @file   AverageTimer.h
+//! @brief  処理時間の1フレーム平均を測るクラス AverageTimer の宣言
+//! @detail フレームレートは60で一定になるため、処理を重くしても数字の差が見えません。
+//!         そのため、処理にかかった時間そのものを測って比べます。
+//----------------------------------------------------------------------------
+#pragma once
 
-// 処理時間の1フレーム平均をコンソールに出す（FPS は60で張り付いて差が見えないため）
+#include <chrono>     // 値メンバーの型 std::chrono::steady_clock::time_point
+#include <cstdint>    // 値メンバーの型 uint64_t
+
+//============================================================================
+//! 処理時間の1フレーム平均をコンソールに出すクラス
+//============================================================================
 class AverageTimer
 {
 public:
-	explicit AverageTimer(const char* label, int sampleFrames);  // sampleFrames ごとに平均を出す
+	//--------------------------------------------------------------
+	//! @name 初期化
+	//--------------------------------------------------------------
+	//!@{
 
-	// 1フレームに何回呼んでもよい。全部の合計がそのフレームの時間になる
+	//  表示の名前と、平均を出す間隔を指定した生成
+	//! @param [in] label        コンソールに出す名前。このクラスより長く残る文字列を渡す
+	//! @param [in] sampleFrames 平均を出す間隔（フレーム）
+	explicit AverageTimer(const char* label, int sampleFrames);
+
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 計測
+	//--------------------------------------------------------------
+	//!@{
+
+	//  測る区間の始まり
+	//! @detail 1フレームに何回呼んでもかまいません。
+	//!         Start から Stop までの時間を全部足した値が、そのフレームの時間になります。
 	void Start();
+
+	//  測る区間の終わり。Start からの時間を、そのフレームの合計に足す
 	void Stop();
 
-	void EndFrame();  // フレームの終わりに1回呼ぶ
+	//  フレームの終わりに1回呼ぶ。sampleFrames 回目に平均をコンソールに出し、合計を 0 に戻す
+	void EndFrame();
+
+	//!@}
 
 private:
-	const char* m_label;
-	int m_sampleFrames;
+	const char* m_label;    //!< コンソールに出す名前。文字列の中身は持たない
+	int m_sampleFrames;     //!< 平均を出す間隔（フレーム）
 
-	std::chrono::steady_clock::time_point m_startTime;
+	std::chrono::steady_clock::time_point m_startTime;    //!< 最後の Start の時刻
 
-	uint64_t m_totalMicroseconds = 0;  // deltaTimeMicroseconds と同じくマイクロ秒の整数
-	int      m_frameCount        = 0;
+	//! Start から Stop までの時間の合計（マイクロ秒）。ゲームの経過時間と同じく整数で持つ
+	uint64_t m_totalMicroseconds = 0;
+
+	int      m_frameCount        = 0;    //!< 合計に入っているフレームの数
 };

@@ -1,52 +1,84 @@
-﻿#include "InputLayer.h"
+﻿//----------------------------------------------------------------------------
+//! @file  InputLayer.cpp
+//! @brief キーボードとコントローラーの入力をまとめるクラス InputLayer の実装
+//----------------------------------------------------------------------------
+#include "InputLayer.h"
+
 #include "system/Inputmanager.h"
 
 namespace
 {
-	// 手を離しても PS5 は最大 0.05（50/1000）、Xbox は約 0.066（2163/32767）ずれるので、ほかの人のコントローラーでも勝手に歩かないよう 0.2 にした
-	constexpr float STICK_DEAD_ZONE = 0.2f;
-	// スティックを端まで倒したとき（GamePad は割合で返す）
-	constexpr float STICK_MAX_TILT  = 1.0f;
+	//============================================================================
+	//! @name スティック
+	//============================================================================
+	//!@{
 
-	// ボタンの割り当て（変えるときはここだけ直せば、全部の機種に効く）
+	//! これより小さい傾きは 0 にする。手を離していても、PS5 は最大 0.05（50/1000）、Xbox は約 0.066（2163/32767）の傾きが出る
+	//! ほかの人のコントローラーでも、触っていないのにプレイヤーが歩かないよう、測った値より大きい 0.2 にした
+	constexpr float STICK_DEAD_ZONE = 0.2f;
+
+	constexpr float STICK_MAX_TILT  = 1.0f;    //!< 端まで倒したときの傾き。GamePad は割合で返すため 1
+
+	//!@}
+	//============================================================================
+	//! @name ボタンの割り当て
+	//============================================================================
+	//!@{
+
+	//! ここを変えると、全部の機種のコントローラーで割り当てが変わる
 	constexpr PadButton DECIDE_BUTTON    = PadButton::South;
 	constexpr PadButton MENU_UP_BUTTON   = PadButton::DpadUp;
 	constexpr PadButton MENU_DOWN_BUTTON = PadButton::DpadDown;
 
-	// DirectInput が見分けるキーの数（DIK_ の番号は 0〜255。KeyInput から引っ越し）
-	constexpr int KEYBOARD_KEY_COUNT = 256;
+	//!@}
+	//============================================================================
+	//! @name キーの割り当て
+	//============================================================================
+	//!@{
 
-	// 決定とメニューのキー（KeyInput・TitleScene から引っ越し）
+	constexpr int KEYBOARD_KEY_COUNT = 256;    //!< DirectInput で見分けるキーの数。DIK_ の番号は 0〜255
+
+	// 決定とメニューのキー
 	constexpr int DECIDE_KEY    = DIK_SPACE;
 	constexpr int MENU_UP_KEY   = DIK_UP;
 	constexpr int MENU_DOWN_KEY = DIK_DOWN;
 
-	// 左手のキー
+	// 左手のプレイヤーのキー
 	constexpr int LEFT_SIDE_UP_KEY    = DIK_W;
 	constexpr int LEFT_SIDE_DOWN_KEY  = DIK_S;
 	constexpr int LEFT_SIDE_LEFT_KEY  = DIK_A;
 	constexpr int LEFT_SIDE_RIGHT_KEY = DIK_D;
 
-	// 右手のキー
+	// 右手のプレイヤーのキー。メニューの上下と同じキーを使う
 	constexpr int RIGHT_SIDE_UP_KEY    = DIK_UP;
 	constexpr int RIGHT_SIDE_DOWN_KEY  = DIK_DOWN;
 	constexpr int RIGHT_SIDE_LEFT_KEY  = DIK_LEFT;
 	constexpr int RIGHT_SIDE_RIGHT_KEY = DIK_RIGHT;
-}
 
+	//!@}
+
+}    // namespace
+
+//----------------------------------------------------------------------------
+//! ただ1つの InputLayer の取り出し
+//----------------------------------------------------------------------------
 InputLayer& InputLayer::GetInstance()
 {
-	static InputLayer instance;  // 最初に呼ばれたときに1回だけ作られる
+	// 関数の中の static は、最初に呼ばれたときに1回だけ作られる
+	static InputLayer instance;
 	return instance;
 }
 
+//----------------------------------------------------------------------------
+//! つながっているコントローラーを探し、使うコントローラーを選ぶ
+//----------------------------------------------------------------------------
 void InputLayer::Init(HINSTANCE instance, HWND window)
 {
-	// 見つからなくてもキーボードで遊べるので、結果は見ない
+	// 見つからなくてもキーボードで遊べるため、結果は見ない
 	m_directInputPad.Init(instance, window);
 	m_xInputPad.Init();
 
-	// Xbox は DirectInput にも見えるので、XInput で見つかったほうを先に選ぶ
+	// Xbox のコントローラーは DirectInput でも見つかるため、XInput で見つかったほうを先に選ぶ
 	if (m_xInputPad.IsConnected())
 	{
 		m_activePad = &m_xInputPad;
@@ -57,20 +89,29 @@ void InputLayer::Init(HINSTANCE instance, HWND window)
 	}
 }
 
+//----------------------------------------------------------------------------
+//! 1フレームぶんのコントローラーの状態の読み取り
+//----------------------------------------------------------------------------
 void InputLayer::Update()
 {
-	// 使っているパッドだけ読む（中身が PS5 でも Xbox でも、この1行で済む）
+	// 使っているコントローラーだけを読む。PS5 でも Xbox でも、呼び方は同じ
 	if (m_activePad != nullptr)
 	{
 		m_activePad->Update();
 	}
 }
 
+//----------------------------------------------------------------------------
+//! コントローラーの後片付け
+//----------------------------------------------------------------------------
 void InputLayer::Dispose()
 {
 	m_directInputPad.Dispose();
 }
 
+//----------------------------------------------------------------------------
+//! プレイヤーを動かす入力
+//----------------------------------------------------------------------------
 Vector2 InputLayer::GetMove(PlayerSide side) const
 {
 	Vector2 keyboardMove = Vector2(0.0f, 0.0f);
@@ -95,15 +136,19 @@ Vector2 InputLayer::GetMove(PlayerSide side) const
 		);
 	}
 
-	// ふつうはどちらか片方しか触らないので足すだけ（1を超えても Player::Move が1で止める）
+	// ふつうはキーボードとスティックのどちらか片方しか触らないため、足すだけにする
+	// 両方を触って長さが 1 を超えても、Player::Move の中で 1 に止める
 	return keyboardMove + GetStickMove(side);
 }
 
+//----------------------------------------------------------------------------
+//! 4つのキーからの移動の入力
+//----------------------------------------------------------------------------
 Vector2 InputLayer::GetKeyboardMove(int upKey, int downKey, int leftKey, int rightKey) const
 {
 	CInputManager& input = CInputManager::GetInstance();
 
-	// 反対のキーを同時に押したら打ち消し合う（Player::Move から引っ越し）
+	// 反対のキーを同時に押すと、足して 0 になる
 	Vector2 move = Vector2(0.0f, 0.0f);
 	if (input.IsKeyPressed(upKey))
 	{
@@ -124,6 +169,9 @@ Vector2 InputLayer::GetKeyboardMove(int upKey, int downKey, int leftKey, int rig
 	return move;
 }
 
+//----------------------------------------------------------------------------
+//! スティックからの移動の入力
+//----------------------------------------------------------------------------
 Vector2 InputLayer::GetStickMove(PlayerSide side) const
 {
 	if (m_activePad == nullptr)
@@ -131,7 +179,6 @@ Vector2 InputLayer::GetStickMove(PlayerSide side) const
 		return Vector2(0.0f, 0.0f);
 	}
 
-	// 左手のプレイヤー＝左スティック、右手のプレイヤー＝右スティック
 	Vector2 stick = m_activePad->GetLeftStick();
 	if (side == PlayerSide::Right)
 	{
@@ -140,26 +187,32 @@ Vector2 InputLayer::GetStickMove(PlayerSide side) const
 	return ApplyDeadZone(stick);
 }
 
+//----------------------------------------------------------------------------
+//! スティックの小さな傾きを 0 にし、残りを 0〜1 に広げ直す
+//----------------------------------------------------------------------------
 Vector2 InputLayer::ApplyDeadZone(const Vector2& stick) const
 {
-	// 円の内側（倒し方が小さい）なら止める
 	const float length = stick.Length();
 	if (length < STICK_DEAD_ZONE)
 	{
 		return Vector2(0.0f, 0.0f);
 	}
 
-	// 円のふちで 0、端で 1 になるよう直す（斜めの端は 1 を超えるので 1 で止める）
+	// STICK_DEAD_ZONE の傾きで 0、端まで倒して 1 になるように直す
+	// 斜めに端まで倒すと 1 を超える機種があるため、1 で止める
 	float strength = (length - STICK_DEAD_ZONE) / (STICK_MAX_TILT - STICK_DEAD_ZONE);
 	if (strength > 1.0f)
 	{
 		strength = 1.0f;
 	}
 
-	// 向きはそのままで、長さだけ strength にする
+	// 向きは変えずに、長さだけを strength にする
 	return stick / length * strength;
 }
 
+//----------------------------------------------------------------------------
+//! 決定の入力（スペースキー・×）を押した瞬間かを判定する
+//----------------------------------------------------------------------------
 bool InputLayer::IsDecideTriggered() const
 {
 	const bool isKeyTriggered    = CInputManager::GetInstance().IsKeyTriggered(DECIDE_KEY);
@@ -167,12 +220,18 @@ bool InputLayer::IsDecideTriggered() const
 	return isKeyTriggered || isButtonTriggered;
 }
 
+//----------------------------------------------------------------------------
+//! 何かのキーか、何かのボタンを押した瞬間かを判定する
+//----------------------------------------------------------------------------
 bool InputLayer::IsAnyTriggered() const
 {
 	const bool isButtonTriggered = m_activePad != nullptr && m_activePad->IsAnyButtonTriggered();
 	return IsAnyKeyTriggered() || isButtonTriggered;
 }
 
+//----------------------------------------------------------------------------
+//! メニューの上（↑キー・十字キーの上）を押した瞬間かを判定する
+//----------------------------------------------------------------------------
 bool InputLayer::IsMenuUpTriggered() const
 {
 	const bool isKeyTriggered  = CInputManager::GetInstance().IsKeyTriggered(MENU_UP_KEY);
@@ -180,6 +239,9 @@ bool InputLayer::IsMenuUpTriggered() const
 	return isKeyTriggered || isDpadTriggered;
 }
 
+//----------------------------------------------------------------------------
+//! メニューの下（↓キー・十字キーの下）を押した瞬間かを判定する
+//----------------------------------------------------------------------------
 bool InputLayer::IsMenuDownTriggered() const
 {
 	const bool isKeyTriggered  = CInputManager::GetInstance().IsKeyTriggered(MENU_DOWN_KEY);
@@ -187,6 +249,9 @@ bool InputLayer::IsMenuDownTriggered() const
 	return isKeyTriggered || isDpadTriggered;
 }
 
+//----------------------------------------------------------------------------
+//! 何かのキーを押した瞬間かを判定する
+//----------------------------------------------------------------------------
 bool InputLayer::IsAnyKeyTriggered() const
 {
 	CInputManager& input = CInputManager::GetInstance();

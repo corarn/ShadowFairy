@@ -9,7 +9,7 @@ float4 main(in PS_IN In) : SV_Target
 	
 	if (Material.TextureEnable)
 	{
-		outDiffuse = g_Texture.Sample(g_SamplerState, In.TexCoord);
+		outDiffuse  = g_Texture.Sample(g_SamplerState, In.TexCoord);
 		outDiffuse *= In.Diffuse;
 	}
 	else

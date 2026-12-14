@@ -1,14 +1,20 @@
-﻿#include "FlutteringButterflies.h"
-#include <algorithm>                // std::min, std::clamp
-#include <cmath>                    // std::sin, std::cos, std::atan2, std::abs, std::sqrt
+﻿//----------------------------------------------------------------------------
+//! @file  FlutteringButterflies.cpp
+//! @brief 広場をふらふら飛ぶ光る蝶 FlutteringButterflies の実装
+//----------------------------------------------------------------------------
+#include "FlutteringButterflies.h"
+
+#include <algorithm>
+#include <cmath>
+
 #include "system/RandomEngine.h"
-#include "game/common/Units.h"      // RADIANS_PER_DEGREE
+#include "game/common/Units.h"
 
 namespace
 {
 	constexpr const char* BUTTERFLY_PATH = "assets/texture/effect/butterfly.png";
 
-	// 蝶の色（薄紫・桃色・その間）。タイトルの絵の光る蝶の色に合わせた
+	//! 蝶の色。薄紫・桃色・その間。タイトルの絵の光る蝶の色に合わせた
 	const std::vector<Color> BUTTERFLY_COLORS =
 	{
 		Color(0.85f, 0.75f, 1.00f, 1.0f),
@@ -17,28 +23,37 @@ namespace
 	};
 	const int BUTTERFLY_COLOR_COUNT = static_cast<int>(BUTTERFLY_COLORS.size());
 
-	// 生まれてから見えるまで・消え始めてから消えるまで
+	//! 出てから見えきるまでと、消え始めてから消えるまでの時間
 	constexpr float FADE_SECONDS = 1.0f;
 
-	// 一番閉じたときの羽の横幅（元の何倍か）。0 にすると羽を閉じた瞬間に線になって消えて見える
+	//! 羽を一番閉じたときの横幅（元の何倍か）。0 にすると、羽を閉じた瞬間に線になり、消えて見える
 	constexpr float MIN_FLAP_WIDTH_SCALE = 0.3f;
 
-	// 曲がるときに傾く一番の角度。大きいと酔っているように見える
+	//! 曲がるときに傾く一番の角度。大きいと、ふらついているように見える
 	constexpr float MAX_TILT_RADIANS = 10.0f * RADIANS_PER_DEGREE;
 
-	// 円の外に出たとき、1秒で真ん中へ向くずれの何割を直すか。1 より大きいと、ほぼその場でくるっと向きを変える
+	//! 円の外に出たとき、中心への向きとのずれを、1 秒で何割直すか
+	//! 1 より大きいと、ほとんどその場でくるっと向きを変える
 	constexpr float RETURN_TURN_RATE_PER_SECOND = 2.0f;
-}
 
+}    // namespace
+
+//----------------------------------------------------------------------------
+//! 蝶を作り、全部の蝶を出す
+//----------------------------------------------------------------------------
 void FlutteringButterflies::Init(const Settings& butterflySettings)
 {
 	m_settings = butterflySettings;
 
-	// 親が CreateParticles の中で Respawn と Move を呼ぶので、自分の列を先に用意する（逆だと無い番号を書いて落ちる）
+	// CreateParticles の中で Respawn と Move が呼ばれるため、自分の配列を先に用意する
+	// 順番が逆だと、まだない番号に書き込んで止まる
 	m_motions.resize(m_settings.m_count);
 	CreateParticles(m_settings.m_count, BUTTERFLY_PATH, ParticleBlend::AlphaBlend);
 }
 
+//----------------------------------------------------------------------------
+//! index 番目を、出たばかりの蝶にする
+//----------------------------------------------------------------------------
 void FlutteringButterflies::Respawn(int index)
 {
 	Particle& particle = GetParticle(index);
@@ -63,12 +78,15 @@ void FlutteringButterflies::Respawn(int index)
 	particle.m_color       = BUTTERFLY_COLORS[RandomEngine::Tls().UniformInt(0, BUTTERFLY_COLOR_COUNT - 1)];
 }
 
+//----------------------------------------------------------------------------
+//! index 番目を1フレームぶん進め、羽ばたかせ、傾ける
+//----------------------------------------------------------------------------
 void FlutteringButterflies::Move(int index, float deltaTimeSeconds)
 {
 	Particle& particle = GetParticle(index);
 	Motion&   motion   = m_motions[index];
 
-	// 向き：曲がる速さを sin で右・左と入れかえる（S 字にふらふら飛ぶ）
+	// 向き：曲がる速さを sin で右と左に入れ替え、S 字にふらふら飛ばす
 	const float turnWave     = std::sin((2.0f * PI / motion.m_turnCycleSeconds) * particle.m_ageSeconds);
 	motion.m_headingRadians += motion.m_turnRadiansPerSecond * turnWave * deltaTimeSeconds;
 	SteerInsideArena(motion, deltaTimeSeconds);
@@ -79,19 +97,23 @@ void FlutteringButterflies::Move(int index, float deltaTimeSeconds)
 	const float bob     = motion.m_bobAmplitude * std::sin((2.0f * PI / motion.m_bobCycleSeconds) * particle.m_ageSeconds);
 	particle.m_position = Vector3(motion.m_x, motion.m_baseHeight + bob, motion.m_z);
 
-	// 羽ばたき：|sin| で 1 → 0 → 1 をくり返し、MIN_FLAP_WIDTH_SCALE〜1 に縮める（|sin| の山1つが、羽を閉じて開く1回）
+	// 羽ばたき：|sin| で 1 → 0 → 1 をくり返し、横幅を MIN_FLAP_WIDTH_SCALE〜1 の間で縮める
+	// |sin| の山1つが、羽を閉じて開く1回
 	const float flap      = std::abs(std::sin((PI / motion.m_flapCycleSeconds) * particle.m_ageSeconds));
 	particle.m_widthScale = MIN_FLAP_WIDTH_SCALE + (1.0f - MIN_FLAP_WIDTH_SCALE) * flap;
 
 	// 曲がっている向きに少し傾ける
 	particle.m_rotationRadians = MAX_TILT_RADIANS * turnWave;
 
-	// 濃さ：はじめの FADE_SECONDS で出てきて、最後の FADE_SECONDS で消える（花びらと同じ）
+	// 濃さ：はじめの FADE_SECONDS で現れ、最後の FADE_SECONDS で消える。FallingPetals と同じ
 	const float fadeIn  = particle.m_ageSeconds / FADE_SECONDS;
 	const float fadeOut = (particle.m_lifeSeconds - particle.m_ageSeconds) / FADE_SECONDS;
 	particle.m_alpha    = motion.m_peakAlpha * std::clamp(std::min(fadeIn, fadeOut), 0.0f, 1.0f);
 }
 
+//----------------------------------------------------------------------------
+//! 飛べる円の外に出ていたら、円の中心へ向きを変える
+//----------------------------------------------------------------------------
 void FlutteringButterflies::SteerInsideArena(Motion& motion, float deltaTimeSeconds) const
 {
 	const float toCenterX = m_settings.m_spawnCenterX - motion.m_x;
@@ -102,7 +124,8 @@ void FlutteringButterflies::SteerInsideArena(Motion& motion, float deltaTimeSeco
 		return;
 	}
 
-	// 真ん中への向きとのずれを -π〜π にしてから（atan2 で一周ぶんの重なりを消す）、少しずつ近づける
+	// 中心への向きとのずれを、atan2 で -π〜π に直してから、少しずつ近づける
+	// 直さないと、1周ぶん（2π）ずれた角度へ、遠回りに向きを変えることがある
 	const float towardCenterRadians = std::atan2(toCenterZ, toCenterX);
 	const float rawDifference       = towardCenterRadians - motion.m_headingRadians;
 	const float difference          = std::atan2(std::sin(rawDifference), std::cos(rawDifference));

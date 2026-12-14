@@ -1,9 +1,13 @@
-﻿#include "TitleScene.h"
-#include <cmath>                    // std::sin, std::fmod
-#include <algorithm>                // std::clamp
-#include <string>                   // std::string
-#include <vector>                   // std::vector
-#include "main.h"                   // SCREEN_WIDTH / SCREEN_HEIGHT
+﻿//----------------------------------------------------------------------------
+//! @file  TitleScene.cpp
+//! @brief タイトルの画面 TitleScene の実装
+//----------------------------------------------------------------------------
+#include "TitleScene.h"
+#include <cmath>
+#include <algorithm>
+#include <string>
+#include <vector>
+#include "main.h"
 #include "system/renderer.h"
 #include "system/scenemanager.h"
 #include "game/common/Units.h"
@@ -12,20 +16,25 @@
 
 namespace
 {
-	// 羽のない背景（menu.png と同じ構図の menu4.png）。羽は別の画像で重ねる
+	//============================================================================
+	//! @name 画像のパス
+	//============================================================================
+	//!@{
+
+	//! 羽のない背景（menu.png と同じ構図の menu4.png）。羽は別の画像で重ねる
 	constexpr const char* BACKGROUND_PATH = "assets/texture/Title/menu4.png";
 	constexpr const char* CHOICE_PATH     = "assets/texture/Title/choice.png";
 
-	// 羽（menu.png と menu4.png の差から切り抜き。光った羽は menu3.png から同じ形で）
+	// 羽は、menu.png と menu4.png の差から切り抜いた。光った羽は、menu3.png から同じ形で切り抜いた
 	constexpr const char* WING_LEFT_PATH       = "assets/texture/Title/wing_left.png";
 	constexpr const char* WING_RIGHT_PATH      = "assets/texture/Title/wing_right.png";
 	constexpr const char* WING_LEFT_GLOW_PATH  = "assets/texture/Title/wing_left_glow.png";
 	constexpr const char* WING_RIGHT_GLOW_PATH = "assets/texture/Title/wing_right_glow.png";
 
-	// 目を閉じた絵（menu2.png の目のまわりだけ切り抜き、ふちをぼかした）
+	//! 目を閉じた絵。menu2.png の目のまわりだけを切り抜き、ふちをぼかした
 	constexpr const char* EYES_CLOSED_PATH = "assets/texture/Title/menu_eyes_closed.png";
 
-	// 仮の画像（見本の動画の 0.9 秒のコマ）。あとで同じ名前で差し替える
+	//! 猫のアップ。今は仮の画像（見本の動画で 0.9 秒目のコマ）で、後で同じ名前の画像に差し替える
 	constexpr const char* INTRO_PATH = "assets/texture/Title/intro.png";
 
 	// 猫のアップの上の文字
@@ -35,12 +44,19 @@ namespace
 	constexpr const char* SPLASH_PATH        = "assets/texture/Title/Title_cat.png";
 	constexpr const char* PRESS_ANY_KEY_PATH = "assets/texture/Title/Press_Any_Key.png";
 
+	//!@}
+	//============================================================================
+	//! @name ボタン
+	//============================================================================
+	//!@{
+
 	// ボタンの番号。LABEL_PATHS の並びと必ず一致させる
 	constexpr int START_BUTTON    = 0;
 	constexpr int SETTINGS_BUTTON = 1;
 	constexpr int CONTROLS_BUTTON = 2;
 	constexpr int EXIT_BUTTON     = 3;
 
+	//! ボタンの文字の画像。上のボタンから順に並べる
 	const std::vector<std::string> LABEL_PATHS =
 	{
 		"assets/texture/Title/START.png",
@@ -49,12 +65,20 @@ namespace
 		"assets/texture/Title/EXIT.png",
 	};
 
-	// 背景画像の大きさ（切り抜いた絵の場所はこの画像のピクセルで書き、描くときに縮める）
+	//!@}
+	//============================================================================
+	//! @name 背景から切り抜いた絵の場所
+	//============================================================================
+	//!@{
+
+	// 背景の画像の大きさ。切り抜いた絵の場所は、この画像のピクセルで書き、描くときに画面の大きさに縮める
 	constexpr float MENU_IMAGE_WIDTH_PIXELS  = 1672.0f;
 	constexpr float MENU_IMAGE_HEIGHT_PIXELS = 941.0f;
 
-	// 切り抜いた範囲（左上x・左上y・幅・高さ）。透明な所のメモリがもったいないので画面いっぱいにしない（6.3MB → 羽 0.35MB・0.73MB、目 0.08MB）
-	// 羽は付け根（左 x=1000、右 x=1145）が画像の真ん中に来るよう余白を足してある（CSprite は真ん中を軸に縮めるので付け根が動かない）
+	// 切り抜いた範囲（左上の x・左上の y・幅・高さ）
+	// 透明な所のメモリを使わないよう、画面いっぱいにしない（6.3MB から、羽は 0.35MB と 0.73MB、目は 0.08MB）
+	// 羽の画像には、付け根（左は x=1000、右は x=1145）が画像の真ん中に来るよう、余白を足してある
+	// CSprite は真ん中を軸に縮めるため、羽ばたいても付け根が動かない
 	constexpr int WING_LEFT_LEFT_PIXELS     = 855;
 	constexpr int WING_LEFT_TOP_PIXELS      = 253;
 	constexpr int WING_LEFT_WIDTH_PIXELS    = 290;
@@ -68,21 +92,34 @@ namespace
 	constexpr int EYES_CLOSED_WIDTH_PIXELS  = 162;
 	constexpr int EYES_CLOSED_HEIGHT_PIXELS = 128;
 
-	// はばたき＝羽の横幅を 0.75〜1.0 倍で行き来（回すと頭に重なる・0.75 より縮めるとほっぺにかかる）
+	//!@}
+	//============================================================================
+	//! @name 羽ばたき・羽の光・まばたき
+	//============================================================================
+	//!@{
+
+	// 羽ばたきでは、羽の横幅を 0.75〜1.0 倍の間で行き来させる
+	// 羽を回すと頭に重なり、0.75 倍より縮めるとほっぺにかかるため、横幅だけを変える
 	constexpr float WING_FLAP_CYCLE_SECONDS   = 1.0f;
 	constexpr float WING_FLAP_SCALE_CENTER    = 0.875f;
 	constexpr float WING_FLAP_SCALE_AMPLITUDE = 0.125f;
 
-	// 羽の光＝光った羽の濃さを 0〜1 で行き来（はばたきよりゆっくり）
+	// 羽の光では、光った羽の濃さを 0〜1 の間で行き来させる。羽ばたきより、ゆっくりにする
 	constexpr float WINGS_GLOW_CYCLE_SECONDS   = 3.0f;
 	constexpr float WINGS_GLOW_ALPHA_CENTER    = 0.5f;
 	constexpr float WINGS_GLOW_ALPHA_AMPLITUDE = 0.5f;
 
-	// まばたき（間隔ごとに最後の一瞬だけ閉じる。人は約0.1〜0.15秒）
+	// まばたきでは、間隔ごとに、最後の一瞬だけ目を閉じる。人のまばたきは約 0.1〜0.15 秒
 	constexpr float EYES_BLINK_INTERVAL_SECONDS = 4.0f;
 	constexpr float EYES_CLOSED_SECONDS         = 0.15f;
 
-	// 画面全体の光の粒
+	//!@}
+	//============================================================================
+	//! @name 光の粒
+	//============================================================================
+	//!@{
+
+	//! ボタンの画面全体の光の粒
 	constexpr FloatingLights::Settings AMBIENT_LIGHTS =
 	{
 		.m_count                       = 90,
@@ -104,7 +141,7 @@ namespace
 		.m_maxLifeSeconds              = 10.0f,
 	};
 
-	// 羽のまわりの光（小さく・多く・すぐ消える。楕円は羽の光の切り抜き範囲から）
+	//! 羽のまわりの光の粒。小さく、多く、すぐ消える。楕円は、光った羽を切り抜いた範囲に合わせた
 	constexpr FloatingLights::Settings WING_SPARKLES =
 	{
 		.m_count                       = 160,
@@ -126,7 +163,7 @@ namespace
 		.m_maxLifeSeconds              = 1.8f,
 	};
 
-	// 最初の絵（Title_cat.png）の羽のまわり（猫が小さいので粒も小さく・少なく・狭く）
+	//! 最初の絵（Title_cat.png）で羽のまわりに出す光の粒。猫が小さいため、粒も小さく、少なく、狭くする
 	constexpr FloatingLights::Settings SPLASH_WING_SPARKLES =
 	{
 		.m_count                       = 70,
@@ -148,25 +185,31 @@ namespace
 		.m_maxLifeSeconds              = 1.8f,
 	};
 
-	// 背景に描かれた枠を測って、画面の大きさに縮めた値
+	//!@}
+	//============================================================================
+	//! @name ボタンと文字の配置
+	//============================================================================
+	//!@{
+
+	// 背景に描かれた枠の位置を測り、画面の大きさに縮めた値
 	constexpr float BUTTON_CENTER_X_PIXELS       = 352.0f;
 	constexpr float FIRST_BUTTON_CENTER_Y_PIXELS = 413.0f;
 	constexpr float BUTTON_SPACING_Y_PIXELS      = 67.5f;
 
-	// 金色の部分が背景の暗い枠に重なる大きさ
+	// 枠の金色の部分が、背景の暗い枠に重なる大きさ
 	constexpr int CHOICE_WIDTH_PIXELS  = 360;
 	constexpr int CHOICE_HEIGHT_PIXELS = 166;
 
-	// 一番長い CONTROLS が枠に収まる大きさ（4枚とも同じ）
+	// 一番長い CONTROLS が枠に収まる大きさ。4枚とも同じ大きさにする
 	constexpr int LABEL_WIDTH_PIXELS  = 234;
 	constexpr int LABEL_HEIGHT_PIXELS = 78;
 
-	// Press Any Key（画像と同じ 5:1。ロゴの下の湖の上に置く）
+	// 「Press Any Key」。縦横の比は画像と同じ 5:1。ロゴの下の湖の上に置く
 	constexpr int   PRESS_ANY_KEY_WIDTH_PIXELS    = 480;
 	constexpr int   PRESS_ANY_KEY_HEIGHT_PIXELS   = 96;
 	constexpr float PRESS_ANY_KEY_CENTER_Y_PIXELS = 630.0f;
 
-	// 猫のアップの上の文字（画像の半分の大きさで、猫の足元に置く）
+	// 猫のアップの上の文字。画像の半分の大きさで、猫の足元に置く
 	constexpr int   INTRO_LOGO_WIDTH_PIXELS        = 700;
 	constexpr int   INTRO_LOGO_HEIGHT_PIXELS       = 150;
 	constexpr float INTRO_LOGO_CENTER_Y_PIXELS     = 540.0f;
@@ -174,69 +217,113 @@ namespace
 	constexpr int   INTRO_SUBTITLE_HEIGHT_PIXELS   = 100;
 	constexpr float INTRO_SUBTITLE_CENTER_Y_PIXELS = 635.0f;
 
-	// Press Any Key の点滅（濃さ 0.5〜1.0。光る枠より速く「押して」と呼びかける）
+	//!@}
+	//============================================================================
+	//! @name 点滅と光る枠
+	//============================================================================
+	//!@{
+
+	// 「Press Any Key」の点滅。濃さは 0.5〜1.0。光る枠より速くして、押すように促す
 	constexpr float BLINK_CYCLE_SECONDS   = 1.5f;
 	constexpr float BLINK_ALPHA_CENTER    = 0.75f;
 	constexpr float BLINK_ALPHA_AMPLITUDE = 0.25f;
 
-	// 光る枠が1回ふくらんで戻る時間（猫の浮遊と同じ）
+	//! 光る枠が1回ふくらんで戻る時間。猫が浮く動きと同じ
 	constexpr float GLOW_CYCLE_SECONDS = 2.0f;
 
-	// 濃さ 0.77〜1.03（1.0 を超えたぶんは頭打ちで、濃い所で少し止まって見える）
+	// 濃さは 0.77〜1.03。1.0 を超えたぶんは 1.0 で止まるため、濃い所で少し止まって見える
 	constexpr float GLOW_ALPHA_CENTER    = 0.9f;
 	constexpr float GLOW_ALPHA_AMPLITUDE = 0.13f;
 
-	// 大きさ 1.00〜1.04（小さいと暗い枠がはみ出し、大きいと隣にかぶる）
+	// 大きさは 1.00〜1.04 倍。小さいと暗い枠がはみ出し、大きいと隣のボタンにかぶる
 	constexpr float GLOW_SCALE_CENTER    = 1.02f;
 	constexpr float GLOW_SCALE_AMPLITUDE = 0.02f;
 
-	// キーを押してから：① 最初の絵が消える → ② 猫のアップだけ → ③ 猫のアップが消える
+	//!@}
+	//============================================================================
+	//! @name キーを押してからの演出
+	//============================================================================
+	//!@{
 
-	// ① 場面が大きく変わるので③より長め
+	// キーを押してから、① 最初の絵が消える、② 猫のアップだけになる、③ 猫のアップが消える、の順に進む
+
+	//! ① 場面が大きく変わるため、③ より長めにする
 	constexpr float SPLASH_FADE_SECONDS = 0.6f;
 
-	// ② この間に文字が出て消える
+	//! ② この間に、文字が出て消える
 	constexpr float INTRO_HOLD_SECONDS = 2.6f;
 
-	// ③ 見本は約0.2秒だが、目で追えないので長め
+	//! ③ 見本は約 0.2 秒だが、目で追えないため、長めにする
 	constexpr float CROSSFADE_SECONDS = 0.4f;
 
-	// 猫のアップは 1.12倍 → 等倍へ引いていく（1.0 より小さいと端にすき間ができる）
+	// 猫のアップは、1.12 倍から等倍へ引いていく。1.0 倍より小さいと、画面の端にすき間ができる
 	constexpr float INTRO_ZOOM_START_SCALE = 1.12f;
 	constexpr float INTRO_ZOOM_SECONDS     = SPLASH_FADE_SECONDS + INTRO_HOLD_SECONDS;
 
-	// 文字が出る秒（「Shadow Fairy」→ 線と「黒の妖精の物語」→ ③の前に両方消える）
+	// 文字が出る秒。「Shadow Fairy」、線と「黒の妖精の物語」の順に出て、③ の前に両方消える
 	constexpr float INTRO_LOGO_FADE_IN_START_SECONDS     = 0.9f;
 	constexpr float INTRO_SUBTITLE_FADE_IN_START_SECONDS = 1.5f;
 	constexpr float INTRO_TEXT_FADE_IN_SECONDS           = 0.6f;
 	constexpr float INTRO_TEXT_FADE_OUT_START_SECONDS    = 2.7f;
 	constexpr float INTRO_TEXT_FADE_OUT_SECONDS          = 0.4f;
 
-	// 番号から縦の位置を出す（枠と文字の両方で使う）
+	//!@}
+
+	//----------------------------------------------------------------------------
+	//! ボタンの番号から、縦の位置を出す。枠と文字の両方で使う
+	//! @param  [in] button ボタンの番号。0 が一番上
+	//! @return ボタンの中心の Y（ピクセル）
+	//----------------------------------------------------------------------------
 	float ButtonCenterY(int button)
 	{
 		return FIRST_BUTTON_CENTER_Y_PIXELS + button * BUTTON_SPACING_Y_PIXELS;
 	}
 
-	// startSeconds から durationSeconds かけての進み具合（0〜1 に止める）
+	//----------------------------------------------------------------------------
+	//! startSeconds から durationSeconds かけての進み具合
+	//! @param  [in] elapsedSeconds  今の秒
+	//! @param  [in] startSeconds    進み始める秒
+	//! @param  [in] durationSeconds 進み終わるまでの秒
+	//! @return 0〜1。始まる前は 0、終わった後は 1 で止める
+	//----------------------------------------------------------------------------
 	float Progress(float elapsedSeconds, float startSeconds, float durationSeconds)
 	{
 		return std::clamp((elapsedSeconds - startSeconds) / durationSeconds, 0.0f, 1.0f);
 	}
 
-	// 濃さを 1 → 0 にする
+	//----------------------------------------------------------------------------
+	//! 濃さを 1 から 0 にする
+	//! @param  [in] elapsedSeconds  今の秒
+	//! @param  [in] startSeconds    消え始める秒
+	//! @param  [in] durationSeconds 消えきるまでの秒
+	//! @return 1〜0 の濃さ
+	//----------------------------------------------------------------------------
 	float FadeOutAlpha(float elapsedSeconds, float startSeconds, float durationSeconds)
 	{
 		return 1.0f - Progress(elapsedSeconds, startSeconds, durationSeconds);
 	}
 
-	// 濃さを 0 → 1 にする
+	//----------------------------------------------------------------------------
+	//! 濃さを 0 から 1 にする
+	//! @param  [in] elapsedSeconds  今の秒
+	//! @param  [in] startSeconds    現れ始める秒
+	//! @param  [in] durationSeconds 現れきるまでの秒
+	//! @return 0〜1 の濃さ
+	//----------------------------------------------------------------------------
 	float FadeInAlpha(float elapsedSeconds, float startSeconds, float durationSeconds)
 	{
 		return Progress(elapsedSeconds, startSeconds, durationSeconds);
 	}
 
-	// 切り抜いた絵を背景と同じ縮め方で元の場所に重ねる（widthRatio は横幅の倍率、はばたき用）
+	//----------------------------------------------------------------------------
+	//! 切り抜いた絵を、背景と同じ縮め方で、背景の元の場所に重ねて描く
+	//! @param [in,out] patch        切り抜いた絵
+	//! @param [in]     leftPixels   背景の画像での、左上の x
+	//! @param [in]     topPixels    背景の画像での、左上の y
+	//! @param [in]     widthPixels  背景の画像での幅
+	//! @param [in]     heightPixels 背景の画像での高さ
+	//! @param [in]     widthRatio   横幅の倍率。羽ばたきに使う
+	//----------------------------------------------------------------------------
 	void DrawMenuPatch(CSprite& patch, int leftPixels, int topPixels, int widthPixels, int heightPixels, float widthRatio = 1.0f)
 	{
 		const float scaleX = SCREEN_WIDTH  / MENU_IMAGE_WIDTH_PIXELS;
@@ -248,7 +335,12 @@ namespace
 		patch.Draw(scale, rotation, center);
 	}
 
-	// 画像の濃さを変える（色を掛けるので RGB は 1 のまま）
+	//----------------------------------------------------------------------------
+	//! 画像の濃さを変える
+	//! @param [in,out] sprite 濃さを変える画像
+	//! @param [in]     alpha  濃さ（0〜1）
+	//! @detail 画像の色に Diffuse を掛けて描くため、RGB は 1 のままにします。
+	//----------------------------------------------------------------------------
 	void SetSpriteAlpha(CSprite& sprite, float alpha)
 	{
 		MATERIAL material{};
@@ -256,12 +348,19 @@ namespace
 		material.TextureEnable = TRUE;
 		sprite.ModifyMtrl(material);
 	}
-}
 
+}    // namespace
+
+//----------------------------------------------------------------------------
+//! 画像は Init で作るため、ここでは何もしない
+//----------------------------------------------------------------------------
 TitleScene::TitleScene()
 {
 }
 
+//----------------------------------------------------------------------------
+//! 画像と光の粒を作り、タイトルの曲を流す
+//----------------------------------------------------------------------------
 void TitleScene::Init()
 {
 	m_background    = std::make_unique<CSprite>(SCREEN_WIDTH,             SCREEN_HEIGHT,             BACKGROUND_PATH);
@@ -275,7 +374,7 @@ void TitleScene::Init()
 	m_ambientLights.Init(AMBIENT_LIGHTS);
 	m_wingSparkles.Init(WING_SPARKLES);
 
-	// 画面全体の粒は、ボタンの画面と同じ設定を使い回す
+	// 最初の絵でも、画面全体の粒にはボタンの画面と同じ設定を使う
 	m_splashLights.Init(AMBIENT_LIGHTS);
 	m_splashWingSparkles.Init(SPLASH_WING_SPARKLES);
 
@@ -288,28 +387,30 @@ void TitleScene::Init()
 				LABEL_PATHS.at(button)
 			);
 	}
-	
+
 	m_intro         = std::make_unique<CSprite>(SCREEN_WIDTH,                SCREEN_HEIGHT,                INTRO_PATH);
 	m_introLogo     = std::make_unique<CSprite>(INTRO_LOGO_WIDTH_PIXELS,     INTRO_LOGO_HEIGHT_PIXELS,     INTRO_LOGO_PATH);
 	m_introSubtitle = std::make_unique<CSprite>(INTRO_SUBTITLE_WIDTH_PIXELS, INTRO_SUBTITLE_HEIGHT_PIXELS, INTRO_SUBTITLE_PATH);
 	m_splash        = std::make_unique<CSprite>(SCREEN_WIDTH,                SCREEN_HEIGHT,                SPLASH_PATH);
 	m_pressAnyKey   = std::make_unique<CSprite>(PRESS_ANY_KEY_WIDTH_PIXELS,  PRESS_ANY_KEY_HEIGHT_PIXELS,  PRESS_ANY_KEY_PATH);
 
-	// タイトルの曲
 	AudioEngine::PlayBgm(L"title.wav");
 }
 
+//----------------------------------------------------------------------------
+//! 光の粒を動かし、キーを待ち、演出を進め、ボタンを選ばせる
+//----------------------------------------------------------------------------
 void TitleScene::Update(uint64_t deltaTimeMicroseconds)
 {
 	const float deltaTimeSeconds = deltaTimeMicroseconds / MICROSECONDS_PER_SECOND;
 
 	m_elapsedSeconds += deltaTimeSeconds;
 
-	// 見えた瞬間にもう漂っているよう、前から動かしておく
+	// ボタンの画面が見えた瞬間に粒がもう漂っているよう、見える前から動かしておく
 	m_ambientLights.Update(deltaTimeSeconds);
 	m_wingSparkles.Update(deltaTimeSeconds);
 
-	// 最初の絵が消えたら動かさない
+	// 最初の絵の粒は、最初の絵が消えたら動かさない
 	if (m_introSeconds < SPLASH_FADE_SECONDS)
 	{
 		m_splashLights.Update(deltaTimeSeconds);
@@ -333,27 +434,31 @@ void TitleScene::Update(uint64_t deltaTimeMicroseconds)
 	Decide();
 }
 
+//----------------------------------------------------------------------------
+//! ボタンの画面・猫のアップ・最初の絵を、下から順に重ねて描く
+//----------------------------------------------------------------------------
 void TitleScene::Draw(uint64_t /*deltaTimeMicroseconds*/)
 {
-	// 2D座標（左上が (0,0)）
+	// 左上が (0, 0) の、画面のピクセルの座標で描く
 	Renderer::SetWorldViewProjection2D();
 
 	const Vector3 scale(1.0f, 1.0f, 1.0f);
 	const Vector3 rotation(0.0f, 0.0f, 0.0f);
 
+	//---- ボタンの画面 ----
 	m_background->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f, 0.0f));
 
-	// 羽の切り抜きが目にかかるので、目は羽の後
+	// 羽の切り抜きが目にかかるため、目は羽の後に描く
 	DrawWings();
 	DrawEyesBlink();
 
-	// 光の粒は猫より手前・ボタンより奥（文字が読みにくくならないように）
+	// 光の粒は、猫より手前、ボタンより奥に描く。ボタンの文字が読みにくくならないため
 	m_lightsDrawTimer.Start();
 	m_ambientLights.Draw();
 	m_wingSparkles.Draw();
 	m_lightsDrawTimer.Stop();
 
-	// 枠は文字より先（後だと紫で文字が隠れる）
+	// 枠は文字より先に描く。後に描くと、枠の紫で文字が隠れる
 	DrawChoiceFrame();
 
 	for (int button = 0; button < BUTTON_COUNT; ++button)
@@ -361,7 +466,8 @@ void TitleScene::Draw(uint64_t /*deltaTimeMicroseconds*/)
 		m_labels[button]->Draw(scale, rotation, Vector3(BUTTON_CENTER_X_PIXELS, ButtonCenterY(button), 0.0f));
 	}
 
-	// 下から ボタンの画面 → 猫のアップ → その上の文字 → 最初の絵（上が薄くなると下が見える）
+	//---- ボタンの画面の上に重ねる演出 ----
+	// 下から、猫のアップ、その上の文字、最初の絵の順に重ねる。上の絵が薄くなると、下の絵が見える
 	DrawIntro();
 	DrawIntroText();
 	DrawSplash();
@@ -369,9 +475,12 @@ void TitleScene::Draw(uint64_t /*deltaTimeMicroseconds*/)
 	m_lightsDrawTimer.EndFrame();
 }
 
+//----------------------------------------------------------------------------
+//! 画像と光の粒を手放す
+//----------------------------------------------------------------------------
 void TitleScene::Dispose()
 {
-	// unique_ptr は CSprite だけ消すので、GPU の画像は Dispose で手放す
+	// unique_ptr で消えるのは CSprite だけなので、GPU に置いた画像は Dispose で手放す
 	m_background->Dispose();
 	m_wingLeft->Dispose();
 	m_wingRight->Dispose();
@@ -396,6 +505,9 @@ void TitleScene::Dispose()
 	m_pressAnyKey->Dispose();
 }
 
+//----------------------------------------------------------------------------
+//! 最初の絵で、何かのキーが押されるのを待つ
+//----------------------------------------------------------------------------
 void TitleScene::WaitForAnyKey()
 {
 	if (InputLayer::GetInstance().IsAnyTriggered())
@@ -404,23 +516,29 @@ void TitleScene::WaitForAnyKey()
 	}
 }
 
+//----------------------------------------------------------------------------
+//! 上下の入力で、選ぶボタンを動かす。一番下の次は一番上に戻る
+//----------------------------------------------------------------------------
 void TitleScene::MoveSelection()
 {
 	InputLayer& input = InputLayer::GetInstance();
 
-	// 一番下で↓なら一番上へ（% BUTTON_COUNT）
+	// % BUTTON_COUNT で、一番下で下を押すと一番上に戻る
 	if (input.IsMenuDownTriggered())
 	{
 		m_selectedButton = (m_selectedButton + 1) % BUTTON_COUNT;
 	}
 
-	// 先に BUTTON_COUNT を足してマイナスを防ぐ
+	// 1 を引く前に BUTTON_COUNT を足し、一番上で上を押したときにマイナスにならないようにする
 	if (input.IsMenuUpTriggered())
 	{
 		m_selectedButton = (m_selectedButton + BUTTON_COUNT - 1) % BUTTON_COUNT;
 	}
 }
 
+//----------------------------------------------------------------------------
+//! 決定の入力で、選んでいるボタンの行き先へ進む
+//----------------------------------------------------------------------------
 void TitleScene::Decide()
 {
 	if (!InputLayer::GetInstance().IsDecideTriggered())
@@ -435,35 +553,41 @@ void TitleScene::Decide()
 		break;
 
 	case EXIT_BUTTON:
-		// ウィンドウの×と同じ終わり方
+		// ウィンドウの×を押したときと同じ終わり方にする
 		PostQuitMessage(0);
 		break;
 
 	default:
-		// 設定・操作説明は行き先がまだ無い
+		// 設定と操作説明は、行き先の画面がまだない
 		break;
 	}
 }
 
+//----------------------------------------------------------------------------
+//! 羽の横幅を縮めたり戻したりして羽ばたかせ、光った羽を重ねる
+//----------------------------------------------------------------------------
 void TitleScene::DrawWings()
 {
-	// どちらも光る枠と同じ「中心 + 振れ幅 × sin」
+	// 羽ばたきも羽の光も、光る枠と同じ「中心 + 振れ幅 × sin」で動かす
 	const float flapRatio = WING_FLAP_SCALE_CENTER  + WING_FLAP_SCALE_AMPLITUDE  * std::sin((2.0f * PI / WING_FLAP_CYCLE_SECONDS)  * m_elapsedSeconds);
 	const float glowAlpha = WINGS_GLOW_ALPHA_CENTER + WINGS_GLOW_ALPHA_AMPLITUDE * std::sin((2.0f * PI / WINGS_GLOW_CYCLE_SECONDS) * m_elapsedSeconds);
 
 	DrawMenuPatch(*m_wingLeft,  WING_LEFT_LEFT_PIXELS,  WING_LEFT_TOP_PIXELS,  WING_LEFT_WIDTH_PIXELS,  WING_LEFT_HEIGHT_PIXELS,  flapRatio);
 	DrawMenuPatch(*m_wingRight, WING_RIGHT_LEFT_PIXELS, WING_RIGHT_TOP_PIXELS, WING_RIGHT_WIDTH_PIXELS, WING_RIGHT_HEIGHT_PIXELS, flapRatio);
 
-	// 光った羽を同じ縮め方で重ねる（濃さ 0 = ふつう、1 = 光った羽）
+	// 光った羽を、同じ縮め方で重ねる。濃さ 0 でふつうの羽、1 で光った羽に見える
 	SetSpriteAlpha(*m_wingLeftGlow,  glowAlpha);
 	SetSpriteAlpha(*m_wingRightGlow, glowAlpha);
 	DrawMenuPatch (*m_wingLeftGlow,  WING_LEFT_LEFT_PIXELS,  WING_LEFT_TOP_PIXELS,  WING_LEFT_WIDTH_PIXELS,  WING_LEFT_HEIGHT_PIXELS,  flapRatio);
 	DrawMenuPatch (*m_wingRightGlow, WING_RIGHT_LEFT_PIXELS, WING_RIGHT_TOP_PIXELS, WING_RIGHT_WIDTH_PIXELS, WING_RIGHT_HEIGHT_PIXELS, flapRatio);
 }
 
+//----------------------------------------------------------------------------
+//! 決まった間隔の最後の一瞬だけ、目を閉じた絵を重ねる
+//----------------------------------------------------------------------------
 void TitleScene::DrawEyesBlink()
 {
-	// 区切りの中の何秒目か（最後の EYES_CLOSED_SECONDS だけ閉じる）
+	// 間隔の中の何秒目か。最後の EYES_CLOSED_SECONDS の間だけ目を閉じる
 	const float elapsedInIntervalSeconds = std::fmod(m_elapsedSeconds, EYES_BLINK_INTERVAL_SECONDS);
 	if (elapsedInIntervalSeconds < EYES_BLINK_INTERVAL_SECONDS - EYES_CLOSED_SECONDS)
 	{
@@ -480,9 +604,12 @@ void TitleScene::DrawEyesBlink()
 	);
 }
 
+//----------------------------------------------------------------------------
+//! 選んでいるボタンに枠を重ねる。濃さと大きさを変え、息をしているように見せる
+//----------------------------------------------------------------------------
 void TitleScene::DrawChoiceFrame()
 {
-	// GLOW_CYCLE_SECONDS で sin が1周（濃さと大きさに同じ値＝1つの呼吸に見える）
+	// GLOW_CYCLE_SECONDS で sin が1周する。濃さと大きさに同じ値を使い、1つの呼吸に見せる
 	const float wave = std::sin((2.0f * PI / GLOW_CYCLE_SECONDS) * m_elapsedSeconds);
 
 	const float glowAlpha = GLOW_ALPHA_CENTER + GLOW_ALPHA_AMPLITUDE * wave;
@@ -495,18 +622,20 @@ void TitleScene::DrawChoiceFrame()
 	m_choiceFrame->Draw(scale, rotation, Vector3(BUTTON_CENTER_X_PIXELS, ButtonCenterY(m_selectedButton), 0.0f));
 }
 
+//----------------------------------------------------------------------------
+//! 猫のアップを、寄った所から引いて描き、最後は薄くして消す
+//----------------------------------------------------------------------------
 void TitleScene::DrawIntro()
 {
-	// 消えきったら描かない
 	if (IsIntroFinished())
 	{
 		return;
 	}
 
-	// ①②が終わったら消え始める（③）
+	// ① と ② が終わったら、消え始める（③）
 	SetSpriteAlpha(*m_intro,FadeOutAlpha(m_introSeconds, SPLASH_FADE_SECONDS + INTRO_HOLD_SECONDS, CROSSFADE_SECONDS));
 
-	// 残りの割合を2乗して、だんだんゆっくり止める（そのままだと最後にカクッと止まる）
+	// 残りの割合を2乗して、だんだんゆっくり止める。そのままだと、最後にカクッと止まる
 	const float remaining = 1.0f - Progress(m_introSeconds, 0.0f, INTRO_ZOOM_SECONDS);
 	const float zoom      = 1.0f + (INTRO_ZOOM_START_SCALE - 1.0f) * remaining * remaining;
 
@@ -515,15 +644,18 @@ void TitleScene::DrawIntro()
 	m_intro->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f, 0.0f));
 }
 
+//----------------------------------------------------------------------------
+//! 猫のアップの上に、文字を順に出して消す
+//----------------------------------------------------------------------------
 void TitleScene::DrawIntroText()
 {
-	// 猫のアップと一緒に描かなくなる
+	// 猫のアップが消えきったら、文字も描かない
 	if (IsIntroFinished())
 	{
 		return;
 	}
 
-	// 出てくる濃さ × 消えていく濃さ
+	// 文字の濃さは、現れていく濃さ × 消えていく濃さ
 	const float fadeOut       = FadeOutAlpha(m_introSeconds, INTRO_TEXT_FADE_OUT_START_SECONDS,    INTRO_TEXT_FADE_OUT_SECONDS);
 	const float logoAlpha     = FadeInAlpha (m_introSeconds, INTRO_LOGO_FADE_IN_START_SECONDS,     INTRO_TEXT_FADE_IN_SECONDS) * fadeOut;
 	const float subtitleAlpha = FadeInAlpha (m_introSeconds, INTRO_SUBTITLE_FADE_IN_START_SECONDS, INTRO_TEXT_FADE_IN_SECONDS) * fadeOut;
@@ -537,30 +669,32 @@ void TitleScene::DrawIntroText()
 	m_introSubtitle->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, INTRO_SUBTITLE_CENTER_Y_PIXELS, 0.0f));
 }
 
+//----------------------------------------------------------------------------
+//! 最初の絵と「Press Any Key」を描く。キーを押したら薄くして消す
+//----------------------------------------------------------------------------
 void TitleScene::DrawSplash()
 {
-	// キーを押すまで m_introSeconds は 0 なので、くっきりのまま
+	// キーを押すまでは m_introSeconds が 0 なので、濃さは 1 のまま
 	const float alpha = FadeOutAlpha(m_introSeconds, 0.0f, SPLASH_FADE_SECONDS);
 
-	// 消えきったら描かない
 	if (alpha <= 0.0f)
 	{
 		return;
 	}
 
-	// 点滅（中心 + 振れ幅 × sin）
+	// 点滅は「中心 + 振れ幅 × sin」
 	const float blinkAlpha = BLINK_ALPHA_CENTER + BLINK_ALPHA_AMPLITUDE * std::sin((2.0f * PI / BLINK_CYCLE_SECONDS) * m_elapsedSeconds);
 
 	SetSpriteAlpha(*m_splash, alpha);
 
-	// 掛けると、点滅しながら絵と一緒に消える
+	// 点滅の濃さに絵の濃さを掛けると、点滅しながら絵と一緒に消える
 	SetSpriteAlpha(*m_pressAnyKey, blinkAlpha * alpha);
 
 	const Vector3 scale(1.0f, 1.0f, 1.0f);
 	const Vector3 rotation(0.0f, 0.0f, 0.0f);
 	m_splash->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, SCREEN_HEIGHT / 2.0f, 0.0f));
 
-	// 光の粒は絵の上・文字の下（絵の濃さを掛けて一緒に消す）
+	// 光の粒は、絵の上、文字の下に描く。絵の濃さを掛けて、絵と一緒に消す
 	m_lightsDrawTimer.Start();
 	m_splashLights.Draw(alpha);
 	m_splashWingSparkles.Draw(alpha);
@@ -569,6 +703,9 @@ void TitleScene::DrawSplash()
 	m_pressAnyKey->Draw(scale, rotation, Vector3(SCREEN_WIDTH / 2.0f, PRESS_ANY_KEY_CENTER_Y_PIXELS, 0.0f));
 }
 
+//----------------------------------------------------------------------------
+//! 猫のアップが消えきったかを判定する。消えきるまでは、ボタンを選ばせない
+//----------------------------------------------------------------------------
 bool TitleScene::IsIntroFinished() const
 {
 	return m_hasPressedAnyKey && m_introSeconds >= SPLASH_FADE_SECONDS + INTRO_HOLD_SECONDS + CROSSFADE_SECONDS;

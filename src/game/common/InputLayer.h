@@ -1,41 +1,99 @@
-﻿#pragma once
-#include "DirectInputPad.h"
-#include "XInputPad.h"
-#include "system/commontypes.h"
+﻿//----------------------------------------------------------------------------
+//! @file  InputLayer.h
+//! @brief キーボードとコントローラーの入力をまとめるクラス InputLayer の宣言
+//----------------------------------------------------------------------------
+#pragma once
 
-// どちらの手で動かすプレイヤーか（左手＝WASD・左スティック、右手＝矢印・右スティック）
+#include "DirectInputPad.h"         // 値メンバーの型 DirectInputPad
+#include "XInputPad.h"              // 値メンバーの型 XInputPad
+#include "system/commontypes.h"     // 戻り値の型 Vector2
+
+//--------------------------------------------------------------
+//! どちらの手で動かすプレイヤーか
+//--------------------------------------------------------------
 enum class PlayerSide
 {
-	Left,
-	Right
+	Left,     //!< 左手。WASD キーと左スティック
+	Right     //!< 右手。矢印キーと右スティック
 };
 
-// キーボードとコントローラーをまとめて、ゲームに「移動・決定」を渡す層
+//============================================================================
+//! キーボードとコントローラーをまとめて、ゲームに移動と決定の入力を渡すクラス
+//! @detail ゲームの側では、キーの種類やコントローラーの機種を知らずに入力を読めます。
+//!         1つだけあればよいので、GetInstance で取り出して使います。
+//============================================================================
 class InputLayer
 {
 public:
+	//--------------------------------------------------------------
+	//! @name 初期化
+	//--------------------------------------------------------------
+	//!@{
+
+	// 1つだけにするため、コピーと移動をできなくする
 	InputLayer(const InputLayer&)            = delete;
 	InputLayer& operator=(const InputLayer&) = delete;
 	InputLayer(InputLayer&&)                 = delete;
 	InputLayer& operator=(InputLayer&&)      = delete;
 
+	//  ただ1つの InputLayer の取り出し
+	//! @return 最初に呼ばれたときに作られた InputLayer
 	static InputLayer& GetInstance();
 
+	//  つながっているコントローラーを探し、使うコントローラーを選ぶ
+	//! @param [in] instance アプリケーションのインスタンスのハンドル
+	//! @param [in] window   ゲームのウィンドウ
 	void Init(HINSTANCE instance, HWND window);
+
+	//  1フレームぶんのコントローラーの状態の読み取り
 	void Update();
+
+	//  コントローラーの後片付け
 	void Dispose();
 
-	Vector2 GetMove(PlayerSide side) const;  // x＝右へ、y＝奥へ。どちらも −1〜1
+	//!@}
+	//--------------------------------------------------------------
+	//! @name 取得
+	//--------------------------------------------------------------
+	//!@{
 
-	// 押した瞬間（キーボードとコントローラーのどちらでも）
-	bool IsDecideTriggered() const;    // スペース・×
-	bool IsAnyTriggered() const;       // 何かのキー・何かのボタン
-	bool IsMenuUpTriggered() const;    // ↑キー・十字キーの上
-	bool IsMenuDownTriggered() const;  // ↓キー・十字キーの下
+	//  プレイヤーを動かす入力
+	//! @param  [in] side どちらの手で動かすプレイヤーか
+	//! @return x は右へ、y は奥へ。どちらも −1〜1
+	Vector2 GetMove(PlayerSide side) const;
+
+	//  決定の入力（スペースキー・×）を押した瞬間かを判定する
+	//! @retval true  キーボードかコントローラーのどちらかで押した瞬間
+	//! @retval false 押した瞬間ではない
+	bool IsDecideTriggered() const;
+
+	//  何かのキーか、何かのボタンを押した瞬間かを判定する
+	//! @retval true  キーボードかコントローラーのどちらかで押した瞬間
+	//! @retval false 押した瞬間ではない
+	bool IsAnyTriggered() const;
+
+	//  メニューの上（↑キー・十字キーの上）を押した瞬間かを判定する
+	//! @retval true  キーボードかコントローラーのどちらかで押した瞬間
+	//! @retval false 押した瞬間ではない
+	bool IsMenuUpTriggered() const;
+
+	//  メニューの下（↓キー・十字キーの下）を押した瞬間かを判定する
+	//! @retval true  キーボードかコントローラーのどちらかで押した瞬間
+	//! @retval false 押した瞬間ではない
+	bool IsMenuDownTriggered() const;
+
+	//!@}
 
 private:
+	//  GetInstance の中でだけ作るため private にする
 	InputLayer() = default;
 
+	//  4つのキーからの移動の入力
+	//! @param  [in] upKey    奥へ動かすキーの DIK_ の番号
+	//! @param  [in] downKey  手前へ動かすキーの DIK_ の番号
+	//! @param  [in] leftKey  左へ動かすキーの DIK_ の番号
+	//! @param  [in] rightKey 右へ動かすキーの DIK_ の番号
+	//! @return x と y がそれぞれ −1・0・1 のどれか。反対のキーを同時に押すと 0
 	Vector2 GetKeyboardMove
 	(
 		int upKey,
@@ -43,11 +101,25 @@ private:
 		int leftKey,
 		int rightKey
 	) const;
+
+	//  スティックからの移動の入力
+	//! @param  [in] side 左手なら左スティック、右手なら右スティックを読む
+	//! @return ApplyDeadZone を通した傾き。コントローラーがないときは 0
 	Vector2 GetStickMove(PlayerSide side) const;
+
+	//  スティックの小さな傾きを 0 にし、残りを 0〜1 に広げ直す
+	//! @param  [in] stick スティックの傾き
+	//! @return 傾きが STICK_DEAD_ZONE より小さいと 0。端まで倒すと長さ 1
 	Vector2 ApplyDeadZone(const Vector2& stick) const;
+
+	//  何かのキーを押した瞬間かを判定する
+	//! @retval true  押した瞬間のキーがある
+	//! @retval false 押した瞬間のキーがない
 	bool IsAnyKeyTriggered() const;
 
-	DirectInputPad m_directInputPad;
-	XInputPad      m_xInputPad;
-	GamePad*       m_activePad = nullptr;   // Init で選んだ、いま使っているパッド（なければキーボードだけ）
+	DirectInputPad m_directInputPad;    //!< PS5 のコントローラー
+	XInputPad      m_xInputPad;         //!< Xbox のコントローラー
+
+	//! Init で選んだ、今使っているコントローラー。見つからなければ nullptr で、キーボードだけで遊ぶ
+	GamePad*       m_activePad = nullptr;
 };

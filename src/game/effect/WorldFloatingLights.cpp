@@ -1,12 +1,19 @@
-﻿#include "WorldFloatingLights.h"
-#include <cmath>                    // std::sin, std::cos, std::sqrt
+﻿//----------------------------------------------------------------------------
+//! @file  WorldFloatingLights.cpp
+//! @brief 広場を漂う丸い光の点 WorldFloatingLights の実装
+//----------------------------------------------------------------------------
+#include "WorldFloatingLights.h"
+
+#include <cmath>
+
 #include "system/RandomEngine.h"
 
 namespace
 {
 	constexpr const char* LIGHT_DOT_PATH = "assets/texture/effect/light_dot.png";
 
-	// 粒の色（薄紫・桃色・淡い橙）。白は雪に見えたので、広場のランタンの灯りの色にして落ち着かせた
+	//! 光の点の色。薄紫・桃色・淡い橙
+	//! 白では雪に見えたため、広場のランタンの明かりの色にして落ち着かせた
 	const std::vector<Color> LIGHT_COLORS =
 	{
 		Color(0.85f, 0.70f, 1.00f, 1.0f),
@@ -14,17 +21,25 @@ namespace
 		Color(1.00f, 0.72f, 0.40f, 1.0f),
 	};
 	const int LIGHT_COLOR_COUNT = static_cast<int>(LIGHT_COLORS.size());
-}
 
+}    // namespace
+
+//----------------------------------------------------------------------------
+//! 光の点を作り、全部の光の点を出す
+//----------------------------------------------------------------------------
 void WorldFloatingLights::Init(const Settings& lightSettings)
 {
 	m_settings = lightSettings;
 
-	// 親が CreateParticles の中で Respawn と Move を呼ぶので、自分の列を先に用意する（逆だと無い番号を書いて落ちる）
+	// CreateParticles の中で Respawn と Move が呼ばれるため、自分の配列を先に用意する
+	// 順番が逆だと、まだない番号に書き込んで止まる
 	m_motions.resize(m_settings.m_count);
 	CreateParticles(m_settings.m_count, LIGHT_DOT_PATH, ParticleBlend::Additive);
 }
 
+//----------------------------------------------------------------------------
+//! index 番目を、出たばかりの光の点にする
+//----------------------------------------------------------------------------
 void WorldFloatingLights::Respawn(int index)
 {
 	Particle& particle = GetParticle(index);
@@ -32,7 +47,7 @@ void WorldFloatingLights::Respawn(int index)
 
 	motion.m_swayCenter = RandomPointInCylinder(m_settings.m_spawnCenterX, m_settings.m_spawnCenterZ, m_settings.m_spawnRadius, m_settings.m_minSpawnHeight, m_settings.m_maxSpawnHeight);
 
-	// 揺れる向きも粒ごとに変える（全部が同じ向きに揺れると、風に流されているように見える）
+	// 全部が同じ向きに揺れると、風に流されているように見えるため、揺れる向きも光の点ごとに変える
 	const float swayAngleRadians = RandomRange(0.0f, 2.0f * PI);
 	motion.m_swayDirection       = Vector3(std::cos(swayAngleRadians), 0.0f, std::sin(swayAngleRadians));
 
@@ -46,6 +61,9 @@ void WorldFloatingLights::Respawn(int index)
 	particle.m_color       = LIGHT_COLORS[RandomEngine::Tls().UniformInt(0, LIGHT_COLOR_COUNT - 1)];
 }
 
+//----------------------------------------------------------------------------
+//! index 番目を1フレームぶん上げ、揺らし、濃さを変える
+//----------------------------------------------------------------------------
 void WorldFloatingLights::Move(int index, float deltaTimeSeconds)
 {
 	Particle& particle = GetParticle(index);
@@ -53,11 +71,11 @@ void WorldFloatingLights::Move(int index, float deltaTimeSeconds)
 
 	motion.m_swayCenter.y += motion.m_riseSpeedPerSecond * deltaTimeSeconds;
 
-	// 揺れ = 中心 + 揺れる向き × 振れ幅 × sin
+	// 揺れは、中心 + 揺れる向き × 揺れる幅 × sin
 	const float swayOffset = motion.m_swayAmplitude * std::sin((2.0f * PI / motion.m_swayCycleSeconds) * particle.m_ageSeconds);
 	particle.m_position    = motion.m_swayCenter + motion.m_swayDirection * swayOffset;
 
-	// 一生を 0〜1 にして sin の山1つ（ふわっと現れて、ふわっと消える）
+	// 寿命を 0〜1 に直し、sin の山1つで濃さを変える。ふわっと現れて、ふわっと消える
 	const float lifeProgress = particle.m_ageSeconds / particle.m_lifeSeconds;
 	particle.m_alpha         = motion.m_peakAlpha * std::sin(PI * lifeProgress);
 }

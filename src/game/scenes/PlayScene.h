@@ -1,64 +1,105 @@
-﻿#pragma once
-#include "system/IScene.h"
+﻿//----------------------------------------------------------------------------
+//! @file  PlayScene.h
+//! @brief 遊ぶ画面 PlayScene の宣言
+//----------------------------------------------------------------------------
+#pragma once
+#include "system/IScene.h"                         // 基底クラス SceneBase
 #include "system/SceneClassFactory.h"
 #include "gameobject/gameobject.h"
-#include "game/camera/FollowCamera.h"
-#include "game/actor/EnemySpawner.h"
-#include "game/effect/WorldFloatingLights.h"
-#include "game/effect/TwinklingStars.h"
-#include "game/effect/FallingPetals.h"
-#include "game/effect/FlutteringButterflies.h"
+#include "game/camera/FollowCamera.h"              // std::unique_ptr で持つ型 FollowCamera
+#include "game/actor/EnemySpawner.h"               // std::unique_ptr で持つ型 EnemySpawner
+#include "game/effect/WorldFloatingLights.h"       // 値メンバーの型 WorldFloatingLights
+#include "game/effect/TwinklingStars.h"            // 値メンバーの型 TwinklingStars
+#include "game/effect/FallingPetals.h"             // 値メンバーの型 FallingPetals
+#include "game/effect/FlutteringButterflies.h"     // 値メンバーの型 FlutteringButterflies
 
 class Player;
 class RingWeapon;
 class Enemy;
 class HpBar;
 
-// 遊ぶ画面。2体のプレイヤー・リング・敵・地面を作り、当たり判定とカメラを呼ぶ順番を決める
+//============================================================================
+//! 遊ぶ画面
+//! @detail 2体のプレイヤー・リング・敵・ステージを作り、当たり判定とカメラを呼ぶ順番を決めます。
+//============================================================================
 class PlayScene : public SceneBase
 {
 public:
-	// コピー禁止
+	//--------------------------------------------------------------
+	//! @name 初期化
+	//--------------------------------------------------------------
+	//!@{
+
 	PlayScene(const PlayScene&) = delete;
 	PlayScene& operator = (const PlayScene&) = delete;
 
-	explicit PlayScene();  // 引数を足したときの暗黙の型変換を防ぐ
+	//  何もしない。物は Init で作る
+	//! @detail explicit は、引数を足したときに暗黙の型変換を防ぐために付けています。
+	explicit PlayScene();
 
+	//!@}
+	//--------------------------------------------------------------
+	//! @name SceneBase の継承関数
+	//--------------------------------------------------------------
+	//!@{
+
+	//  モデルとシェーダーを読み込み、ステージ・プレイヤー・リング・カメラ・UI・広場の粒を作る
 	void Init() override;
+
+	//  物を動かし、当たり判定を調べ、クリアとゲームオーバーを判定し、カメラを動かす
+	//! @param [in] deltaTimeMicroseconds 前のフレームからの経過時間（マイクロ秒）
 	void Update(uint64_t deltaTimeMicroseconds) override;
+
+	//  3D の物、広場の粒、UI の順に描く
+	//! @param [in] deltaTimeMicroseconds 前のフレームからの経過時間（マイクロ秒）
 	void Draw(uint64_t deltaTimeMicroseconds) override;
+
+	//  広場の粒が GPU に作ったものを手放す
 	void Dispose() override;
 
-private:
-	std::unique_ptr<FollowCamera> m_camera;  // 描画の前提を決める側なので、GameObject にせずシーンが持つ
+	//!@}
 
-	// 操作する2体（持ち主は m_gameobjects）。update でカメラの向きを配るために覚えておく
+private:
+	//! カメラ。描画の前提を決める側なので、GameObject にせず、シーンで持つ
+	std::unique_ptr<FollowCamera> m_camera;
+
+	// 操作する2体。持ち主は m_gameobjects。Update でカメラの向きを渡すために持つ
 	Player* m_leftPlayer  = nullptr;
 	Player* m_rightPlayer = nullptr;
 
-	// 当たり判定で使う（持ち主は m_gameobjects）
-	RingWeapon* m_ring = nullptr;
+	RingWeapon* m_ring = nullptr;  //!< 当たり判定で使う。持ち主は m_gameobjects
 
-	// 共有HPの割合を毎フレーム渡す（持ち主は m_gameobjects）
-	HpBar* m_hpBar = nullptr;
+	HpBar* m_hpBar = nullptr;  //!< 共有 HP の割合を毎フレーム渡す。持ち主は m_gameobjects
 
-	std::unique_ptr<EnemySpawner> m_enemySpawner;  // 敵を出す係
+	std::unique_ptr<EnemySpawner> m_enemySpawner;  //!< 敵を出すクラス
 
-	// 広場に浮かぶ粒（3D の後・UI の前に描く）
-	WorldFloatingLights   m_ambientLights;           // 広場全体にただよう光の点
-	TwinklingStars        m_twinklingStars;          // 空中でまたたく星
-	FallingPetals         m_fallingPetals;           // 上から落ちてくる花びら
-	FlutteringButterflies m_flutteringButterflies;   // ふらふら飛ぶ光る蝶
+	// 広場に浮かぶ粒。3D の物の後、UI の前に描く
+	WorldFloatingLights   m_ambientLights;           //!< 広場全体を漂う光の点
+	TwinklingStars        m_twinklingStars;          //!< 空中でまたたく星
+	FallingPetals         m_fallingPetals;           //!< 上から落ちてくる花びら
+	FlutteringButterflies m_flutteringButterflies;   //!< ふらふら飛ぶ光る蝶
 
-	static bool m_isResourceLoaded;  // MeshManager は消えないので、2回目のプレイで読み直さないための印
-	
-	void LoadResources();  // init から1回だけ呼ぶ
+	//! モデルとシェーダーを読み込んだか
+	//! MeshManager の中身はシーンが変わっても残るため、2回目のプレイで読み直さないように使う
+	static bool m_isResourceLoaded;
 
+	//  モデルとシェーダーを読み込み、登録する。Init から1回だけ呼ぶ
+	void LoadResources();
+
+	//  消える印がない物を動かし、印がある物を取り除き、追加待ちの物を加える
+	//! @param [in] deltaTimeMicroseconds 前のフレームからの経過時間（マイクロ秒）
 	void UpdateGameObjects(uint64_t deltaTimeMicroseconds);
 
-	void DrawGameObjects(uint64_t deltaTimeMicroseconds, int firstLayer, int lastLayer);  // firstLayer〜lastLayer だけ描く（両方とも含む）
+	//  firstLayer〜lastLayer のレイヤーの物だけを描く。firstLayer と lastLayer も含む
+	//! @param [in] deltaTimeMicroseconds 前のフレームからの経過時間（マイクロ秒）
+	//! @param [in] firstLayer            描く最初のレイヤー
+	//! @param [in] lastLayer             描く最後のレイヤー
+	void DrawGameObjects(uint64_t deltaTimeMicroseconds, int firstLayer, int lastLayer);
 
-	void RegisterGmdlModel  // .gmdl のモデル1つの読み込みと登録
+	//  .gmdl のモデルを1つ読み込み、MeshManager に登録する
+	//! @param [in] meshKey   登録名
+	//! @param [in] modelPath .gmdl のファイルのパス
+	void RegisterGmdlModel
 	(
 		const char* meshKey,
 		const char* modelPath

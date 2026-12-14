@@ -1,7 +1,13 @@
-﻿#include "FloatingLights.h"
+﻿//----------------------------------------------------------------------------
+//! @file  FloatingLights.cpp
+//! @brief 画面の中に光の粒を漂わせるクラス FloatingLights の実装
+//----------------------------------------------------------------------------
+#include "FloatingLights.h"
+
 #include <cassert>
-#include <cmath>                    // std::sin, std::cos, std::sqrt
-#include <cstring>                  // memcpy
+#include <cmath>
+#include <cstring>
+
 #include "system/renderer.h"
 #include "system/dx11helper.h"
 #include "system/RandomEngine.h"
@@ -13,10 +19,10 @@ namespace
 	constexpr const char* VERTEX_SHADER_PATH = "shader/floatingLightsVS.hlsl";
 	constexpr const char* PIXEL_SHADER_PATH  = "shader/floatingLightsPS.hlsl";
 
-	// 四角形1つ = 三角形ストリップの頂点4つ
+	//! 四角形1つを、三角形ストリップの頂点4つで描く
 	constexpr UINT QUAD_VERTEX_COUNT = 4;
 
-	// 粒の色（薄紫・桃色・白）
+	//! 粒の色。薄紫・桃色・白から、粒を出すたびにランダムに選ぶ
 	const std::vector<Color> LIGHT_COLORS =
 	{
 		Color(0.85f, 0.70f, 1.00f, 1.0f),
@@ -25,13 +31,23 @@ namespace
 	};
 	const int LIGHT_COLOR_COUNT = static_cast<int>(LIGHT_COLORS.size());
 
-	// RandomEngine は double で返すので float に直す
+	//----------------------------------------------------------------------------
+	//! min 以上 max 未満のランダムな数
+	//! @param  [in] min 一番小さい値
+	//! @param  [in] max 一番大きい値（この値は出ない）
+	//! @return min 以上 max 未満の数
+	//! @detail RandomEngine では double で返るため、float に直します。
+	//----------------------------------------------------------------------------
 	float RandomRange(float min, float max)
 	{
 		return static_cast<float>(RandomEngine::Tls().UniformReal(min, max));
 	}
-}
 
+}    // namespace
+
+//----------------------------------------------------------------------------
+//! 粒と GPU に送る準備を作り、全部の粒を出す
+//----------------------------------------------------------------------------
 void FloatingLights::Init(const Settings& lightSettings)
 {
 	m_settings = lightSettings;
@@ -47,11 +63,14 @@ void FloatingLights::Init(const Settings& lightSettings)
 	{
 		Respawn(light);
 
-		// 最初だけ年齢をばらばらにする（そろって現れて消えないように）
+		// 全部の粒がそろって現れて消えないよう、最初だけ経過時間をばらばらにする
 		light.m_ageSeconds = RandomRange(0.0f, light.m_lifeSeconds);
 	}
 }
 
+//----------------------------------------------------------------------------
+//! 全部の粒を上らせ、寿命が来た粒を出し直す
+//----------------------------------------------------------------------------
 void FloatingLights::Update(float deltaTimeSeconds)
 {
 	for (Light& light : m_lights)
@@ -66,6 +85,9 @@ void FloatingLights::Update(float deltaTimeSeconds)
 	}
 }
 
+//----------------------------------------------------------------------------
+//! 全部の粒を、インスタンシングで1回の命令にまとめて描く
+//----------------------------------------------------------------------------
 void FloatingLights::Draw(float opacity)
 {
 	if (m_lights.empty())
@@ -73,16 +95,16 @@ void FloatingLights::Draw(float opacity)
 		return;
 	}
 
-	// ① 全部の粒の描く情報を並べる
+	//---- 全部の粒の、描く値を並べる ----
 	for (size_t index = 0; index < m_lights.size(); ++index)
 	{
 		const Light& light = m_lights[index];
 
-		// 一生を 0〜1 にして sin の山1つ（ふわっと現れて、ふわっと消える）
+		// 寿命を 0〜1 に直し、sin の山1つで濃さを変える。ふわっと現れて、ふわっと消える
 		const float lifeProgress = light.m_ageSeconds / light.m_lifeSeconds;
 		const float alpha        = light.m_peakAlpha * std::sin(PI * lifeProgress) * opacity;
 
-		// 左右の揺れ = 中心 + 振れ幅 × sin
+		// 左右の揺れは、中心 + 揺れる幅 × sin
 		const float x = light.m_centerX + light.m_swayAmplitudePixels * std::sin((2.0f * PI / light.m_swayCycleSeconds) * light.m_ageSeconds);
 
 		InstanceData& instance = m_instances[index];
@@ -95,7 +117,8 @@ void FloatingLights::Draw(float opacity)
 
 	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
 
-	// ② GPU へまとめて1回で送る（WRITE_DISCARD = 前の中身を待たずに書ける）
+	//---- GPU へまとめて1回で送る ----
+	// WRITE_DISCARD で開くと、前の中身での描画が終わるのを待たずに書き込める
 	D3D11_MAPPED_SUBRESOURCE mapped{};
 	if (FAILED(context->Map(m_instanceBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped)))
 	{
@@ -104,7 +127,8 @@ void FloatingLights::Draw(float opacity)
 	std::memcpy(mapped.pData, m_instances.data(), sizeof(InstanceData) * m_instances.size());
 	context->Unmap(m_instanceBuffer.Get(), 0);
 
-	// ③ 描く準備（頂点バッファを使わないので入力レイアウトも要らない）
+	//---- 描く準備 ----
+	// 頂点バッファを使わないため、入力レイアウトも使わない
 	context->IASetInputLayout(nullptr);
 	context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
 	context->VSSetShader(m_vertexShader.Get(), nullptr, 0);
@@ -113,20 +137,23 @@ void FloatingLights::Draw(float opacity)
 	context->VSSetShaderResources(0, 1, m_instanceView.GetAddressOf());
 	m_texture.SetGPU();
 
-	// 加算合成（重なるほど明るく光って見える）
+	// 加算にすると、重なるほど明るく光って見える
 	Renderer::SetBlendState(BS_ADDITIVE);
 
-	// ④ 四角形を粒の数だけ、1回の命令で描く
+	//---- 四角形を粒の数だけ、1回の命令で描く ----
 	context->DrawInstanced(QUAD_VERTEX_COUNT, static_cast<UINT>(m_instances.size()), 0, 0);
 
-	// ほかの絵に残らないよう、粒の情報をはずす
+	// ほかの絵の描画に粒の値が残らないよう、外す
 	ID3D11ShaderResourceView* nullView = nullptr;
 	context->VSSetShaderResources(0, 1, &nullView);
 
-	// 重ね方を元に戻す（ほかの絵は透明度で混ぜる）
+	// 重ね方を元に戻す。ほかの絵は透明度で重ねる
 	Renderer::SetBlendState(BS_ALPHABLEND);
 }
 
+//----------------------------------------------------------------------------
+//! GPU に作ったものを手放す
+//----------------------------------------------------------------------------
 void FloatingLights::Dispose()
 {
 	// ComPtr は消えるときに自動で手放すが、ここで早めに手放す
@@ -136,13 +163,16 @@ void FloatingLights::Dispose()
 	m_vertexShader.Reset();
 }
 
+//----------------------------------------------------------------------------
+//! ランダムに決め直して、出たばかりの粒に戻す
+//----------------------------------------------------------------------------
 void FloatingLights::Respawn(Light& light)
 {
-	// 楕円の中にむらなく散らす（半径は平方根をとらないと中心に集まる）
+	// 楕円の中にむらなく散らす。半径の割合は平方根をとらないと、中心に集まる
 	const float angleRadians = RandomRange(0.0f, 2.0f * PI);
 	const float radiusRatio  = std::sqrt(RandomRange(0.0f, 1.0f));
-	light.m_centerX = m_settings.m_spawnCenterX + m_settings.m_spawnRadiusX * radiusRatio * std::cos(angleRadians);
-	light.m_y       = m_settings.m_spawnCenterY + m_settings.m_spawnRadiusY * radiusRatio * std::sin(angleRadians);
+	light.m_centerX          = m_settings.m_spawnCenterX + m_settings.m_spawnRadiusX * radiusRatio * std::cos(angleRadians);
+	light.m_y                = m_settings.m_spawnCenterY + m_settings.m_spawnRadiusY * radiusRatio * std::sin(angleRadians);
 
 	light.m_riseSpeedPixelsPerSecond = RandomRange(m_settings.m_minRiseSpeedPixelsPerSecond, m_settings.m_maxRiseSpeedPixelsPerSecond);
 	light.m_swayAmplitudePixels      = RandomRange(m_settings.m_minSwayAmplitudePixels, m_settings.m_maxSwayAmplitudePixels);
@@ -154,11 +184,14 @@ void FloatingLights::Respawn(Light& light)
 	light.m_color                    = LIGHT_COLORS[RandomEngine::Tls().UniformInt(0, LIGHT_COLOR_COUNT - 1)];
 }
 
+//----------------------------------------------------------------------------
+//! シェーダーとバッファを作る
+//----------------------------------------------------------------------------
 void FloatingLights::CreateGpuResources()
 {
 	ID3D11Device* device = Renderer::GetDevice();
 
-	// 借り物の CreateVertexShader は入力レイアウトも作る前提なので、コンパイルだけ借りる
+	// CreateVertexShader では入力レイアウトも作るため、コンパイルの関数だけを使い、頂点シェーダーは自分で作る
 	void*     shaderObject     = nullptr;
 	size_t    shaderObjectSize = 0;
 	ID3DBlob* blob             = nullptr;
@@ -174,7 +207,7 @@ void FloatingLights::CreateGpuResources()
 	const bool isPixelShaderCreated = CreatePixelShader(device, PIXEL_SHADER_PATH, "main", "ps_5_0", m_pixelShader.GetAddressOf());
 	assert(isPixelShaderCreated);
 
-	// 粒の情報のバッファ（シェーダーは StructuredBuffer で読む。毎フレーム書くので DYNAMIC）
+	// 粒の値のバッファ。シェーダーでは StructuredBuffer で読む。毎フレーム書き込むため DYNAMIC にする
 	D3D11_BUFFER_DESC bufferDesc{};
 	bufferDesc.ByteWidth           = static_cast<UINT>(sizeof(InstanceData) * m_lights.size());
 	bufferDesc.Usage               = D3D11_USAGE_DYNAMIC;

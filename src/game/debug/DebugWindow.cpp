@@ -1,36 +1,67 @@
-﻿#include "DebugWindow.h"
+﻿//----------------------------------------------------------------------------
+//! @file  DebugWindow.cpp
+//! @brief 遊びながら数字を決めるためのウィンドウ DebugWindow の実装
+//----------------------------------------------------------------------------
+#include "DebugWindow.h"
+
 #include "system/DebugUI.h"
-#include "system/Inputmanager.h"  // CInputManager, DIK_F1
+#include "system/Inputmanager.h"
 
 namespace
 {
-	// つまみの端
-	constexpr float CAMERA_DISTANCE_SLIDER_MIN          = 5.0f;
-	constexpr float CAMERA_DISTANCE_SLIDER_MAX          = 60.0f;
-	constexpr float CAMERA_ELEVATION_SLIDER_MIN_DEGREES = 10.0f;  // 0 だと真上から見て「画面の奥」が決まらず、プレイヤーが動けない
-	constexpr float CAMERA_ELEVATION_SLIDER_MAX_DEGREES = 80.0f;  // 90 だと真横から見て、地面が線になる
-	constexpr float CAMERA_SPRING_SLIDER_MIN            = 0.5f;   // 0 だとばねが引かず、カメラが回らなくなる
+	//============================================================================
+	//! @name カメラのつまみの端
+	//============================================================================
+	//!@{
+
+	constexpr float CAMERA_DISTANCE_SLIDER_MIN          = 5.0f;     //!< 単位はメートル
+	constexpr float CAMERA_DISTANCE_SLIDER_MAX          = 60.0f;    //!< 単位はメートル
+	//! 0 度だと真上から見るため、画面の奥の向きが決まらず、プレイヤーが動けない
+	constexpr float CAMERA_ELEVATION_SLIDER_MIN_DEGREES = 10.0f;
+	//! 90 度だと真横から見るため、地面が線になる
+	constexpr float CAMERA_ELEVATION_SLIDER_MAX_DEGREES = 80.0f;
+	//! 0 だとばねが引かず、カメラが回らなくなる
+	constexpr float CAMERA_SPRING_SLIDER_MIN            = 0.5f;
 	constexpr float CAMERA_SPRING_SLIDER_MAX            = 25.0f;
+
+	//!@}
+	//============================================================================
+	//! @name 敵のつまみの端
+	//============================================================================
+	//!@{
 
 	constexpr int   ENEMY_HIT_STOP_SLIDER_MAX_MILLISECONDS  = 250;
 	constexpr int   ENEMY_HIT_FLASH_SLIDER_MAX_MILLISECONDS = 300;
-	constexpr float ENEMY_KNOCKBACK_SPEED_SLIDER_MAX        = 40.0f;
-	constexpr float ENEMY_KNOCKBACK_DECAY_SLIDER_MIN        = 1.0f;   // 0 だと勢いが減らず、いつまでも飛んで消えない
+	constexpr float ENEMY_KNOCKBACK_SPEED_SLIDER_MAX        = 40.0f;    //!< 単位はメートル毎秒
+	//! 0 だと勢いが減らず、敵がいつまでも飛んで消えない
+	constexpr float ENEMY_KNOCKBACK_DECAY_SLIDER_MIN        = 1.0f;
 	constexpr float ENEMY_KNOCKBACK_DECAY_SLIDER_MAX        = 20.0f;
 
+	//!@}
+	//============================================================================
+	//! @name ウィンドウの見せ方
+	//============================================================================
+	//!@{
+
 	constexpr int   TOGGLE_VISIBLE_KEY = DIK_F1;
-	constexpr float VISIBLE_ALPHA      = 1.0f;    // ImGui 全体の透明度。1 で見える
-	constexpr float HIDDEN_ALPHA       = 0.0f;    // 0 で見えない
+	constexpr float VISIBLE_ALPHA      = 1.0f;    //!< ImGui 全体の不透明度。1 で見える
+	constexpr float HIDDEN_ALPHA       = 0.0f;    //!< ImGui 全体の不透明度。0 で見えない
 
 	constexpr uint64_t MICROSECONDS_PER_MILLISECOND = 1000;
-}
 
-// static メンバーの実体（クラスの中は宣言だけ）
+	//!@}
+
+}    // namespace
+
+// static メンバー変数の実体。クラスの中には宣言しか書けない
 bool        DebugWindow::m_isRegistered     = false;
 DebugValues DebugWindow::m_values;
 bool        DebugWindow::m_isVisible        = true;
 uint64_t    DebugWindow::m_loadMicroseconds = 0;
 
+//----------------------------------------------------------------------------
+//! DebugUI に Draw を登録する。2回目からは何もしない
+//----------------------------------------------------------------------------
 void DebugWindow::Register()
 {
 	if (m_isRegistered)
@@ -38,30 +69,40 @@ void DebugWindow::Register()
 		return;
 	}
 
-	// [this] ではなく static の関数を渡すので、PlayScene が作り直されても消えたものを指さない
+	// [this] ではなく static の関数を渡す。PlayScene が作り直されても、消えたものを指さないため
 	DebugUI::RedistDebugFunction(Draw);
 	m_isRegistered = true;
 }
 
+//----------------------------------------------------------------------------
+//! つまみの数字の取り出し
+//----------------------------------------------------------------------------
 const DebugValues& DebugWindow::GetValues()
 {
 	return m_values;
 }
 
+//----------------------------------------------------------------------------
+//! ウィンドウに出すロード時間を入れる
+//----------------------------------------------------------------------------
 void DebugWindow::SetLoadTime(uint64_t loadMicroseconds)
 {
 	m_loadMicroseconds = loadMicroseconds;
 }
 
+//----------------------------------------------------------------------------
+//! ウィンドウの描画。F1 キーで見せる・隠すを切り替える
+//----------------------------------------------------------------------------
 void DebugWindow::Draw()
 {
-	// 先生の DebugUI::Render が毎フレーム呼ぶのはここだけなので、キーもここで見る
+	// DebugUI::Render から毎フレーム呼ばれるのはこの関数だけなので、キーの入力もここで読む
 	if (CInputManager::GetInstance().IsKeyTriggered(TOGGLE_VISIBLE_KEY))
 	{
 		m_isVisible = !m_isVisible;
 	}
 
-	// 先生の Debug Information も一緒に消える。この窓より先に描かれているので、消えるのは次のフレームから
+	// ImGui 全体の不透明度を変えるため、DebugUI の Debug Information のウィンドウも一緒に消える
+	// Debug Information はこのウィンドウより先に描かれるため、消えるのは次のフレームから
 	if (m_isVisible)
 	{
 		ImGui::GetStyle().Alpha = VISIBLE_ALPHA;
@@ -75,8 +116,8 @@ void DebugWindow::Draw()
 
 	ImGui::SeparatorText("Camera");
 
-	// 寄る限界と引く限界が逆にならないように、お互いの値を相手のつまみの端にする（逆だと std::clamp が止まる）
-	// AlwaysClamp：Ctrl+クリックで数字を打ったときも、端の外に出さない
+	// 一番寄る距離と一番引く距離が逆にならないよう、お互いの値を相手のつまみの端にする。逆だと std::clamp で正しく止められない
+	// ImGuiSliderFlags_AlwaysClamp は、Ctrl＋クリックで数字を打ったときも、端の外に出さないための指定
 	ImGui::SliderFloat("Min Distance",    &m_values.m_cameraMinDistance,      CAMERA_DISTANCE_SLIDER_MIN,          m_values.m_cameraMaxDistance,        "%.1f", ImGuiSliderFlags_AlwaysClamp);
 	ImGui::SliderFloat("Max Distance",    &m_values.m_cameraMaxDistance,      m_values.m_cameraMinDistance,        CAMERA_DISTANCE_SLIDER_MAX,          "%.1f", ImGuiSliderFlags_AlwaysClamp);
 	ImGui::SliderFloat("Elevation (deg)", &m_values.m_cameraElevationDegrees, CAMERA_ELEVATION_SLIDER_MIN_DEGREES, CAMERA_ELEVATION_SLIDER_MAX_DEGREES, "%.1f", ImGuiSliderFlags_AlwaysClamp);
@@ -91,6 +132,7 @@ void DebugWindow::Draw()
 	ImGui::Checkbox   ("Enemy AI",        &m_values.m_isEnemyAiEnabled);
 
 	ImGui::SeparatorText("Load");
-	ImGui::Text("Load Time: %llu ms", m_loadMicroseconds / MICROSECONDS_PER_MILLISECOND);  // タイトル → ゲームのロード全体
+	// タイトルからゲームまでのロード全体の時間
+	ImGui::Text("Load Time: %llu ms", m_loadMicroseconds / MICROSECONDS_PER_MILLISECOND);
 	ImGui::End();
 }
