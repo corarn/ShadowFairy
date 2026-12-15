@@ -27,6 +27,9 @@
 #include <chrono>
 #include <string>
 
+/*　名前空間とは（namespace）
+* 　同じ名前のクラスや関数、変数などがぶつからないようにグループ分けする仕組み
+*/
 namespace
 {
 	//============================================================================
@@ -56,7 +59,7 @@ namespace
 	//!@{
 
 	constexpr const char* RING_MODEL_PATH = "assets/model/obj/cylinder.gmdl";    //!< リングの形に使う円柱のモデル
-	constexpr int         RING_LAYER      = 2;    //!< プレイヤーと同じレイヤー。プレイヤーより後に作り、後に動かす
+	constexpr int         RING_LAYER      = 2;                                   //!< プレイヤーと同じレイヤー。プレイヤーより後に作り、後に動かす
 
 	constexpr const char* ENEMY_MODEL_PATH = "assets/model/enemy01_model/enemy01.gmdl";    //!< 敵は全部、このモデル1つで描く
 
@@ -258,7 +261,7 @@ void PlayScene::Init()
 	enemyHpBar->SetCamera(m_camera.get());
 	m_hpBar = AddGameObject<HpBar>(HP_BAR_LAYER);
 
-	m_ambientLights.Init(AMBIENT_LIGHTS);
+	m_ambientLights.Init(AMBIENT_LIGHTS);  // 光の粒を出すための準備
 	m_twinklingStars.Init(TWINKLING_STARS);
 	m_fallingPetals.Init(FALLING_PETALS);
 	m_flutteringButterflies.Init(FLUTTERING_BUTTERFLIES);
@@ -314,7 +317,7 @@ void PlayScene::Update(uint64_t deltaTimeMicroseconds)
 	m_hpBar->SetRatio(Player::GetSharedHpRatio());
 
 	const float deltaTimeSeconds = deltaTimeMicroseconds / MICROSECONDS_PER_SECOND;    // 粒は秒で動かすため、マイクロ秒から直す
-	m_ambientLights.Update(deltaTimeSeconds);
+	m_ambientLights.Update(deltaTimeSeconds);  // 光の粒の位置や動きを更新
 	m_twinklingStars.Update(deltaTimeSeconds);
 	m_fallingPetals.Update(deltaTimeSeconds);
 	m_flutteringButterflies.Update(deltaTimeSeconds);
@@ -337,7 +340,7 @@ void PlayScene::Draw(uint64_t deltaTimeMicroseconds)
 	// 広場の粒は、3D の物の後、UI の前に描く
 	// HpBar と EnemyHpBar で行列を 2D に書き換えるため、UI の後に描くと広場に出ない
 	const Matrix4x4 viewMatrix = m_camera->GetViewMatrix();
-	m_ambientLights.Draw(viewMatrix);
+	m_ambientLights.Draw(viewMatrix);  // 光の粒を描画
 	m_twinklingStars.Draw(viewMatrix);
 	m_fallingPetals.Draw(viewMatrix);
 	m_flutteringButterflies.Draw(viewMatrix);
@@ -351,7 +354,7 @@ void PlayScene::Draw(uint64_t deltaTimeMicroseconds)
 //----------------------------------------------------------------------------
 void PlayScene::Dispose()
 {
-	m_ambientLights.Dispose();
+	m_ambientLights.Dispose();  // 使用したソースを解放
 	m_twinklingStars.Dispose();
 	m_fallingPetals.Dispose();
 	m_flutteringButterflies.Dispose();
