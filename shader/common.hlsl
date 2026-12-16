@@ -29,11 +29,11 @@ cbuffer MaterialBuffer : register(b3)
 
 struct LIGHT
 {
-	bool Enable;					// g—p‚·‚é‚©”Û‚©
+	bool Enable;					// ä½¿ç”¨ã™ã‚‹ã‹å¦ã‹
 	bool3 Dummy;					// PADDING
-	float4 Direction;				// •ûŒü
-	float4 Diffuse;					// ŠgU”½Ë—p‚ÌŒõ‚Ì‹­‚³
-	float4 Ambient;					// ŠÂ‹«Œõ—p‚ÌŒõ‚Ì‹­‚³
+	float4 Direction;				// æ–¹å‘
+	float4 Diffuse;					// æ‹¡æ•£åå°„ç”¨ã®å…‰ã®å¼·ã•
+	float4 Ambient;					// ç’°å¢ƒå…‰ç”¨ã®å…‰ã®å¼·ã•
 };
 
 cbuffer LightBuffer : register(b4)
@@ -79,7 +79,7 @@ struct PS_IN
 	float2 TexCoord		: TEXCOORD0;
 };
 
-// 3x3 ‹ts—ñ‚ğŒvZ‚·‚éŠÖ”
+// 3x3 é€†è¡Œåˆ—ã‚’è¨ˆç®—ã™ã‚‹é–¢æ•°
 float3x3 Inverse3x3(float3x3 m)
 {
     float a = m[0].x, b = m[0].y, c = m[0].z;
@@ -91,12 +91,13 @@ float3x3 Inverse3x3(float3x3 m)
     float C = d * h - e * g;
 
     float det = a * A + b * B + c * C;
-    if (abs(det) < 1e-6)
+    // cm ã®ãƒ¢ãƒ‡ãƒ«ã‚’ 0.01å€ã«ã™ã‚‹ã¨ det ãŒã¡ã‚‡ã†ã© 1e-6 ã«ãªã‚Šã€æ³•ç·šãŒ 0 ã«ãªã£ã¦ã¡ã‹ã¡ã‹ã—ãŸã€‚0.0001å€ï¼ˆdet 1e-12ï¼‰ã¾ã§ã¯é€†è¡Œåˆ—ã‚’ä½œã‚‹
+    if (abs(det) < 1e-12)
     {
         float3x3 zeroMatrix = float3x3(0.0f, 0.0f, 0.0f,
                               0.0f, 0.0f, 0.0f,
                               0.0f, 0.0f, 0.0f);
-        return zeroMatrix; // ”ñ³‘¥‚È‚çƒ[ƒs—ñ       
+        return zeroMatrix; // éæ­£å‰‡ãªã‚‰ã‚¼ãƒ­è¡Œåˆ—       
     }
 
     float invDet = 1.0 / det;

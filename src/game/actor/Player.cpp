@@ -30,7 +30,7 @@ namespace
 
 	//! モデルの正面が -Z を向いているため、180 度回して +Z を正面にする
 	constexpr float MODEL_FACING_OFFSET_DEGREES = 180.0f;
-	constexpr float MODEL_SCALE                 = 1.0f;    //!< モデルは最初から身長 1.2m（1 単位 = 1m）
+	constexpr float MODEL_SCALE                 = 0.01f;   //!< Viola は Maya の cm のまま。骨と動きを cm のまま使うため、変換ではなくここで m にする
 	constexpr float MODEL_PITCH_DEGREES         = 0.0f;    //!< モデルは最初から Y が上
 
 	//!@}

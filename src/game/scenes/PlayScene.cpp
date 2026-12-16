@@ -37,8 +37,8 @@ namespace
 	//============================================================================
 	//!@{
 
-	//! 羽のない体のモデル
-	constexpr const char* PLAYER_MODEL_PATH            = "assets/model/ShadowFairy_R5/ShadowFairy_R5_Body.gmdl";
+	//! 黒猫 Viola。羽も同じモデルに入っていて、機能2から骨で動かす
+	constexpr const char* PLAYER_MODEL_PATH = "assets/model/ShadowFairy_Cat/ShadowFairy.gmdl";
 
 	//! 左の羽のモデル。付け根が原点なので、回すと付け根が軸になる
 	constexpr const char* PLAYER_WING_LEFT_MODEL_PATH  = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingL.gmdl";
