@@ -44,29 +44,6 @@ namespace
 	constexpr float HOVER_CYCLE_SECONDS = 2.0f;    //!< 上下に1往復する時間（秒）
 
 	//!@}
-	//============================================================================
-	//! @name 左の羽の付け根
-	//============================================================================
-	//!@{
-
-	//! 左の羽で、付け根の x。体のモデルで原点からの距離（メートル）。右の羽は X だけを反対にする
-	//! 左右の付け根は 3 ミリメートルしか違わないため、鏡に映した位置で足りる
-	constexpr float WING_ROOT_X =  0.167f;
-	constexpr float WING_ROOT_Y =  0.571f;    //!< 体のモデルで、原点からの高さ（メートル）
-	constexpr float WING_ROOT_Z = -0.067f;    //!< Maya では +。assimp で左手系に直すときに反対になる
-
-	//!@}
-	//============================================================================
-	//! @name 羽ばたき
-	//============================================================================
-	//!@{
-
-	//! 羽が1往復する時間（秒）。浮く動きより速くして、羽で浮いているように見せる
-	constexpr float FLAP_CYCLE_SECONDS     = 0.5f;
-	constexpr float FLAP_CENTER_DEGREES    = 17.5f;    //!< 羽は -15 度から 50 度の間で動かす。その真ん中
-	constexpr float FLAP_AMPLITUDE_DEGREES = 32.5f;    //!< 真ん中から -15 度と 50 度までの幅
-
-	//!@}
 
 }    // namespace
 
@@ -82,13 +59,11 @@ Player::Player(SceneBase* scene)
 }
 
 //----------------------------------------------------------------------------
-//! 体と羽のモデルを取り出し、大きさと傾きを決める
+//! 体のモデルを取り出し、大きさと傾きを決める
 //----------------------------------------------------------------------------
 void Player::Init()
 {
-	m_meshRenderer      = MeshManager::getRenderer<CMeshRenderer>(MESH_KEY);
-	m_wingLeftRenderer  = MeshManager::getRenderer<CMeshRenderer>(WING_LEFT_MESH_KEY);
-	m_wingRightRenderer = MeshManager::getRenderer<CMeshRenderer>(WING_RIGHT_MESH_KEY);
+	m_meshRenderer = MeshManager::getRenderer<CMeshRenderer>(MESH_KEY);
 
 	m_srt.scale = Vector3(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
 	m_srt.rot.x = RADIANS_PER_DEGREE * MODEL_PITCH_DEGREES;
@@ -104,7 +79,7 @@ void Player::Update(uint64_t deltaTimeMicroseconds)
 }
 
 //----------------------------------------------------------------------------
-//! 体と羽を、ふちが光るシェーダーで描く
+//! 体を、ふちが光るシェーダーで描く
 //----------------------------------------------------------------------------
 void Player::Draw(uint64_t deltaTimeMicroseconds)
 {
@@ -121,7 +96,6 @@ void Player::Draw(uint64_t deltaTimeMicroseconds)
 	Renderer::SetWorldMatrix(&worldMatrix);
 	m_meshRenderer->Draw();
 
-	DrawWings(worldMatrix);
 	// 元のシェーダーに戻さないと、この後に描く敵やリングまで、ふちが光る
 	ShaderManager::getShader<CShader>(SHADER_3D_KEY)->SetGPU();
 }
@@ -232,46 +206,4 @@ void Player::Hover(uint64_t deltaTimeMicroseconds)
 	const float angleRadians = (2.0f * PI / HOVER_CYCLE_SECONDS) * m_elapsedSeconds;
 
 	m_srt.pos.y = HOVER_CENTER + HOVER_AMPLITUDE * std::sin(angleRadians);
-}
-
-//----------------------------------------------------------------------------
-//! 羽を付け根で回し、体にくっつけて描く
-//----------------------------------------------------------------------------
-void Player::DrawWings(const Matrix4x4& bodyMatrix)
-{
-	if (m_wingLeftRenderer == nullptr || m_wingRightRenderer == nullptr)
-	{
-		return;
-	}
-
-	// FLAP_CYCLE_SECONDS で sin が1周する
-	const float flapPhaseRadians = (2.0f * PI / FLAP_CYCLE_SECONDS) * m_elapsedSeconds;
-	const float flapRadians      = RADIANS_PER_DEGREE * (FLAP_CENTER_DEGREES + FLAP_AMPLITUDE_DEGREES * std::sin(flapPhaseRadians));    // -15〜50 度
-
-	// 付け根で回し、付け根の位置へ動かし、体と一緒に動かす。右の羽は X と回す向きを左と反対にする
-	Matrix4x4 leftMatrix =
-		Matrix4x4::CreateRotationZ(flapRadians) *
-		Matrix4x4::CreateTranslation
-		(
-			WING_ROOT_X,
-			WING_ROOT_Y,
-			WING_ROOT_Z
-		) *
-		bodyMatrix;
-
-	Matrix4x4 rightMatrix =
-		Matrix4x4::CreateRotationZ(-flapRadians) *
-		Matrix4x4::CreateTranslation
-		(
-			-WING_ROOT_X,
-			WING_ROOT_Y,
-			WING_ROOT_Z
-		) *
-		bodyMatrix;
-
-	Renderer::SetWorldMatrix(&leftMatrix);
-	m_wingLeftRenderer->Draw();
-
-	Renderer::SetWorldMatrix(&rightMatrix);
-	m_wingRightRenderer->Draw();
 }

@@ -7,7 +7,7 @@
 #include "game/common/Hp.h"            // 値メンバーの型 Hp
 #include "game/common/InputLayer.h"    // 値メンバーの型 PlayerSide
 
-//! 体と羽のモデル。ポインタで持つだけなので、完全な定義は system/CMeshRenderer.h にある
+//! 体のモデル。ポインタで持つだけなので、完全な定義は system/CMeshRenderer.h にある
 class CMeshRenderer;
 
 //============================================================================
@@ -33,14 +33,14 @@ public:
 	//--------------------------------------------------------------
 	//!@{
 
-	//  体と羽のモデルを取り出し、大きさと傾きを決める
+	//  体のモデルを取り出し、大きさと傾きを決める
 	void Init() override;
 
 	//  入力で進み、上下に揺れて浮く
 	//! @param [in] deltaTimeMicroseconds 前のフレームからの経過時間（マイクロ秒）
 	void Update(uint64_t deltaTimeMicroseconds) override;
 
-	//  体と羽を、ふちが光るシェーダーで描く
+	//  体を、ふちが光るシェーダーで描く
 	//! @param [in] deltaTimeMicroseconds 使わない
 	void Draw(uint64_t deltaTimeMicroseconds) override;
 
@@ -90,10 +90,8 @@ public:
 	//--------------------------------------------------------------
 	//!@{
 
-	//! 体のモデルの登録名。羽は羽ばたかせるため、体と別のモデルにする
-	static constexpr const char* MESH_KEY            = "player";
-	static constexpr const char* WING_LEFT_MESH_KEY  = "playerWingLeft";     //!< 左の羽のモデルを登録する名前
-	static constexpr const char* WING_RIGHT_MESH_KEY = "playerWingRight";    //!< 右の羽のモデルを登録する名前
+	//! 体のモデルの登録名
+	static constexpr const char* MESH_KEY = "player";
 
 	//! ふちを光らせるシェーダーの登録名
 	static constexpr const char* RIM_LIGHT_SHADER_KEY = "ShaderRimLight";
@@ -125,9 +123,7 @@ private:
 	//--------------------------------------------------------------
 	//!@{
 
-	CMeshRenderer* m_meshRenderer      = nullptr;    //!< 体。持ち主は MeshManager
-	CMeshRenderer* m_wingLeftRenderer  = nullptr;    //!< 左の羽。持ち主は MeshManager
-	CMeshRenderer* m_wingRightRenderer = nullptr;    //!< 右の羽。持ち主は MeshManager
+	CMeshRenderer* m_meshRenderer = nullptr;    //!< 体。持ち主は MeshManager
 
 	//!@}
 	//--------------------------------------------------------------
@@ -135,7 +131,7 @@ private:
 	//--------------------------------------------------------------
 	//!@{
 
-	float m_elapsedSeconds = 0.0f;    //!< 浮く動きと羽ばたきで、sin に入れる時間
+	float m_elapsedSeconds = 0.0f;    //!< 浮く動きで、sin に入れる時間
 
 	//! 画面の奥の、ワールドでの向き。最初の値は、始めたときのカメラ（-Z から +Z を見る）に合わせる
 	Vector3 m_screenForward = Vector3(0.0f, 0.0f, 1.0f);
@@ -154,10 +150,6 @@ private:
 	//  上下に揺らし、浮いているように見せる
 	//! @param [in] deltaTimeMicroseconds 前のフレームからの経過時間（マイクロ秒）
 	void Hover(uint64_t deltaTimeMicroseconds);
-
-	//  羽を付け根で回し、体にくっつけて描く
-	//! @param [in] bodyMatrix 体のワールド行列
-	void DrawWings(const Matrix4x4& bodyMatrix);
 
 	//!@}
 };

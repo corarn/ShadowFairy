@@ -40,11 +40,6 @@ namespace
 	//! 黒猫 Viola。羽も同じモデルに入っていて、機能2から骨で動かす
 	constexpr const char* PLAYER_MODEL_PATH = "assets/model/ShadowFairy_Cat/ShadowFairy.gmdl";
 
-	//! 左の羽のモデル。付け根が原点なので、回すと付け根が軸になる
-	constexpr const char* PLAYER_WING_LEFT_MODEL_PATH  = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingL.gmdl";
-
-	//! 右の羽のモデル。左の羽と同じく、付け根が原点
-	constexpr const char* PLAYER_WING_RIGHT_MODEL_PATH = "assets/model/ShadowFairy_R5/ShadowFairy_R5_WingR.gmdl";
 
 	//! プレイヤーを置くレイヤー。0 が背景、1 が敵、2 がプレイヤー、3 が UI
 	constexpr int PLAYER_LAYER = 2;
@@ -416,9 +411,7 @@ void PlayScene::LoadResources()
 	//--------------------------------------------------------------
 	// モデル
 	//--------------------------------------------------------------
-	RegisterGmdlModel(Player::MESH_KEY,            PLAYER_MODEL_PATH);
-	RegisterGmdlModel(Player::WING_LEFT_MESH_KEY,  PLAYER_WING_LEFT_MODEL_PATH);
-	RegisterGmdlModel(Player::WING_RIGHT_MESH_KEY, PLAYER_WING_RIGHT_MODEL_PATH);
+	RegisterGmdlModel(Player::MESH_KEY, PLAYER_MODEL_PATH);
 
 	RegisterGmdlModel(RingWeapon::MESH_KEY, RING_MODEL_PATH);
 
